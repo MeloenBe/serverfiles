@@ -1,0 +1,321 @@
+// REMAGEN
+// ARCHITECTURE: STAGGER
+// SCRIPTING: POWZER
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.2 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Remagen"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "mohdm3"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+	
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+	
+	level.script = maps/dm/mohdm3.scr
+	exec global/ambient.scr mohdm3
+	
+thread global/door_locked.scr::lock
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Remagen"
+
+	thread mapfix_remagen
+
+/////////////////////
+// ADD DEATH BOXES //
+/////////////////////
+
+thread _trigSet "trig_touch" 0 "kill" -10723.87 704.87 -215.88 7353.34 -1526.62 -215.98
+//-------------------------------------------------------------------------------------
+thread _trigSet "trig_touch" 0 "ciact" -10723.87 704.87 -215.88 7353.34 -1526.62 -215.98	
+//---------------------------------------------
+
+_trigSet local.type local.wtime local.action \
+	local.x1 local.y1 local.z1 \
+	local.x2 local.y2 local.z2 \
+:
+	thread level.mam_f_utils::debug 0 "_trigSet |" local.type "|" \
+				local.wtime "|" local.action "|" \
+				local.x1 "," local.y1 "," local.z1 "|" \
+				local.x2 "," local.y2 "," local.z2 "| -------"
+
+	switch ( local.type )
+	{
+	  case "trig_touch":
+	  case "trig_use":
+	  case "trig_fire":
+	  case "trig_mg":
+		local.trigObj = spawn trigger_multiple
+		break
+	  default:
+		end
+	}
+
+	local.x1 = float( local.x1 ) ; local.x2 = float( local.x2 )
+	local.y1 = float( local.y1 ) ; local.y2 = float( local.y2 )
+	local.z1 = float( local.z1 ) ; local.z2 = float( local.z2 )
+
+	// Make sure coords are in right order
+	if ( local.x1 > local.x2 )
+	{
+		local.x = local.x1 ; local.x1 = local.x2 ; local.x2 = local.x
+	}
+	if ( local.y1 > local.y2 )
+	{
+		local.y = local.y1 ; local.y1 = local.y2 ; local.y2 = local.y
+	}
+	if ( local.z1 > local.z2 )
+	{
+		local.z = local.z1 ; local.z1 = local.z2 ; local.z2 = local.z
+	}
+
+	local.trigObj.origin = ( local.x1 local.y1 local.z1 )
+	local.trigObj setsize ( 0 0 0 ) ( ( local.x2 local.y2 local.z2 ) - \
+					  ( local.x1 local.y1 local.z1 ) )
+	local.trigObj delay ( float( local.wtime ) )
+	if ( level.mam_debug > 80 )
+		local.trigObj message \
+				( "I'm in brush #" + local.trigObj.entnum )
+	local.trigObj setthread "_trigAction"
+	local.trigObj.ham_type = local.type
+	local.trigObj.ham_action = local.action
+	for ( local.i = 1; local.i <= level.mam_sv_maxclients; local.i++ )
+	{
+		local.trigObj.ham_team[ local.i ] = ""
+		local.trigObj.ham_time[ local.i ] = 0
+	}
+
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+
+end
+
+//----------------------------------------------------------------------------
+
+_trigAction:
+	local.player = parm.other
+
+	if ( ( self.ham_type == "trig_use" ) &&
+	     ( ! local.player.useheld ) )
+		end
+	if ( ( self.ham_type == "trig_fire" ) &&
+	     ( ! local.player.fireheld ) )
+		end
+
+	local.playerId = local.player.entnum + 1
+
+	thread level.mam_f_utils::debug 80 "Trig: Player #" local.playerId \
+						"  brush = " self.entnum \
+						"  action = " self.ham_action
+
+	local.team = self.ham_team[ local.playerId ]
+	local.time = self.ham_time[ local.playerId ]
+
+	if ( ( local.team != "" ) &&
+	     ( local.team != local.player.dmteam ) &&
+	     ( ( level.time - local.time ) < 30.0 ) )
+	{
+		local.tmChange = 1
+	}
+	else
+	{
+		local.tmChange = 0
+		self.ham_team[ local.playerId ] = local.player.dmteam
+		self.ham_time[ local.playerId ] = level.time
+	}
+
+	if ( self.ham_type == "trig_mg" )
+	{
+		if ( local.tmChange == 0 )
+			end
+	}
+
+	switch ( self.ham_action )
+	{
+	  case "hurt1":   local.player hurt 1 ; break
+	  case "hurt5":   local.player hurt 5 ; break
+	  case "hurt10":  local.player hurt 10 ; break
+	  case "hurt25":  local.player hurt 25 ; break
+	  case "hurt50":  local.player hurt 50 ; break
+	  case "die":	  local.player hurt 10000 ; break
+	  case "kill":    local.player kill ; break
+	  case "respawn": local.player respawn ; break
+	  case "weapnext":local.player weapnext ; break
+	  case "weapdrop":local.player weapdrop ; break
+	  case "holster": local.player safeholster 1 ; break
+	  case "stand":	  local.player modheight stand ; break
+	  case "duck":	  local.player modheight duck ; break
+	  case "ciact":	  thread outofbounds local.player ; break
+	  case "warn":	  thread sendwarning local.player ; break
+	  default:	  local.player stufftext self.ham_action ; break
+	}
+end
+
+//-----------------------------------------------------------------------------
+
+outofbounds local.player:
+
+local.string = (getcvar ciact)
+if(local.string == "X" || local.string == "x")
+	local.string = ""
+local.string = (local.string + "k" + local.player.entnum + ";")
+setcvar ciact local.string
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+sendwarning local.player:
+
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+
+setup_bases:
+	waitthread global/libmef/util.scr::read_gametype_settings
+
+	// common bases for dem and ctf
+	waitthread global/libmef/bases.scr::addbasepair "969 -1057 -71.88 -90 S: Euro Car" "3221 -2787 2.58 90 N: Delivery Truck" car deliverytruck
+	waitthread global/libmef/bases.scr::addbasepair "1514 -2663 0.13 90 SE: Clock Tower" "3875 -1199 16.13 180 NW: Library" indycrate librarytable
+	waitthread global/libmef/bases.scr::addbasepair "1887 -615 -5.88 -90 W: Gallery Radio Station" "2366 -2027 50 0 E: Gallery Power Box" radiostation powerpanel
+	waitthread global/libmef/bases.scr::addbasepair "1323 150 -63.88 -75 SW: Motorcycle" "3448 -3786 0.46 -8 NE: Mercedes" bmwbike mercedes
+	waitthread global/libmef/bases.scr::addbasepair "544 -1493 -51.26 180 S: Explosives Cache" "3747 -2309 8.13 -125 C: Explosives Cache" tntcrate tntcrate
+	
+	// additional bases for ctf only
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		waitthread global/libmef/bases.scr::addbasepair "783 -1027 -63.88 0" "3360 -2778 8.13 180"
+	}
+
+	// additional bases for dem only
+	if (level.mef_gametype == "dem" || level.mef_gametype == "ftdem")
+	{
+		waitthread global/libmef/bases.scr::addbasepair "1693 -1705 144.13 0 C: Gallery Dining Room" "2398 -1705 144.13 -180 C: Gallery Dining Room" voodoo voodoo
+
+		if (level.mef_deepbases)
+		{
+			waitthread global/libmef/bases.scr::addbasepair "711 -451 -68.89 -27 S: Halftrack" "5650 -2458 0.13 110 N: Halftrack" m3 sdkfz ( 1 333 0 )
+			waitthread global/libmef/bases.scr::addbasepair "758 418 214.13 -90 S: Radio" "5019 -3366 96.13 180 N: Enigma Device" radio enigma
+		}
+	}
+end
+
+
+mapfix_remagen:
+
+//LAMPE 1
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1118 318 200 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1127 366 200 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1136 331 52 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+
+//LOCH IN MAP
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1712 -2617 55 )
+	local.crate1.angles = ( 0 80 0 )
+local.crate1 solid
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1712 -2617 100 )
+	local.crate1.angles = ( 0 80 0 )
+local.crate1 solid
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1712 -2617 145 )
+	local.crate1.angles = ( 0 80 0 )
+local.crate1 solid
+local.crate1 hide
+
+//schrank leer
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1888 -1872 -55 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+
+//Fenster 1
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( 3372 -1440 65 )
+	local.crate1.angles = ( 0 -90 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( 3870 -1440 50 )
+	local.crate1.angles = ( 0 -90 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+end

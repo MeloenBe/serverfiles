@@ -1,0 +1,64 @@
+main:
+	//make sure not running twice
+	if (level.snowballs_running == 1)
+	{
+		end
+	}
+	level.snowballs_running = 1
+
+	level waittill spawn
+	thread ammo
+end
+
+
+
+ammo:
+	while(1)
+	{
+	if (getcvar(wnade) == "6")
+	{
+		for(local.i = 1; local.i <= $player.size; local.i++)
+		{
+			local.p = $player[local.i]
+				if(local.p.awardingnade != 1)
+				{
+					if(local.p.fireheld != 1 && local.p.useheld != 1)
+					{
+						//println "position: " (local.p getposition)
+						if((local.p getposition)[0] == "c") // crouching
+						{
+							//println "movement: " (local.p getmovement)
+							if((local.p getmovement)[0] == "s") // standing
+							{
+								local.p.awardingnade = 1
+								local.p thread awardnade
+							}
+						}
+					}
+				}
+		}
+	}
+		waitframe
+	}
+end
+
+awardnade:
+	local.time = 0
+	while(isAlive self && (self getposition)[0] == "c" && (self getmovement)[0] == "s" && self.fireheld != 1 && self.useheld != 1 && local.time <= 1.75)
+	{
+		self loopsound snd_step_snow
+		waitframe
+		local.time += 0.05
+	}
+	self stoploopsound snd_step_snow
+	waitframe
+	//println "time is: " local.time
+	if(local.time >= 1.75)
+	{
+		//println "giving nade!"
+		self ammo grenade 1
+		self useweaponclass grenade
+	}
+	wait 0.25
+	self.awardingnade = 0
+end

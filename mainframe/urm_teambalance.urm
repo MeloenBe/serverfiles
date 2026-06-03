@@ -1,0 +1,363 @@
+/*
+=============================
+Team Balance
+urm_teambalance.urm
+Last Edit: 02:14 29 August 2006
+=============================
+*/
+
+/*
+=============================
+cvars:
+setcvar "urm_tb" "1"			(Turns the Unrealmod Auto Team Balancer ON and OFF *1 = ON, 0 = OFF*)
+setcvar "urm_tb_uneven_display" "0"	(Displays the Teams UNEVEN! message, e.g: "Teams UNEVEN!)
+setcvar "urm_tb_teamshud" "1"		(Displays the amount of players on each team on the upper-right of the screen.
+setcvar "urm_tb_teams_flasher" "1"	(This makes the title flash red when the teams are uneven."urm_tb_teamshud" must be "1"
+setcvar "urm_tb_autobalance" "1"	(Activates auto balance of teams, automatically switches players to make the teams even)
+setcvar "urm_tb_dead_only" "0"		(Only switches dead players. Will cycle through the players until it finds a dead player)
+
+=============================
+*/
+
+
+Main:
+
+  level waittill spawn
+
+if (getcvar("g_extgametype") == "tagteam")
+{
+	end
+}
+
+  wait 2
+
+  if(level.urm_teambalance_setup)
+    end
+  
+  level.urm_teambalance_setup = 1
+
+  local.gametype = getcvar("g_gametype")
+  local.extgametype = getcvar("ext_gametype")
+  if(local.gametype == "1" || local.extgametype == "rabbitffa") {
+    //FFA, no teams. :)
+    end
+  }
+  if(local.extgametype == "rabbittdm") {
+    //special gametype with unbalanced teams
+    end
+  }
+
+  if( (local.gametype == "3") || (local.gametype == "4") ) {
+    //Wait for the roundstart, not spawn.
+	/*
+	level waittill roundstart
+	changing for mefy
+	
+	*/
+    waitthread global/libmef/util.scr::waittill_roundstart
+  }
+
+
+level.urm_teamb = (getcvar(urm_tb))
+level.urm_teamb_uneven_display = (getcvar(urm_tb_uneven_display))
+level.urm_teamb_teamshud = (getcvar(urm_tb_teamshud))
+level.urm_teamb_teams_flasher = (getcvar(urm_tb_teams_flasher))
+level.urm_teamb_autobalance = (getcvar(urm_tb_autobalance))
+level.urm_teamb_dead_only = (getcvar(urm_tb_dead_only))
+
+if (level.urm_teamb == "0")
+{
+end
+}
+if (level.urm_teamb_uneven_display != "1")
+{
+setcvar "urm_tb_uneven_display" "0"
+}
+if (level.urm_teamb_teamshud != "0")
+{
+setcvar "urm_tb_teamshud" "1"
+}
+if (level.urm_teamb_teams_flasher != "0")
+{
+setcvar "urm_tb_teams_flasher" "1"
+}
+if (level.urm_teamb_autobalance != "0")
+{
+setcvar "urm_tb_autobalance" "1"
+}
+if (urm_teamb_dead_only != "1")
+{
+setcvar "urm_tb_dead_only" "0"
+}
+
+
+ 
+  level.urm_teambalance_last = 0
+  level.urm_teambalance_ticket = 0
+  level.urm_teambalance_standby = 0
+  level.urm_teambalance_debug = 0
+  level.urm_teambalance_power = 0
+  level.urm_teambalance_version = string("0.3.2.1")
+
+  main_repeat:
+  
+  while(level.urm_teambalance_standby == 0) {
+    local.power = int(getcvar("urm_tb"))
+    if(local.power != 1) {
+      if(level.urm_teambalance_power) {
+        iprintln "Team Balancer OFF"
+        level.urm_teambalance_power = 0
+        wait 1
+        goto main_repeat
+        end
+      }
+    } else {
+      if !(level.urm_teambalance_power) {
+        //iprintln "Team Balancer ON"
+        level.urm_teambalance_power = 1
+      }
+    }
+	if( getcvar("botteam") == "allies" || getcvar("botteam") == "axis" )
+	{
+	    wait 1
+        goto main_repeat
+        end
+	}
+    
+    local.allies = waitthread get_players "allies"
+    local.axis = waitthread get_players "axis"
+
+    if( (local.allies >= local.axis + 2) || (local.axis >= local.allies + 2) ) {
+      if(level.urm_teambalance_debug)
+        iprintln "s.1"
+
+      level.urm_teambalance_outnumbered = 1
+      level.urm_teambalance_ticket ++
+    }
+
+    if( (local.allies == local.axis) || (local.allies == local.axis + 1) || (local.axis == local.allies + 1) ) {
+      if(level.urm_teambalance_debug)
+        iprintln "s.2"
+
+      level.urm_teambalance_outnumbered = 0
+      level.urm_teambalance_ticket = 0
+    }
+
+    if(level.urm_teambalance_ticket > 5) {
+      if(local.allies > local.axis) {
+        local.to = "axis"
+        local.from = "allies"
+      } else {
+        local.to = "allies"
+        local.from = "axis"
+      }
+
+      local.uneven_display_cvar = int(getcvar("urm_tb_uneven_display"))
+      if(local.uneven_display_cvar) {
+        local.diff = waitthread get_amount local.allies local.axis
+        iprintln ("Teams UNEVEN! " + local.diff + " players from " + local.from + " switch to " + local.to + ".")
+      }
+    }
+
+    if(level.urm_teambalance_ticket == 10) {
+      if(level.urm_teambalance_debug)
+        iprintln "s.3"
+
+      local.autobalance_cvar = int(getcvar("urm_tb_autobalance"))
+      if(local.autobalance_cvar) {
+        //Auto balance
+        thread team_balance local.allies local.axis
+      }
+      level.urm_teambalance_ticket = 0
+    }
+
+    local.teamshud = int(getcvar("urm_tb_teamshud"))
+    if(local.teamshud) {
+      //Display/Update the teams HUD.
+      waitthread update_hud local.allies local.axis
+    }
+    wait 1
+  }
+
+  while(level.urm_teambalance_standby)
+    waitframe
+
+  goto main_repeat
+  
+end
+
+team_balance local.allies local.axis:
+
+  level.urm_teambalance_ticket = 0
+  level.urm_teambalance_standby = 1
+
+  if(local.allies > local.axis) {
+    local.to = "axis"
+    local.from = "allies"
+  } else {
+    local.to = "allies"
+    local.from = "axis"
+  }
+  
+  local.diff = waitthread get_amount local.allies local.axis
+
+  if(level.urm_teambalance_debug)
+    iprintln "s.4"
+
+  if(local.diff > 1)
+    local.word[player] = "players"
+  else
+    local.word[player] = "player"
+
+  iprintln ("Moving " + local.diff + " " + local.word[player] + " from " + local.from + " to " + local.to + ".")
+
+  local.moving = 1
+
+  while(local.moving) {
+    local.rand = randomint($player.size) + 1
+    if(local.diff > 0) {
+      if( ($player[local.rand].dmteam == local.from) && ($player[local.rand] != level.urm_teambalance_last) ) {
+      
+        local.dead_only_cvar = int(getcvar("urm_tb_dead_only"))
+        if(local.dead_only_cvar) {
+          if($player[local.rand].health <= 0) {
+            $player[local.rand] auto_join_team
+          }
+        } else {
+          $player[local.rand] auto_join_team
+        }
+        wait 1
+        
+        //Check to see if the move worked, may fail due to team switch delay.
+        if($player[local.rand].dmteam == local.to) {
+          $player[local.rand] iprint "You have been randomly chosen to even the teams." 1
+          level.urm_teambalance_last = $player[local.rand]
+          local.diff --
+        }
+      }
+
+      local.allies = waitthread get_players "allies"
+      local.axis = waitthread get_players "axis"
+
+      if( (local.allies == local.axis) || (local.allies == local.axis + 1) || (local.axis == local.allies + 1) ) {
+        if(level.urm_teambalance_debug)
+          iprintln "s.5"
+        local.moving = 0
+      }
+    }
+    
+    wait 1
+  }
+
+  level.urm_teambalance_ticket = 0
+  level.urm_teambalance_standby = 0
+
+end
+
+get_amount local.allies local.axis:
+
+  if(level.urm_teambalance_debug)
+    iprintln "s.6"
+
+  local.move = 0
+  local.loop = 1
+
+  if(level.urm_teambalance_debug) {
+    iprintln ("local.allies: " + local.allies)
+    iprintln ("local.axis: " + local.axis)
+  }
+
+  while(local.loop) {
+    if(local.allies >= local.axis + 2) {
+      local.allies --
+      local.axis ++
+      local.move ++
+    }
+    if(local.axis >= local.allies + 2) {
+      local.axis --
+      local.allies ++
+      local.move ++
+    }
+    if( (local.allies == local.axis) || (local.allies == local.axis + 1) || (local.axis == local.allies + 1) ) {
+      local.loop = 0
+    }
+    waitframe
+  }
+
+  if(level.urm_teambalance_debug)
+    iprintln ("local.move: " + local.move)
+
+end local.move
+
+get_players local.team:
+
+  local.players = 0
+  for(local.i = 1; local.i <= $player.size; local.i ++) {
+    local.player = $player[local.i]
+    if(local.player.dmteam == local.team)
+      local.players ++
+  }
+
+end local.players
+
+update_hud local.allies local.axis:
+
+  //HEADER
+  huddraw_virtualsize 91 0
+  huddraw_align  91 left bottom
+  huddraw_font   91 "verdana-12"
+  huddraw_rect   91 140 -56 14 14
+  huddraw_color  91 0 1 0
+  huddraw_alpha  91 1.0
+  huddraw_string 91 "=TEAMS="
+
+  //ALLIES PLAYERS
+  huddraw_virtualsize 90 0
+  huddraw_shader 90 ("textures/hud/allies")
+  huddraw_align  90 left bottom
+  huddraw_rect   90 152 -36 12 12
+  huddraw_alpha  90 1.0
+
+  huddraw_virtualsize 89 0
+  huddraw_align  89 left bottom
+  huddraw_font   89 "verdana-12"
+  huddraw_rect   89 154 -20 14 14
+  huddraw_color  89 0 1 0
+  huddraw_alpha  89 1.0
+  huddraw_string 89 (local.allies)
+
+  //AXIS PLAYERS
+  huddraw_virtualsize 88 0
+  huddraw_shader 88 ("textures/hud/axis")
+  huddraw_align  88 left bottom
+  huddraw_rect   88 170 -36 12 12
+  huddraw_alpha  88 1.0
+
+  huddraw_virtualsize 105 0
+  huddraw_align  87 left bottom
+  huddraw_font   87 "verdana-12"
+  huddraw_rect   87 172 -20 14 14
+  huddraw_color  87 0 1 0
+  huddraw_alpha  87 1.0
+  huddraw_string 87 (local.axis)
+
+  if( (level.urm_teambalance_outnumbered == 1) && (level.urm_teambalance_flashing != 1) )
+    thread teams_flasher
+
+end
+
+teams_flasher:
+
+  local.teams_flasher = int(getcvar("urm_tb_teams_flasher"))
+  if(local.teams_flasher) {
+    level.urm_teambalance_flashing = 1
+
+    huddraw_color 101 1 0 0
+    wait 1
+    huddraw_color 101 0 1 0
+    wait 1
+
+    level.urm_teambalance_flashing = 0
+  }
+
+end

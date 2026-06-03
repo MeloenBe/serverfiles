@@ -1,0 +1,54 @@
+// The Compound 
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+setcvar "g_obj_alliedtext1" "The Compound" 
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/sb_c.tga" 
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	// Prespawn:
+
+	//////////////////////////////
+	level waitTill prespawn
+	//////////////////////////////
+
+	exec global/weather.scr
+	exec global/DMprecache.scr
+	exec global/door_locked.scr::lock
+	level.script = maps/dm/compound2.scr
+	exec global/ambient.scr m5l1b
+
+	// Spawn:
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Compound"
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-2076.34 -986.87 176.13 90.76" "2276.78 69.05 -55.88 -179.69"  
+end
+
+//--------------------------------------------------------------------------------

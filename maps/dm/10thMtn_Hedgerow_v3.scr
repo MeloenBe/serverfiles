@@ -1,0 +1,75 @@
+// 10thMtn_Hedgerow_v3
+// ARCHITECTURE: "Spammy Davis Jr." 
+// SCRIPTING: "Spammy Davis Jr." 
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "10thMtn_Hedgerow_v3"
+setcvar "g_obj_alliedtext2" "by Spammy Davis Jr."
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/Hedgerow3.tga"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+   
+	exec global/exploder.scr
+	exec global/bomber.scr
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache		
+
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/10thMtn_Hedgerow_v3.scr
+	exec global/ambient.scr mohdm2
+
+	//$world farplane 5500
+	//$world farplane_color (.333 .333 .329)
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in 10thMtn Hedgerow"
+	
+thread flyby 
+
+end
+
+setup_bases: 
+ waitthread global/libmef/bases.scr::addbasepair "-1676.88 1919.91 233.28 -12.39" "3575.87 -1479.76 364.13 177.63"        
+	
+end
+
+
+//-----------------------------------------------------------------------------
+
+
+flyby: 
+thread global/bomber.scr::bomb 1 
+thread global/bomber.scr::bomb 2
+wait (randomint(45) + 30)
+goto flyby 
+
+
+
+
+
+
+

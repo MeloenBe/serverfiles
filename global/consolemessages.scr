@@ -1,0 +1,63 @@
+main:
+	if (level.consolemessages_running == 1)
+	{
+	end
+	}
+	level.consolemessages_running = 1
+
+thread consolemessages
+end
+
+consolemessages:
+if (getcvar(consolemessages) == "1")
+{
+	local.initialStart = getcvar(consolemessages_initialstart)
+	local.waitTime = getcvar(consolemessages_waittime)
+	if (local.initialStart == NIL || local.initialStart == NULL || local.initialStart == "" || local.initialStart == " ")
+	{
+		local.initialStart = 5.0
+	}
+	if (local.waitTime == NIL || local.waitTime == NULL || local.waitTime == "" || local.waitTime == " ")
+	{
+		local.waitTime = 60.0
+	}
+	local.messages = waitexec (settings/consolemessages.txt::messages)
+	if(local.messages.size <= 0)
+	{
+		end
+	}
+	for(local.i=1;local.i<=local.messages.size;local.i++)
+	{
+		local.messagecontent[local.i][1] = local.messages[local.i][1]
+	}
+	
+	if(getcvar("g_extgametype") == "tugofwar")
+	{
+		local.newmessage = "*Barbwire will be removed when enough players are playing in the server.*"
+		local.messagecontent[local.i][1] = local.newmessage
+	}
+
+	level waittill spawn
+	wait local.initialStart
+	while(1)
+	{
+			local.prevrunner = int(getcvar(runnerConsoleMessages))
+			local.runner = (local.prevrunner+1)
+			if (local.runner > local.messagecontent.size)
+			{
+				local.runner = 1
+			}
+			stuffsrv("say " + local.messagecontent[local.runner][1] + "\n")
+			setcvar "runnerConsoleMessages" local.runner
+			wait local.waitTime
+
+	}
+}
+end
+
+consolewelcomemessage local.player:
+    if (local.player.alreadywelcome != 1)
+    local.playername = netname(local.player)
+    stuffsrv("say Welcome to the battlefield " + local.playername + "\n")
+    local.player.alreadywelcome = 1
+end

@@ -1,0 +1,883 @@
+main:
+wait 0.6
+local.wmode = getcvar(wmode)
+local.wpistol= getcvar(wpistol)
+local.wnade = getcvar(wnade)
+
+if(local.wmode == NIL || local.wmode == NULL || local.wmode == "" || local.wmode == " ")
+{
+	local.wmode = 1
+}
+if(local.wpistol == NIL || local.wpistol == NULL || local.wpistol == "" || local.wpistol == " ")
+{
+	local.wpistol = 1
+}
+if(local.wnade == NIL || local.wnade == NULL || local.wnade == "" || local.wnade == " ")
+{
+	local.wnade = 1
+}
+
+level.wmode = int(local.wmode)
+level.wpistol = int(local.wpistol)
+level.wnade = int(local.wnade)
+
+level.getrandomweapon = int(getcvar(randomweaponpick))
+
+
+/*
+wmode 0 (mod disabled)(wpistol and wnade disabled)
+wmode 1 (all weapons)(mod enabled)(wpistol and wnade enabled)
+wmode 2 (no weapon allowed)(wpistol 0, wnade 0)
+wmode 3 (Only Sniper, Rifle, SMG and MG)(no bazooka, no shotgun)
+wmode 4 (no weapon allowed)(wpistol and wnade enabled)
+
+wmode 10 (Only Sniper)
+wmode 11 (Only Rifle)
+wmode 12 (Only SMG)
+wmode 13 (Only MG)
+wmode 14 (Only Bazooka)
+wmode 15 (Only Shotgun)
+wmode 16 (Only Sniper and Mauser)(choice another weapon give you Mauser)
+wmode 17 (Only SMG and MG)(choice another weapon give you SMG)
+wmode 18 (Only Sniper, Mauser, SMG and MG)(choice another weapon give you Mauser)
+wmode 19 (Only Sniper, M1, SMG and MG)(choice another weapon give you M1)
+
+wmode 20 (Only Springfield)
+wmode 21 (Only KAR98sniper)
+wmode 22 (Only M1 Garand)
+wmode 23 (Only Mauser)
+wmode 24 (Only Thompson)
+wmode 25 (Only MP40)
+wmode 26 (Only BAR)
+wmode 27 (Only STG44)
+wmode 28 (Only Allied Bazooka)
+wmode 29 (Only Panzerschreck)
+wmode 30 (Sniper, Rifle, SMG and MG together)
+
+wpistol 0 (no pistol)
+wpistol 1 (normal pistol)
+wpistol 2 (choice another weapon give you Colt 45-1ammo)
+wpistol 3 (choice another weapon give you Walther P38-1ammo)
+wpistol 4 (choice another weapon give you silencedpistol)
+wpistol 5 (choice another weapon give you Bash gun)
+wpistol 6 (pistol 1ammo)
+
+wnade 0 (no grenade)
+wnade 1 (grenade allowed-1nade)
+wnade 2 (allies nade-1nade)
+wnade 3 (Axis nade-1nade)
+wnade 4 (gasnade 1 piece)
+wnade 5 (gives 2 nades)
+wnade 6 (gives snowballs)
+*/
+
+local.al1 = models/weapons/m1_garand.tik
+local.al2 = models/weapons/springfield.tik
+local.al3 = models/weapons/thompsonsmg.tik
+local.al4 = models/weapons/bar.tik
+local.al5 = models/weapons/bazooka.tik
+
+local.ax1 = models/weapons/kar98.tik
+local.ax2 = models/weapons/kar98sniper.tik
+local.ax3 = models/weapons/mp40.tik
+local.ax4 = models/weapons/mp44.tik
+local.ax5 = models/weapons/panzerschreck.tik
+
+local.axp1 = models/weapons/p38.tik
+local.axg1 = models/weapons/steilhandgranate.tik
+local.alp1 = models/weapons/colt45.tik
+local.alg1 = models/weapons/m2frag_grenade.tik
+local.sg1 = models/weapons/shotgun.tik
+local.sp1 = models/weapons/silencedpistol.tik
+
+if (level.getrandomweapon == 1)
+{
+waitframe
+level.wmode = int(getcvar(wmode))
+level.wpistol = int(getcvar(wpistol))
+level.wnade = int(getcvar(wnade))
+}
+
+local.weap = (self getactiveweap 0).model
+/////////////////////////////////////////////////////////////
+//**wmode 0 (mod disabled)(wpistol and wnade disabled)**//
+/////////////////////////////////////////////////////////////
+if(level.wmode == 0)
+{
+	end
+}
+waitframe
+///////////////////////////////////////////////////////
+//**wmode 1 (all weapons)**//
+///////////////////////////////////////////////////////
+if(level.wmode == 1)
+{
+waitframe
+}
+////////////////////////////////////////////////////////////////////
+//**wmode 2 (no weapon allowed)(wpistol 0, wnade 0)**//
+////////////////////////////////////////////////////////////////////
+if(level.wmode == 2)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1 || local.weap == local.alp1 || local.weap == local.axp1 || local.weap == local.alg1 || local.weap == local.axg1 || local.weap == local.sp1)
+	{
+		self takeall
+		waitframe
+		end
+	}
+}
+////////////////////////////////////////////////////////////////////////////
+//**wmode 3 (Only Sniper, Rifle, SMG and MG)**//
+////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 3)
+{
+	if (local.weap == local.sg1 || local.weap == local.al5 || local.weap == local.ax5)
+	{
+		self take local.sg1
+		self take local.al5
+		self take local.ax5
+		self give local.ax2
+		self useweaponclass rifle
+		waitframe
+	}
+}
+////////////////////////////////////////////////////////////////////////////
+//**wmode 4 (no weapon allowed)(wpistol and wnade enabled)**//
+////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 4)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////////////
+//**wmode 10 (Only Sniper)**//
+////////////////////////////////////////////////////////////////////
+if(level.wmode == 10)
+{
+	if(local.weap == local.al1 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al2
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax2
+		}
+		self useweaponclass rifle
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////
+//**wmode 11 (Only Rifle)**//
+//////////////////////////////////////////////////////////////////
+if(level.wmode == 11)
+{
+	if(local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al1
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax1
+		}
+		self useweaponclass rifle
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////
+//**wmode 12 (Only SMG)**//
+//////////////////////////////////////////////////////////////
+if(level.wmode == 12)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al3
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax3
+		}
+		self useweaponclass smg
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////
+//**wmode 13 (Only MG)**//
+////////////////////////////////////////////////////////////
+if(level.wmode == 13)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al4
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax4
+		}
+		self useweaponclass mg
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////
+//**wmode 14 (Only Bazooka)**//
+//////////////////////////////////////////////////////////////////////
+if(level.wmode == 14)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al5
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax5
+		}
+		self useweaponclass heavy
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////
+//**wmode 15 (Only Shotgun)**//
+////////////////////////////////////////////////////////////
+if(level.wmode == 15)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self give local.sg1
+		self useweaponclass heavy
+	}
+	waitframe
+}
+/////////////////////////////////////////////////////////////////////////////
+//**wmode 16 (Only Sniper and Mauser)**//
+/////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 16)
+{
+	if(local.weap == local.al1 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self give local.ax1
+		self useweaponclass rifle
+	}
+	waitframe
+}
+///////////////////////////////////////////////////////////////////
+//**wmode 17 (Only SMG and MG)**//
+///////////////////////////////////////////////////////////////////
+if(level.wmode == 17)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al3
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax3
+		}
+		self useweaponclass smg
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////////////////////
+//**wmode 18 (Only Sniper, Mauser, SMG and MG)**//
+//////////////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 18)
+{
+	if(local.weap == local.al1 || local.weap == local.al5 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al5
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.ax1
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.ax1
+		}
+		self useweaponclass rifle
+	}
+	waitframe
+}
+/////////////////////////////////////////////////////////////////////////////////////
+//**wmode 19 (Only Sniper, M1, SMG and MG)**//
+/////////////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 19)
+{
+	if(local.weap == local.al5 || local.weap == local.ax2 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.ax1
+		self take local.al5
+		self take local.ax5
+		self take local.sg1
+		if(self.dmteam == "allies")
+		{
+			self give local.al1
+		}
+		if(self.dmteam == "axis")
+		{
+			self give local.al1
+		}
+		self useweaponclass rifle
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////////////
+//**wmode 20 (Only Springfield)**//
+//////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 20)
+{
+	if(local.weap == local.al1 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self give local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass rifle
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////////////
+//**wmode 21 (Only KAR98sniper)**//
+//////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 21)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self give local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass rifle
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////////
+//**wmode 22 (Only M1 Garand)**//
+//////////////////////////////////////////////////////////////////////////
+if(level.wmode == 22)
+{
+	if(local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self give local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass rifle
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////////////
+//**wmode 23 (Only Mauser)**//
+////////////////////////////////////////////////////////////////////
+if(level.wmode == 23)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self give local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass rifle
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////////////////
+//**wmode 24 (Only Thompson)**//
+////////////////////////////////////////////////////////////////////////
+if(level.wmode == 24)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self give local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass smg
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////////
+//**wmode 25 (Only MP40)**//
+////////////////////////////////////////////////////////////////
+if(level.wmode == 25)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self give local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass smg
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////
+//**wmode 26 (Only BAR)**//
+//////////////////////////////////////////////////////////////
+if(level.wmode == 26)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self give local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass mg
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////
+//**wmode 27 (Only STG44)**//
+//////////////////////////////////////////////////////////////////
+if(level.wmode == 27)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self give local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass mg
+	}
+	waitframe
+}
+////////////////////////////////////////////////////////////////////////////////////
+//**wmode 28 (Only Allies Bazooka)**//
+////////////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 28)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.ax5 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self give local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+		self useweaponclass heavy
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////////////////
+//**wmode 29 (Only Axis Panzerschreck)**//
+//////////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 29)
+{
+	if(local.weap == local.al1 || local.weap == local.al2 || local.weap == local.al3 || local.weap == local.al4 || local.weap == local.al5 || local.weap == local.ax1 || local.weap == local.ax2 || local.weap == local.ax3 || local.weap == local.ax4 || local.weap == local.sg1)
+	{
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self give local.ax5
+		self take local.sg1
+		self useweaponclass heavy
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////////////////////////////////
+//**wmode 30 (Sniper, Rifle, SMG and MG together)**//
+//////////////////////////////////////////////////////////////////////////////////
+if(level.wmode == 30)
+{
+	if(self.dmteam == "allies")
+	{
+		if(local.weap == local.al2)
+		{
+			self give local.ax1
+			self give local.al3
+			self give local.al4
+			self useweaponclass rifle
+		}
+		else if(local.weap == local.al3)
+		{
+			self give local.ax1
+			self give local.al2
+			self give local.al4
+			self useweaponclass smg
+		}
+		else if(local.weap == local.al4)
+		{
+			self give local.ax1
+			self give local.al2
+			self give local.al3
+			self useweaponclass mg
+		}
+		else
+		{
+			self give local.ax1
+			self give local.al2
+			self give local.al3
+			self give local.al4
+		}
+		self take local.sg1
+		self take local.al1
+		self take local.al5
+	}
+	if(self.dmteam == "axis")
+	{
+		if(local.weap == local.ax1)
+		{
+			self give local.ax2
+			self give local.ax3
+			self give local.ax4
+		}
+		else if(local.weap == local.ax2)
+		{
+			self give local.ax1
+			self give local.ax3
+			self give local.ax4
+		}
+		else if(local.weap == local.ax3)
+		{
+			self give local.ax1
+			self give local.ax2
+			self give local.ax4
+			self useweaponclass smg
+		}
+		else if(local.weap == local.ax4)
+		{
+			self give local.ax1
+			self give local.ax2
+			self give local.ax3
+			self useweaponclass mg
+		}
+		else
+		{
+			self give local.ax1
+			self give local.ax2
+			self give local.ax3
+			self give local.ax4
+		}
+		self take local.sg1
+		self take local.ax5
+	}
+      waitframe
+}
+///////////////////////////////
+//**wpistol 0 (no pistol)**//
+///////////////////////////////
+if(level.wpistol == 0)
+{
+	self take local.alp1
+	self take local.axp1
+	self take local.sp1
+	waitframe
+}
+///////////////////////////////
+//**wpistol 1 (normal pistol)**//
+///////////////////////////////
+if(level.wpistol == 1)
+{
+	if(self.dmteam == "allies")
+	{
+		self give local.alp1
+	}
+	if(self.dmteam == "axis")
+	{
+		self give local.axp1
+	}
+	self take local.sp1
+	waitframe
+}
+///////////////////////////////////////////////////
+//**wpistol 2 (Colt 45)**//
+///////////////////////////////////////////////////
+if(level.wpistol == 2)
+{
+	self give local.alp1
+	self take local.axp1
+	self take local.sp1
+	self useweaponclass pistol
+	waitframe
+}
+///////////////////////////////////////////////////////
+//**wpistol 3 (Walther P38)**//
+///////////////////////////////////////////////////////
+if(level.wpistol == 3)
+{
+	self take local.alp1
+	self give local.axp1
+	self take local.sp1
+	waitframe
+}
+////////////////////////////////////////////////////////////////
+//**wpistol 4 (silenced pistol)**//
+////////////////////////////////////////////////////////////////
+if(level.wpistol == 4)
+{
+	self take local.alp1
+	self take local.axp1
+	self give local.sp1
+	waitframe
+}
+////////////////////////////////////////////////////////////////
+//**wpistol 5 (bash gun)**//
+////////////////////////////////////////////////////////////////
+if(level.wpistol == 5)
+{
+if (level.getrandomweapon == 1)
+{
+
+		self take local.al1
+		self take local.al2
+		self take local.al3
+		self take local.al4
+		self take local.al5
+		self take local.ax1
+		self take local.ax2
+		self take local.ax3
+		self take local.ax4
+		self take local.ax5
+		self take local.sg1
+}
+	self take local.alp1
+	self take local.axp1
+	self give local.sp1
+	waitframe
+}
+////////////////////////////////////////////////////////////////
+//**wpistol 6 (normal gun)**//
+////////////////////////////////////////////////////////////////
+if(level.wpistol == 6)
+{
+	if(self.dmteam == "allies")
+	{
+		self give local.alp1
+	}
+	if(self.dmteam == "axis")
+	{
+		self give local.axp1
+	}
+	self take local.sp1
+	waitframe
+}/////////////////////////////
+//**wnade 0 (sem granada)**//
+/////////////////////////////
+if(level.wnade == 0)
+{
+	self take local.alg1
+	self take local.axg1
+	waitframe
+}
+/////////////////////////////
+//**wnade 1 (1 nade)**//
+/////////////////////////////
+if(level.wnade == 1)
+{
+	waitframe
+}
+////////////////////////////////////////////////////////
+//**wnade 2 (allies nade-1nade)**//
+////////////////////////////////////////////////////////
+if(level.wnade == 2)
+{
+	self give local.alg1
+	self take local.axg1
+	waitframe
+}
+//////////////////////////////////////////////////////
+//**wnade 3 (escolher granada lhe da Granada Axis)**//
+//////////////////////////////////////////////////////
+if(level.wnade == 3)
+{
+	self take local.alg1
+	self give local.axg1
+	waitframe
+}
+//////////////////////////////////////////////////////
+//**wnade 4 (gasnade)**//
+//////////////////////////////////////////////////////
+if(level.wnade == 4)
+{
+	waitframe
+}
+//////////////////////////////////////////////////////
+//**wnade 5 (2 NADES)**//
+//////////////////////////////////////////////////////
+if(level.wnade == 5)
+{
+	waitframe
+}
+//////////////////////////////////////////////////////
+//**wnade 6 (snowballs)**//
+//////////////////////////////////////////////////////
+if(level.wnade == 6)
+{
+	self give local.alg1
+	self take local.axg1
+	if(isBot self)
+	{
+		self useweaponclass grenade
+	}
+	waitframe
+}
+//////////////////////////////////////////////////////
+//**wnade 7 (FFE)**//
+//////////////////////////////////////////////////////
+if(level.wnade == 7)
+{
+	waitframe
+}
+end

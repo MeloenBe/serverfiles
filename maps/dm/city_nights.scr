@@ -1,0 +1,56 @@
+// CITY NIGHTS
+// ARCHITECTURE: GEN COBRA
+// SCRIPTING: GEN COBRA
+// Weapons: Hobbs and Dr. Deleto
+// Player Skins: Guarnere and Toenail
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "CITY NIGHTS"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/city_nights_pic"
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+	
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+        exec maps/dm/city_nights_precache.scr
+	exec global/door_locked.scr
+	level.script = maps/dm/city_nights.scr
+	exec global/ambient.scr mohdm6
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in City Nights"
+	
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-2571.21 2416.88 656.13 -97.75" "592.87 1911.57 504.13 178.25" 
+end
+
+//-----------------------------------------------------------------------------

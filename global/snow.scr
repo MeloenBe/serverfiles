@@ -1,0 +1,213 @@
+/*_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+\_| ))  O  ((	*	.	*	|_/
+\_|   (  ) 				|_/
+\_| * /  \ Let it snow v1.2 by Ric-hard	|_/
+\_|  (    )   *	  			|_/
+\_|  /'-' \	  www.ric-hard.tk	|_/
+\_| (      )	.		.	|_/
+\_| /'. _ .\				|_/
+\_|(        )	Released 2005-12-10	|_/
+\_|  .___ .	*		*	|_/
+\_|  (____)		.		|_/
+\_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_*/
+
+main:
+
+	//make sure not running twice
+	if (level.snow_running == 1)
+	{
+		end
+	}
+	level.snow_running = 1
+
+	level waittill spawn
+
+	local.mapname = getcvar "mapname"
+	if (((((((((((local.mapname == "dm/mohdm1") || (local.mapname == "dm/mohdm2") ||
+	(local.mapname == "dm/mohdm3") || (local.mapname == "dm/mohdm4") ||
+	(local.mapname == "dm/mohdm5") || (local.mapname == "dm/mohdm6") || (local.mapname == "dm/mohdm7") ||
+	(local.mapname == "obj/obj_team1") || (local.mapname == "obj/obj_team2") ||
+	(local.mapname == "obj/obj_team3") || (local.mapname == "obj/obj_team4")))))))))))
+	{
+	local.snow_01 = spawn script_model "targetname" "snowbrush_01" "classname" "func_rain"
+	local.snow_01 model "fx/dummy.tik"
+	local.snow_01 notsolid
+
+	local.snow_02 = spawn script_model "targetname" "snowbrush_02" "classname" "func_rain"
+	local.snow_02 model "fx/dummy.tik"
+	local.snow_02 notsolid
+
+	local.snow_03 = spawn script_model "targetname" "snowbrush_03" "classname" "func_rain"
+	local.snow_03 model "fx/dummy.tik"
+	local.snow_03 notsolid
+
+	local.snow_04 = spawn script_model "targetname" "snowbrush_04" "classname" "func_rain"
+	local.snow_04 model "fx/dummy.tik"
+	local.snow_04 notsolid
+
+iprintlnbold_noloc "Let it snow v1.2 compatible map"
+
+	}
+	else
+	{
+iprintlnbold_noloc "Let it snow v1.2, map not supported"
+	end
+	}
+
+	if (getcvar(mapname) == "dm/mohdm1")
+	{
+	local.snow_01.origin = ( 200 300 100 )
+	local.snow_02.origin = ( 540 2530 430 )
+	}
+	if (getcvar(mapname) == "dm/mohdm2")
+	{
+	local.snow_01.origin = ( -2960 -810 100 )
+	local.snow_02.origin = ( -650 -1390 50 )
+	local.snow_03.origin = ( -100 340 100 )
+	}
+	if (getcvar(mapname) == "dm/mohdm3")
+	{
+	local.snow_01.origin = ( 880 -400 30 )
+	local.snow_02.origin = ( 3130 -2850 50 )
+	local.snow_03.origin = ( 5650 -3070 50 )
+	}
+	if (getcvar(mapname) == "dm/mohdm6")
+	{
+	local.snow_01.origin = ( -100 100 -50 )
+	}
+	if (getcvar(mapname) == "dm/mohdm7")
+	{
+	local.snow_01.origin = ( -2950 2750 100 )
+	local.snow_02.origin = ( -270 1500 -50 )
+	local.snow_03.origin = ( 160 -1050 -200 )
+	local.snow_04.origin = ( -1130 -620 -150 )
+	}
+
+	if (getcvar(mapname) == "obj/obj_team1")
+	{
+	local.snow_01.origin = ( 4300 3700 -200 )
+	local.snow_02.origin = ( 230 5800 -100 )
+	local.snow_03.origin = ( 3770 1740 -250 )
+	}
+	if (getcvar(mapname) == "obj/obj_team2")
+	{
+	local.snow_01.origin = ( 2300 1600 -500 )
+	local.snow_02.origin = ( -1450 550 -400 )
+	}
+	if (getcvar(mapname) == "obj/obj_team3")
+	{
+	local.snow_01.origin = ( 200 -1000 0 )
+	}
+	if ((getcvar(mapname) == "obj/obj_team4") || (getcvar(mapname) == "dm/mohdm4"))
+	{
+	local.snow_01.origin = ( 200 -1000 0 )
+	}
+
+	if ($snowbrush_01.origin == NULL)
+	{
+	$snowbrush_01 remove
+	}
+	if ($snowbrush_02.origin == NULL)
+	{
+	$snowbrush_02 remove
+	}
+	if ($snowbrush_03.origin == NULL)
+	{
+	$snowbrush_03 remove
+	}
+	if ($snowbrush_04.origin == NULL)
+	{
+	$snowbrush_04 remove
+	}
+thread snow
+
+end
+
+
+	snow:
+while (1)
+{
+	if (getcvar("sv_snow") == "1")
+	{
+		if (level.cg_rain != 1)
+		{
+		local.string = getcvar(version)
+		if(local.string[25] == "2")
+		{
+		setcvar "cg_rain_speed" "100" 	// Spearhead
+		setcvar "cg_rain_speed_vary" "50"
+		setcvar "cg_rain_length" "1.5"
+		setcvar "cg_rain_width" "1.5"
+		setcvar "cg_rain_density" "1"
+		setcvar "cg_rain_slant" "800"
+		setcvar "cg_rain_min_dist" "1800"
+		setcvar "cg_rain_numshaders" "5"
+		setcvar "cg_rain_shader" "textures/snow"
+		//println "Spearhead detected"
+		}
+		else
+		{
+		setcvar "cg_rain_speed" "100"	// AA
+		setcvar "cg_rain_speed_vary" "50"
+		setcvar "cg_rain_length" "1.5"
+		setcvar "cg_rain_width" "1.5"
+		setcvar "cg_rain_density" "1"
+		setcvar "cg_rain_slant" "800"
+		setcvar "cg_rain_min_dist" "1800"
+		setcvar "cg_rain_numshaders" "5"
+		setcvar "cg_rain_shader" "textures/snow10"
+		//println "Mohaa detected"
+		}
+		}
+		level.cg_rain = 1
+	setcvar "cg_rain" "1"
+
+			for (local.dude=1;local.dude <= $player.size;local.dude++)
+			{
+				if ($player[local.dude].forced_to_get_snowy != 1)
+				{
+				$player[local.dude].forced_to_get_snowy = 1
+				$player[local.dude] stufftext ("set cg_rain 1")
+				}
+			wait 0.5
+			}
+
+		level.rain_speed = (getcvar(cg_rain_speed))
+		level.rain_speed_vary = (getcvar(cg_rain_speed_vary))
+		level.rain_length = (getcvar(cg_rain_length))
+		level.rain_width = (getcvar(cg_rain_width))
+		level.rain_density = (getcvar(cg_rain_density))
+		level.rain_slant = (getcvar(cg_rain_slant))
+		level.rain_min_dist = (getcvar(cg_rain_min_dist))
+		level.rain_numshaders = (getcvar(cg_rain_numshaders))
+		level.rain_shader = (getcvar(cg_rain_shader))
+
+		wait 2
+	}
+	else
+	{
+	if (level.cg_rain_pass == 1)
+	{
+		wait 3
+		continue
+	}
+	setcvar "cg_rain" "0"
+		for (local.dude=1;local.dude <= $player.size;local.dude++)
+		{
+			if ($player[local.dude].forced_to_not_get_snowy != 1)
+			{
+			$player[local.dude].forced_to_not_get_snowy = 1
+			$player[local.dude] stufftext ("set cg_rain 0")
+			}
+		wait 0.5
+		}
+	level.cg_rain_pass = 1
+	}
+	wait 3
+}
+	end
+
+
+
+
+

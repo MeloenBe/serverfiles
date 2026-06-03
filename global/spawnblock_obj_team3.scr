@@ -1,0 +1,252 @@
+
+block_default_tdm_Spawns:
+exec global/global_spawn.scr::spawn_block_trigger  ( -664 -5080 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -676 -5144 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -732 -5044 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -604 -5164 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -612 -4908 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -532 -5028 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -460 -4936 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -340 -5180 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -228 -5072 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -128 -5172 -452 )
+
+exec global/global_spawn.scr::spawn_block_trigger  ( -20 -5072 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 76 -5168 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 156 -5068 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 260 -5168 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 332 -5060 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 580 -5096 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 508 -5012 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 572 -5196 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2128 -5170 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2060 -5154 -452 )
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 2128 -5062 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2206 -5034 -448 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 732 -5144 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 812 -5044 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 916 -5144 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1068 -5036 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1148 -5132 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1324 -5180 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1468 -5148 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1548 -5052 -452 )
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 1644 -5148 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1740 -5036 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 532 -2356 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 588 -2308 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 644 -2268 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2244 -2200 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2268 -2156 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2316 -2116 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 476 -2372 -304 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2188 -2212 -312 )
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 2324 -2164 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 596 -2356 -312 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 644 -2316 -312 )
+
+
+
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 532 -5144 -464 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 556 -4964 -452 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -712 -5032 -455 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -652 -5116 -464 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2108 -5106 -464 )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//Axis
+exec global/global_spawn.scr::spawn_block_trigger  ( -1224 1336 416 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1184 -544 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1088 -544 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1424 -160 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1586 -160 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1000 -536 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1506 -168 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 104 752 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 296 1176 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 528 1176 256 )
+
+
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 576 1176 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 112 1552 328 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1624 272 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1768 -448 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1768 -448 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1684 232 -128 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1632 0 -128 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1644 112 -128 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1744 -264 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1658 -162 256 )
+
+
+
+exec global/global_spawn.scr::spawn_block_trigger  ( -928 -544 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 360 1176 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 632 1176 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 224 1176 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 160 1616 328 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 208 880 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 320 896 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 400 872 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 504 864 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 608 848 384 )
+
+
+
+exec global/global_spawn.scr::spawn_block_trigger  ( -168 904 360 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -280 888 360 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -504 672 360 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 848 640 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 952 624 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3064 2048 344 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3112 1984 368 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3152 1912 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3152 1808 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3144 2120 320 )
+
+
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 3192 2056 352 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3232 1984 376 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3232 1880 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2976 1568 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3104 1664 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3024 1680 384 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2000 1360 432 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1920 1376 432 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1208 1272 416 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1208 1192 416 )
+
+
+
+exec global/global_spawn.scr::spawn_block_trigger  ( -1224 1112 416 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -552 1480 336 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -400 1408 336 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -352 1312 336 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1056 -208 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1056 -304 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1048 -392 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1840 270 256 )
+
+exec global/global_spawn.scr::spawn_block_trigger  ( 1832 350 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1838 198 256 )
+//org
+
+
+
+
+
+
+
+
+
+
+	/*#############################################################################
+//hmdunno
+exec global/global_spawn.scr::spawn_block_trigger  ( 3104 1960 360 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2048 1312 416 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 112 1664 320 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3096 2072 314 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1256 1224 382 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -120 856 376 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 352 920 357 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 576 1128 250 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -400 1360 328 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1272 1288 385 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1256 1320 385 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 112 1664 320 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1096 -344 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1104 -352 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1104 -256 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3200 1856 378 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 272 848 349 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1554 -216 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1792 222 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3072 1632 370 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1554 -216 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1272 1384 391 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1790 246 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -352 1360 328 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1458 -216 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3112 2000 346 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1096 -440 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3056 1616 365 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3280 2032 337 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3104 1864 377 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 456 912 356 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1672 224 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3104 1864 377 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3200 1760 385 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3056 1616 365 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3160 2032 331 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3056 1712 369 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3104 1856 378 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1104 -352 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 152 800 359 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1104 -256 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1048 -584 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3056 1616 365 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 448 920 357 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 160 1600 320 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -400 1360 328 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -456 720 376 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 352 920 357 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -952 -574 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 448 920 357 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 160 1504 320 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 2976 1632 350 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -552 720 376 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3184 1832 380 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3064 1936 367 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 152 800 359 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 408 1128 248 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 248 1128 248 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 680 1128 248 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1104 -256 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 448 920 357 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 576 1128 250 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -328 840 344 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 160 928 370 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -456 720 376 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3160 2032 331 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -120 952 376 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3279 2032 338 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1256 1240 383 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1672 224 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1040 -592 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3072 1728 372 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3280 1832 387 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3280 1928 371 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1792 318 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 344 1128 250 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3200 1760 385 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 248 1128 248 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3104 1960 360 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 3184 1928 375 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1720 -400 64 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 1792 318 256 )
+exec global/global_spawn.scr::spawn_block_trigger  ( 160 1504 320 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1256 1320 386 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -400 1360 329 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1256 1240 383 )
+exec global/global_spawn.scr::spawn_block_trigger  ( -1256 1224 383 )
+	##############################################################################*/
+
+end

@@ -1,0 +1,139 @@
+main:
+local.player = parm.other
+   	switch (self.model) 
+   	{
+   	case "models/weapons/m2frag_grenade.tik":
+	case "models/weapons/steilhandgranate.tik":
+   	thread nade_settings
+	break
+
+   	case "models/weapons/silencedpistol.tik":
+	thread silenced_settings local.player
+	break
+
+   	case "models/weapons/p38.tik":
+   	case "models/weapons/colt45.tik":
+   	thread pistol_settings
+	break
+
+  	case "models/weapons/springfield.tik":
+  	case "models/weapons/kar98sniper.tik":
+   	thread sniper_settings local.player
+
+	break
+  	case "models/weapons/kar98.tik":
+	thread rifle_settings
+	break
+	}
+
+end
+
+
+nade_settings:
+
+{
+local.wnade = getcvar("wnade")
+
+		if(local.wnade == "5")
+		{
+			self dmstartammo "2"
+		}
+		if(local.wnade == "6")
+		{
+			self dmstartammo "6"
+			if(isBot self)
+			{
+				self dmammorequired "0"
+			}
+		}
+   		wait 3
+}
+
+end
+
+
+silenced_settings local.player:
+{
+local.wpistol = getcvar(wpistol)
+		if(local.wpistol == "4")
+		{
+			self bulletrange "99999"
+			self dmbulletdamage "40"
+			self secondary dmbulletdamage "0"
+		}
+		if(local.wpistol == "5")
+		{
+			self clipsize "0"
+			self secondary bulletdamage "20"
+			self secondary bulletknockback "20"
+			self dmstartammo "-100"
+			self dmammorequired "300"
+			self dmbulletdamage "0"
+			self secondary bulletdamage "20"
+		}
+		if(local.player.bashsettings == 1)
+		{
+			self clipsize "0"
+			self secondary bulletdamage "40"
+			self secondary bulletknockback "40"
+			self dmstartammo "-100"
+			self dmammorequired "100"
+			self dmbulletdamage "0"
+			self secondary bulletdamage "30"
+		}
+   		wait 3
+}
+end
+
+
+pistol_settings:
+{
+local.wpistol = getcvar(wpistol)
+		if(local.wpistol == "6")
+		{
+			self clipsize "1"
+			self dmstartammo "1"
+			self dmbulletrange "99999"
+			self secondary dmbulletdamage "10"
+		}
+		if(local.wpistol == "7")
+		{
+			self dmbulletdamage "20"
+			self dmbulletrange "99999"
+			self secondary dmbulletdamage "20"
+		}
+   		wait 3
+}
+end
+
+sniper_settings local.player:
+{
+local.sniper = getcvar(sniper_unlimited_ammo)
+local.increasedmg = getcvar(increasedmg)
+		if(local.sniper == "1")
+		{
+			self dmammorequired "0"
+		}
+		if(local.increasedmg == "1")
+		{
+			self dmbulletdamage "115"
+		}
+
+   		wait 3
+}
+
+end
+
+rifle_settings:
+
+{
+local.increasedmg = getcvar(increasedmg)
+		if(local.increasedmg == "1")
+		{
+			self dmbulletdamage "106"
+		}
+
+   		wait 3
+}
+
+end

@@ -1,0 +1,45 @@
+// map by Zacharino, S.C. and jv_map
+// script by jv_map :)
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	// set scoreboard messages
+	setcvar "g_obj_alliedtext1" "An Nasiriya"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Zacharino"
+	setcvar "g_obj_axistext2" "S.C."
+	setcvar "g_obj_axistext3" "jv_map"
+	
+	setcvar "g_scoreboardpic" "textures/loading/Nasiriya"
+	
+	level.mef_modernwarfare = 1
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread global/libmef/bases.scr::addbasepair "-2071 819 64.89 180 West Sector" "-1770 -2562 48.13 180 Saddam"
+			waitthread global/libmef/bases.scr::addbasepair "-446 342 -12.73 -125 Northwest Sector" "-3659 -1935 0.13 -90 Southeast Sector"
+			waitthread global/libmef/bases.scr::addbasepair "-3350 911 13.99 90 Southwest Sector" "14 -2418 -1.45 90 Northeast Sector"
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+	
+	exec global/DMprecache.scr
+	
+	soundtrack music/iraq.mus
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Nasiriya"
+		
+	exec global/mw/anticheat.scr
+end

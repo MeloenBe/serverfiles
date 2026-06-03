@@ -1,0 +1,46 @@
+// Miamiheat (night)
+// map by Zacharino + additions by jv_map
+// script by jv_map :)
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	// set scoreboard messages
+	setcvar "g_obj_alliedtext1" "Miamiheat"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Zacharino"
+	setcvar "g_obj_axistext2" "jv_map"
+	setcvar "g_obj_axistext3" ""
+	
+	setcvar "g_scoreboardpic" "textures/loading/Miami_Nights"
+	
+	level.mef_modernwarfare = 1
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread global/libmef/bases.scr::addbasepair "1776 1996 16.13 180 Northwest Sector" "-1662 -2608 16.13 90 Southeast Sector"
+			waitthread global/libmef/bases.scr::addbasepair "-1143 1576 16.13 -90 Chopper" "1700 -2820 16.13 90 Basketball Court"
+			waitthread global/libmef/bases.scr::addbasepair "758 1615 16.13 90 West Sector" "-488 -2007 16.13 -90 East Sector"
+			waitthread global/libmef/bases.scr::addbasepair "-1734 1019 544.13 -90 Southwest Bldg Roof" "783 -2352 536 90 Northeast Bldg Roof"
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+	
+	exec global/DMprecache.scr
+	
+	soundtrack music/city.mus
+	
+	level waittill spawn
+	level.squadmaker_areaname = "in Miami Heat"
+
+	exec global/mw/anticheat.scr
+end

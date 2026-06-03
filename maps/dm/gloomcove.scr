@@ -1,0 +1,61 @@
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+// Base positions by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Infiltrate ashore" 
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" "Hold the Village"
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "none" 
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bomb in non-objective games
+		$flak88_explosive1 remove
+		$flak88_trigger1 remove
+	}
+
+$world farplane_color "0.752941 0.752941 0.752941"
+level.fogplane = 5000 
+$world farplane level.fogplane
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+exec global/ambient.scr m4l1
+exec global/door_locked.scr::lock
+
+level.script = maps/dm/gloomcove.scr 
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in gloomcove"
+	
+
+end
+
+setup_bases:
+	// Base positions by Grimreaper
+	waitthread global/libmef/bases.scr::addbasepair "2523.07 -1319.87 232.13 87.51 Cave" "5535.55 -728.87 504.13 91.26 Flak Cannon Trench"
+end

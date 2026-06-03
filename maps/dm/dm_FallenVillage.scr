@@ -1,0 +1,57 @@
+// Fallen Village
+// ARCHITECTURE: -M@ximus-
+// SCRIPTING: -M@ximus-
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Fallen Village"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" "By -M@ximus-"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "dm_FallenVillage"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	exec global/door_locked.scr::lock
+	level.script = maps/dm/dm_FallenVillage.scr
+	exec global/ambient.scr dm_FallenVillage1
+
+	//exec global/ambient.scr dm_FallenVillage1
+
+	//$world farplane 15000
+	//$world farplane_color (.333 .333 .329)
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Fallen Village"
+
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "3844.19 -191.31 32.13 -93.60" "609.29 1567.13 -191.88 85.52"
+end
+    
+//-----------------------------------------------------------------------------

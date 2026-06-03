@@ -1,0 +1,124 @@
+// Schplatzburg - Objective
+// Map by Voxel
+// Web: www.planetmedalofhonor.com/vg
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	setcvar "g_obj_alliedtext1" "Schplatzburg"
+	setcvar "g_obj_alliedtext2" "by Voxel"
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "Schplatzburg_obj.tga"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in non-objective games
+		$bomb remove
+		$trigger1 remove
+		$bomb2 remove
+		$trigger2 remove
+	}
+
+	exec global/exploder.scr
+
+
+	level waittill prespawn
+	exec global/DMprecache.scr
+
+	level.script = maps/obj/Schplatzburg_obj.scr
+	exec global/ambient.scr mohdm1
+
+
+end	
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "313 -2202 0.12 180 GMC Truck" "454 841 0.12 0 Opel Truck" gmctruck opeltruck
+end
+
+
+// Axis Win
+
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+// Allies Win
+
+allies_win_bomb:
+
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+	
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "Destroy"
+	setcvar "g_obj_alliedtext2" "2 Flak Cannons"
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Defend"
+	setcvar "g_obj_axistext2" "The Cannons"
+	setcvar "g_obj_axistext3" " "
+
+	level waittill prespawn
+	
+	level waittill spawn
+
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5
+	level.clockside = axis
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$bomb.trigger_name = $trigger1
+	$bomb.target.target = $trigger1
+	$bomb.target.destroyed_model = "models/statweapons/20mmflak_d.tik"
+	$bomb.explosion_fx = "models/emitters/explosion_tank.tik"
+	$bomb.explosion_sound = "sound/weapons/explo/explo_metalmed1.wav"
+
+	$bomb2.trigger_name = $trigger2
+	$bomb2.target.target = $trigger2
+	$bomb2.target.destroyed_model = "models/statweapons/20mmflak_d.tik"
+	$bomb2.explosion_fx = "models/emitters/explosion_tank.tik"
+	$bomb2.explosion_sound = "sound/weapons/explo/explo_metalmed1.wav"
+	
+	$bomb thread global/libmef/bomb.scr::bomb_thinker  
+	$bomb2 thread global/libmef/bomb.scr::bomb_thinker 
+
+	$bomb thread axis_win_timer
+	
+	thread allies_win_bomb
+
+//	thread bomb1_exploded $bomb
+//	thread bomb2_exploded $bomb2
+end

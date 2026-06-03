@@ -1,0 +1,92 @@
+main:
+
+local.rand = getcvar(randomweaponpick)
+if (local.rand == "1")
+{
+	huddraw_alpha 92 0
+	level waittill spawn
+	wait 0.5
+
+	local.showmsg = "This round: "+level.randmsg
+
+	huddraw_align 92 "center" "top"
+	huddraw_alpha 92 1.0
+	huddraw_virtualsize 92 0.5
+
+	huddraw_rect 92 0 25 200 0
+
+	huddraw_color 92 1 0 0
+	huddraw_font 92 verdana-100
+	huddraw_string 92 local.showmsg
+}
+end
+
+
+
+getnumber:
+local.randomweaponnumber = randomint (7)+1
+local.oldrandomnumber = int(getcvar(oldrandomnumber))
+if (local.oldrandomnumber == int(local.randomweaponnumber))
+{
+	if (int(local.randomweaponnumber) != 1)
+	{
+		local.randomweaponnumber = (local.randomweaponnumber - 1)
+	}
+	else
+	{
+		local.randomweaponnumber = 7
+	} 
+}
+setcvar "oldrandomnumber" local.randomweaponnumber
+switch (local.randomweaponnumber)
+{
+	case 1:
+	level.randmsg = "Sniper, Rifle, SMG and MG"
+	setcvar "wmode" "30"
+	setcvar "wpistol" "6"
+	setcvar "wnade" "0"
+	break
+
+	case 2:
+	level.randmsg = "Sniper Only"
+	setcvar "wmode" "10"
+	setcvar "wpistol" "6"
+	setcvar "wnade" "0"
+	break
+
+	case 3:
+	level.randmsg = "Mauser Only"
+	setcvar "wmode" "23"
+	setcvar "wpistol" "6"
+	setcvar "wnade" "0"
+	break
+
+	case 4:
+	level.randmsg = "Rocket Only"
+	setcvar "wmode" "14"
+	setcvar "wpistol" "1"
+	setcvar "wnade" "5"
+	break
+
+	case 5:
+	level.randmsg = "Grenade throwing"
+	setcvar "wmode" "4"
+	setcvar "wpistol" "0"
+	setcvar "wnade" "6"
+	break
+
+	case 6:
+	level.randmsg = "M1 Only"
+	setcvar "wmode" "22"
+	setcvar "wpistol" "6"
+	setcvar "wnade" "0"
+	break
+
+	case 7:
+	level.randmsg = "Bashgun and Gasnade"
+	setcvar "wmode" "4"
+	setcvar "wpistol" "5"
+	setcvar "wnade" "4"
+	break
+}
+end

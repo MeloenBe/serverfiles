@@ -1,0 +1,490 @@
+/////////////////////////////////////////
+///////// Killzone By Meloen[BE] ///////
+///////////////////////////////////////
+
+main:
+	level.mef_gametypes["killzone"] = global/libmef/gametypes/killzone.scr::init_gametype
+end
+
+	init_gametype:
+	self.gametypestring = "Killzone"
+	self.basegametype = 4
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread killzone_begin
+	end
+
+	killzone_begin:
+	if (level.killzone_already_running == 1)
+	{
+	end
+	}
+	level.killzone_already_running = 1
+	
+level.mef_dontdefinespawns = 1
+
+	$world farplane 3000
+	$world farplane_color (.633 .633 .629)
+
+	local.mapname = getcvar "mapname"
+	thread getfullsetup local.mapname
+
+	level waittill prespawn
+
+	level waittill spawn
+
+if ((getcvar(mapname) != "obj/obj_team3") && (getcvar(mapname) != "dm/mohdm6"))
+	{
+	println "*****************************"
+	println " "
+	println "Killzone not supported in this map" 
+	println " "
+	println "*****************************"
+	end
+	}
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+local.mapname = getcvar "mapname"
+if (local.mapname == "dm/mohdm6")
+{
+	exec global/spawnblock_mohdm6.scr::block_default_tdm_Spawns
+
+}
+	if (local.mapname == "obj/obj_team3")
+	{
+exec global/spawnblock_obj_team3.scr::block_default_tdm_Spawns
+}
+
+//	thread start
+
+	end
+
+	start:
+	wait 0.4
+	$player physics_off
+	thread freezeplayerview
+	wait 2
+	$player physics_on
+	exec global/weapontrade.scr
+	end
+
+
+	freezeplayerview:
+	     $player.viewangles = (0 0 0)
+	     wait 0.01
+	     goto freezeplayerview
+	 
+	end
+
+
+
+getfullsetup local.nameofmap:
+
+	if (local.nameofmap == "obj/obj_team3")
+	{
+// FFA spawns
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -4400 -435" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -4330 -430" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -4260 -425" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -4190 -420" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -4120 -415" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3980 -405" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3910 -400" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3840 -395" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3770 -390" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3700 -385" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3630 -380" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3560 -375" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3490 -370" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3420 -365" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3350 -360" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3280 -355" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3210 -350" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3140 -345" angle 180
+	local.kz_spawn = spawn info_player_deathmatch origin "-5100 -3070 -340" angle 180
+
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -4400 -435" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -4330 -430" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -4260 -425" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -4190 -420" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -4120 -415" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3980 -405" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3910 -400" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3840 -395" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3770 -390" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3700 -385" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3630 -380" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3560 -375" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3490 -370" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3420 -365" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3350 -360" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3280 -355" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3210 -350" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3140 -345" angle 0
+	local.kz_spawn = spawn info_player_deathmatch origin "-6400 -3070 -340" angle 0
+
+
+
+//teambashSpawns
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -4400 -435" angle 180 "targetname" "allied_bash_spawn_1"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -4330 -430" angle 180 "targetname" "allied_bash_spawn_2"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -4260 -425" angle 180 "targetname" "allied_bash_spawn_3"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -4190 -420" angle 180 "targetname" "allied_bash_spawn_4"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -4120 -415" angle 180 "targetname" "allied_bash_spawn_5"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -4050 -410" angle 180 "targetname" "allied_bash_spawn_6"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3980 -405" angle 180 "targetname" "allied_bash_spawn_7"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3910 -400" angle 180 "targetname" "allied_bash_spawn_8"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3840 -395" angle 180 "targetname" "allied_bash_spawn_9"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3770 -390" angle 180 "targetname" "allied_bash_spawn_10"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3700 -385" angle 180 "targetname" "allied_bash_spawn_11"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3630 -380" angle 180 "targetname" "allied_bash_spawn_12"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3560 -375" angle 180 "targetname" "allied_bash_spawn_13"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3490 -370" angle 180 "targetname" "allied_bash_spawn_14"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3420 -365" angle 180 "targetname" "allied_bash_spawn_15"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3350 -360" angle 180 "targetname" "allied_bash_spawn_16"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3280 -355" angle 180 "targetname" "allied_bash_spawn_17"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3210 -350" angle 180 "targetname" "allied_bash_spawn_18"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3140 -345" angle 180 "targetname" "allied_bash_spawn_19"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5100 -3070 -340" angle 180 "targetname" "allied_bash_spawn_20"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -4400 -435" angle 180 "targetname" "allied_bash_spawn_21"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -4330 -430" angle 180 "targetname" "allied_bash_spawn_22"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -4260 -425" angle 180 "targetname" "allied_bash_spawn_23"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -4190 -420" angle 180 "targetname" "allied_bash_spawn_24"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -4120 -415" angle 180 "targetname" "allied_bash_spawn_25"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -4050 -410" angle 180 "targetname" "allied_bash_spawn_26"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3980 -405" angle 180 "targetname" "allied_bash_spawn_27"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3910 -400" angle 180 "targetname" "allied_bash_spawn_28"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3840 -395" angle 180 "targetname" "allied_bash_spawn_29"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3770 -390" angle 180 "targetname" "allied_bash_spawn_30"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3700 -385" angle 180 "targetname" "allied_bash_spawn_31"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3630 -380" angle 180 "targetname" "allied_bash_spawn_32"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3560 -375" angle 180 "targetname" "allied_bash_spawn_33"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3490 -370" angle 180 "targetname" "allied_bash_spawn_34"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3420 -365" angle 180 "targetname" "allied_bash_spawn_35"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3350 -360" angle 180 "targetname" "allied_bash_spawn_36"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3280 -355" angle 180 "targetname" "allied_bash_spawn_37"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3210 -350" angle 180 "targetname" "allied_bash_spawn_38"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3140 -345" angle 180 "targetname" "allied_bash_spawn_39"
+	local.allied_bash_spawn = spawn info_player_allied origin "-5170 -3070 -340" angle 180 "targetname" "allied_bash_spawn_40"
+
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -4400 -435" angle 0 "targetname" "axis_bash_spawn_1"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -4330 -430" angle 0 "targetname" "axis_bash_spawn_2"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -4260 -425" angle 0 "targetname" "axis_bash_spawn_3"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -4190 -420" angle 0 "targetname" "axis_bash_spawn_4"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -4120 -415" angle 0 "targetname" "axis_bash_spawn_5"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -4050 -410" angle 0 "targetname" "axis_bash_spawn_6"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3980 -405" angle 0 "targetname" "axis_bash_spawn_7"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3910 -400" angle 0 "targetname" "axis_bash_spawn_8"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3840 -395" angle 0 "targetname" "axis_bash_spawn_9"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3770 -390" angle 0 "targetname" "axis_bash_spawn_10"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3700 -385" angle 0 "targetname" "axis_bash_spawn_11"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3630 -380" angle 0 "targetname" "axis_bash_spawn_12"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3560 -375" angle 0 "targetname" "axis_bash_spawn_13"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3490 -370" angle 0 "targetname" "axis_bash_spawn_14"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3420 -365" angle 0 "targetname" "axis_bash_spawn_15"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3350 -360" angle 0 "targetname" "axis_bash_spawn_16"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3280 -355" angle 0 "targetname" "axis_bash_spawn_17"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3210 -350" angle 0 "targetname" "axis_bash_spawn_18"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3140 -345" angle 0 "targetname" "axis_bash_spawn_19"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6400 -3070 -340" angle 0 "targetname" "axis_bash_spawn_20"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -4400 -435" angle 0 "targetname" "axis_bash_spawn_21"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -4330 -430" angle 0 "targetname" "axis_bash_spawn_22"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -4260 -425" angle 0 "targetname" "axis_bash_spawn_23"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -4190 -420" angle 0 "targetname" "axis_bash_spawn_24"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -4120 -415" angle 0 "targetname" "axis_bash_spawn_25"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -4050 -410" angle 0 "targetname" "axis_bash_spawn_26"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3980 -405" angle 0 "targetname" "axis_bash_spawn_27"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3910 -400" angle 0 "targetname" "axis_bash_spawn_28"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3840 -395" angle 0 "targetname" "axis_bash_spawn_29"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3770 -390" angle 0 "targetname" "axis_bash_spawn_30"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3700 -385" angle 0 "targetname" "axis_bash_spawn_31"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3630 -380" angle 0 "targetname" "axis_bash_spawn_32"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3560 -375" angle 0 "targetname" "axis_bash_spawn_33"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3490 -370" angle 0 "targetname" "axis_bash_spawn_34"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3420 -365" angle 0 "targetname" "axis_bash_spawn_35"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3350 -360" angle 0 "targetname" "axis_bash_spawn_36"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3280 -355" angle 0 "targetname" "axis_bash_spawn_37"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3210 -350" angle 0 "targetname" "axis_bash_spawn_38"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3140 -345" angle 0 "targetname" "axis_bash_spawn_39"
+	local.axis_bash_spawn = spawn info_player_axis origin "-6330 -3070 -340" angle 0 "targetname" "axis_bash_spawn_40"
+
+//sea far - 600 long
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -6500 -4200 -450 )
+	local.sand.angles = (0 0 3)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -6500 -3700 -425 )
+	local.sand.angles = (0 0 3)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -6500 -3300 -400 )
+	local.sand.angles = (0 0 3)
+	local.sand solid
+
+	local.clip1 = spawn script_object
+	local.clip1.origin = ( -6510 -4510 -450 ) // corrdinates
+	local.clip1 setsize ( -0 -0 -0 ) ( 1 1500 1000 ) // (xyz)(xyz) from origin point
+	local.clip1 solid
+
+//sea
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -6200 -4500 -450 )
+	local.sand.angles = (0 90 0)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5700 -4500 -450 )
+	local.sand.angles = (0 90 0)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5300 -4500 -450 )
+	local.sand.angles = (0 90 0)
+	local.sand solid
+
+	local.clip2 = spawn script_object
+	local.clip2.origin = ( -3990 -4510 -450 ) // corrdinates
+	local.clip2 setsize ( -2520 -0 -0 ) ( 0 1 1000 ) // (xyz)(xyz) from origin point
+	local.clip2 solid
+
+
+//sea short
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5000 -4200 -450 )
+	local.sand.angles = (0 0 3)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5000 -3700 -425 )
+	local.sand.angles = (0 0 3)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5000 -3300 -400 )
+	local.sand.angles = (0 0 3)
+	local.sand solid
+
+	local.clip3 = spawn script_object
+	local.clip3.origin = ( -5000 -4510 -450 ) // corrdinates
+	local.clip3 setsize ( -0 -0 -0 ) ( 1 1500 1000 ) // (xyz)(xyz) from origin point
+	local.clip3 solid
+
+
+//land
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -6200 -3000 -375 )
+	local.sand.angles = (0 90 0)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5700 -3000 -375 )
+	local.sand.angles = (0 90 0)
+	local.sand solid
+
+    	local.sand = spawn script_model
+	local.sand model "static/sandbag_longsegment.tik"
+	local.sand.origin = ( -5300 -3000 -375 )
+	local.sand.angles = (0 90 0)
+	local.sand solid
+
+	local.clip4 = spawn script_object
+	local.clip4.origin = ( -3990 -2990 -370 ) // corrdinates
+	local.clip4 setsize ( -2520 -0 -0 ) ( 0 1 1000 ) // (xyz)(xyz) from origin point
+	local.clip4 solid
+
+
+}
+
+	if (local.nameofmap == "dm/mohdm6")
+	{
+//teambashSpawns
+	local.allied_bash_spawn = spawn info_player_allied origin "120 450 -120" angle 270 "targetname" "allied_bash_spawn_1"
+	local.allied_bash_spawn = spawn info_player_allied origin "50 450 -120" angle 270 "targetname" "allied_bash_spawn_2"
+	local.allied_bash_spawn = spawn info_player_allied origin "-20 450 -120" angle 270 "targetname" "allied_bash_spawn_3"
+	local.allied_bash_spawn = spawn info_player_allied origin "-90 450 -120" angle 270 "targetname" "allied_bash_spawn_4"
+	local.allied_bash_spawn = spawn info_player_allied origin "-160 450 -120" angle 270 "targetname" "allied_bash_spawn_5"
+	local.allied_bash_spawn = spawn info_player_allied origin "-230 450 -120" angle 270 "targetname" "allied_bash_spawn_6"
+	local.allied_bash_spawn = spawn info_player_allied origin "-300 450 -120" angle 270 "targetname" "allied_bash_spawn_7"
+	local.allied_bash_spawn = spawn info_player_allied origin "-370 450 -120" angle 270 "targetname" "allied_bash_spawn_8"
+	local.allied_bash_spawn = spawn info_player_allied origin "-440 450 -120" angle 270 "targetname" "allied_bash_spawn_9"
+	local.allied_bash_spawn = spawn info_player_allied origin "-510 450 -120" angle 270 "targetname" "allied_bash_spawn_10"
+	local.allied_bash_spawn = spawn info_player_allied origin "-580 450 -120" angle 270 "targetname" "allied_bash_spawn_11"
+	local.allied_bash_spawn = spawn info_player_allied origin "-650 450 -120" angle 270 "targetname" "allied_bash_spawn_12"
+	local.allied_bash_spawn = spawn info_player_allied origin "-720 450 -120" angle 270 "targetname" "allied_bash_spawn_13"
+
+	local.axis_bash_spawn = spawn info_player_axis origin "120 -200 -120" angle 90 "targetname" "axis_bash_spawn_1"
+	local.axis_bash_spawn = spawn info_player_axis origin "50 -200 -120" angle 90 "targetname" "axis_bash_spawn_2"
+	local.axis_bash_spawn = spawn info_player_axis origin "-20 -200 -120" angle 90 "targetname" "axis_bash_spawn_3"
+	local.axis_bash_spawn = spawn info_player_axis origin "-90 -200 -120" angle 90 "targetname" "axis_bash_spawn_4"
+	local.axis_bash_spawn = spawn info_player_axis origin "-160 -200 -120" angle 90 "targetname" "axis_bash_spawn_5"
+	local.axis_bash_spawn = spawn info_player_axis origin "-230 -200 -120" angle 90 "targetname" "axis_bash_spawn_6"
+	local.axis_bash_spawn = spawn info_player_axis origin "-300 -200 -120" angle 90 "targetname" "axis_bash_spawn_7"
+	local.axis_bash_spawn = spawn info_player_axis origin "-370 -200 -120" angle 90 "targetname" "axis_bash_spawn_8"
+	local.axis_bash_spawn = spawn info_player_axis origin "-440 -200 -120" angle 90 "targetname" "axis_bash_spawn_9"
+	local.axis_bash_spawn = spawn info_player_axis origin "-510 -200 -120" angle 90 "targetname" "axis_bash_spawn_10"
+	local.axis_bash_spawn = spawn info_player_axis origin "-580 -200 -120" angle 90 "targetname" "axis_bash_spawn_11"
+	local.axis_bash_spawn = spawn info_player_axis origin "-650 -200 -120" angle 90 "targetname" "axis_bash_spawn_12"
+	local.axis_bash_spawn = spawn info_player_axis origin "-720 -200 -120" angle 90 "targetname" "axis_bash_spawn_13"
+
+/*
+	local.clip = spawn script_object
+	local.clip.origin = ( -800 510 -130 ) // corrdinates
+	local.clip setsize ( -0 -0 -0 ) ( 1000 1 1000 ) // (xyz)(xyz) from origin point
+	local.clip solid
+	local.clip svflags "+broadcast"
+
+
+	local.clip2 = spawn script_object
+	local.clip2.origin = ( -150 -257 -130 ) // corrdinates
+	local.clip2 setsize ( -0 -0 -0 ) ( 150 1 1000 ) // (xyz)(xyz) from origin point
+	local.clip2 solid
+	local.clip2 svflags "+broadcast"
+
+	local.clip3 = spawn script_object
+	local.clip3.origin = ( 190 -260 -130 ) // corrdinates
+	local.clip3 setsize ( -0 -0 -0 ) ( 1 770 1000 ) // (xyz)(xyz) from origin point
+	local.clip3 solid
+	local.clip3 svflags "+broadcast"
+*/
+
+//b1
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 85 95 -152 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 85 95 -100 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+// langs b1
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 210 370 -151 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 210 250 -151 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 210 370 -100 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 210 250 -100 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 210 370 -45 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( 210 250 -45 )
+	local.sand.angles = (0 0 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+//west
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( -730 531 -151 )
+	local.sand.angles = (0 90 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( -610 531 -151 )
+	local.sand.angles = (0 90 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( -730 531 -100 )
+	local.sand.angles = (0 90 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( -610 531 -100 )
+	local.sand.angles = (0 90 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( -730 531 -45 )
+	local.sand.angles = (0 90 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+    local.sand = spawn script_model
+	local.sand model "static/sandbag_link_main.tik"
+	local.sand.origin = ( -610 531 -45 )
+	local.sand.angles = (0 90 0)
+	local.sand.scale = 1.2
+	local.sand solid
+
+//deur west
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = (  -390 549 -151 )
+	local.static.angles = ( 0 0 0 )
+	local.static solid
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = (  -390 549 -105 )
+	local.static.angles = ( 0 0 0 )
+	local.static solid
+//deur E
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( -70 -294 -151 )
+	local.static.angles = ( 0 0 0 )
+	local.static solid
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( -70 -294 -105 )
+	local.static.angles = ( 0 0 0 )
+	local.static solid
+
+}
+
+
+end

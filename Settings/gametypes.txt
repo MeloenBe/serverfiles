@@ -1,0 +1,74 @@
+//------------------------------------------------
+//---------- list of gametypes & weapons -------------------
+//------------------------------------------------
+// Please note:
+// Please make sure that each gameype and according gameypename is in quotes: "gametype"
+// The syntax is: "gametype" "gameype name"
+//
+
+
+gametypes:
+	local.array= makearray
+//-----------------------------------------------------------------
+//------------------------Gametypes-------------------------------
+  "ffa" 			  	"Free-For-All"
+  "obj" 				"Objective"		 
+  "ft" 				  	"Freeze Tag"		 
+  "dem" 			  	"Demolition"		 
+  "ctf" 			  	"Capture The Flag"		 
+  "ftctf" 			  	"Freeze Tag + Capture The Flag"		 
+  "ftdem" 			  	"Freeze Tag + Demolition"		 
+  "ts" 			  		"Trap Shooting"
+  "teambash" 			  	"Teambash"
+  "beachsoccer" 		  	"Beachsoccer"
+  "countdown" 		  		"Countdown"
+  "koth" 		  		"King of the Hill"
+  "ctt" 		  		"Capture the Toilet"
+  "ctc" 		  		"Control the Crapper"
+  "tugofwar" 		  		"Tug Of War"
+  "tagteam" 		  		"Tag Team"
+  "killzone" 		  		"Killzone"
+
+		 
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array
+
+//---------------------------------------------------------
+//---------------------------------------------------------
+weapons:
+	local.array= makearray
+//-----------------------------------------------------------------
+//------------------------Gametypes-------------------------------
+  "1" 				"Gun"		 
+  "2" 			  	"SS"
+  "3" 			  	"All weapons (no SG+B)"
+  "4" 			  	""
+  "10" 			  	"Sniper Only"
+  "11" 			  	"Rifle Only"
+  "12" 			  	"SMG Only"
+  "13" 			  	"MG Only"
+  "14" 			  	"Rocket Only"
+  "15" 			  	"Shotgun Only"
+  "16" 			  	"Sniper & Mauser Only"
+  "17" 			  	"SMG & MG Only"
+  "18" 			  	"All weapons (no SG+B)"
+  "19" 			  	"All weapons (no SG+B)"
+  "20" 			  	"Allied Sniper Only"
+  "21" 			  	"Axis Sniper Only"
+  "22" 			  	"Allied Rifle Only"
+  "23" 			  	"Axis Rifle Only"
+  "24" 			  	"Allied SMG Only"
+  "25" 			  	"Axis SMG Only"
+  "26" 			  	"Allied MG Only"
+  "27" 			  	"Axis MG Only"
+  "28" 			  	"Allied Rocket Only"
+  "29" 			  	"Axis Rocket Only"
+  "100" 			"Get random weapon"
+
+		 
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array

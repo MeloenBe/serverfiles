@@ -1,0 +1,78 @@
+// MP_AfricaBackStreets
+// ARCHITECTURE:"<<[AC]>> David" 
+// SCRIPTING: "<<[AC]>> David" 
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Africa Back Streets"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" "Made by:"
+setcvar "g_obj_axistext2" "<<[AC]>> David"
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "MP_AfricaBackStreets"
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waitTill prespawn
+
+	exec global/exploder.scr
+	exec global/bomber.scr
+	exec global/door_locked.scr::lock
+	
+	$world farplane 15000
+	$world farplane_color (0.675 0.663 0.651)
+
+
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/MP_AfricaBackStreets.scr
+	exec global/ambient.scr MP_AfricaBackStreets
+
+
+
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Africa Back Streets"
+
+        // Fancy Fade-in Effect
+
+	fadein 7 0 0 0 1
+	wait 7
+
+
+
+
+	level.flyplane = 1
+
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-737.87 -2616.60 -131.88 1.47" "269.10 -579.13 75.13 -92.16" 
+end
+
+//-----------------------------------------------------------------------------
+
+
+

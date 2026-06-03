@@ -1,0 +1,435 @@
+// original by Giffe, modified and extended by www.scapp.net 
+// array word handling by Elgan
+//
+// Edited by MeloenBE to use with mefy
+//
+// Uses Cvars:	
+// mapinfo 1
+// mapinfo_customwarning_string1 "Next map is a custom map"
+// mapinfo_customwarning_string2 "If you do not have it server will kick you."
+//
+// The mapnames are read from mapnames.txt file located in /main/settings folder
+
+main:
+	//make sure not running twice
+	if (level.mapinfo_running == 1)
+	{
+		end
+	}
+	level.mapinfo_running = 1
+
+	level.mapnames1= waitexec (settings/mapnames.txt::mapnames1)
+	level.mapnames2= waitexec (settings/mapnames.txt::mapnames2)
+	level.mapnames3= waitexec (settings/mapnames.txt::mapnames3)
+	level.mapnames4= waitexec (settings/mapnames.txt::mapnames4)
+	level.gametypes= waitexec (settings/gametypes.txt::gametypes)
+	level.weapontypes= waitexec (settings/gametypes.txt::weapons)
+
+	level waittill spawn
+
+	thread weapon_message
+	thread nextmap_message
+
+	wait 2
+
+end
+
+weapon_message:
+
+while(1)
+{
+	wait 5
+	if(getcvar("mapinfo") == "1")
+	{
+		if (getcvar("custommaprotation") == "1")
+		{
+			level.wmodenow = getcvar "wmode"
+			local.random = getcvar "randomweaponpick"
+			if(level.wmodenow == NIL || level.wmodenow == "" || local.random == "1")
+			{
+				level.wmodenow = 100
+			}
+			local.weapontype_now = waitthread get_weaponnow level.wmodenow
+			if (local.weapontype_now==NIL)
+			{
+				local.weapontype_now = level.wmodenow
+			}
+			if (getcvar(g_extgametype) == "dominatorffa")
+			{
+				local.weapontype_now = "From Rocket to bashing"
+			}
+			if (getcvar("custommaprotation") == "1")
+			{
+				huddraw_align 97 "right" "top"
+				huddraw_alpha 97 0.75
+				huddraw_virtualsize 97 0
+				huddraw_rect 97 -155 115 0 0
+				huddraw_color 97 0 0.5 0
+				huddraw_font 97 "verdana-12"
+				huddraw_string 97 local.weapontype_now
+			}
+		wait 5
+		}
+	}
+}
+
+end
+
+
+nextmap_message:
+local.mapinfo = getcvar("mapinfo")
+if(local.mapinfo == NIL || local.mapinfo == "" || local.mapinfo == " ")
+{
+	setcvar "mapinfo" "1"
+}
+local.maplist = getcvar("sv_maplist")
+if(local.maplist == NIL || local.maplist == "" || local.maplist == " ")
+{
+	setcvar "custommaprotation" "1"
+}
+else
+{
+	setcvar "custommaprotation" "0"
+}
+while (1)
+{
+wait 5
+if(getcvar("mapinfo") == "1")
+{
+	if( local.catchgamedata != 1 )
+	{
+		if (getcvar("custommaprotation") == "1")
+		{
+			local.current_map = getcvar("mapname")
+			local.current_gametype = getcvar ("g_extgametype")
+			local.next_map = getcvar ("nextmap")
+			local.next_gametype = getcvar ("next_gametype")
+
+			local.gametype_now = waitthread getgametypenow local.current_gametype
+			if (local.gametype_now==NIL)
+			{
+				local.gametype_now = local.current_gametype
+			}
+	
+			local.gametype_next = waitthread getgametypenow local.next_gametype
+			if ( local.gametype_next == NIL )
+			{
+				local.gametype_next = "Updating..."
+			}
+
+		}
+		else
+		{
+			local.current_map = getcvar "mapname"
+				
+			local.words = waitthread split_line local.maplist
+
+			for(local.i = 1; local.i <= local.words[2];local.i++)
+			{
+				if(local.words[1][local.i] == local.current_map)
+				{
+					local.i++
+					local.next_map = local.words[1][local.i]
+					if(local.next_map == NIL || local.next_map == "")
+					{
+						local.next_map = local.words[1][1]
+					}
+				}
+				else
+				{
+					local.next_map = local.words[1][1]
+				}
+			}
+		}
+		waitthread get_ifcustom local.next_map
+		local.current_mapname = waitthread getmapname local.current_map
+		if (local.current_mapname == NIL)
+		{
+			local.current_mapname = local.current_map
+		}
+			local.thismap = ("Current Map: " + local.current_mapname)
+		local.next_mapname = waitthread getmapname local.next_map
+		if (local.next_mapname  == NIL)
+		{
+			local.next_mapname  = local.next_map
+		}
+		local.nextmap = "Next Map: " + local.next_mapname
+	}
+
+	local.catchgamedata = 1
+	if (local.nextmap && local.thismap)
+	{
+		huddraw_align 96 "right" "top"
+		huddraw_alpha 96 0.75
+		huddraw_virtualsize 96 0
+		huddraw_rect 96 -155 85 0 0
+		huddraw_color 96 0 0.5 0
+		huddraw_font 96 "verdana-12"
+		huddraw_string 96 local.thismap
+					
+		huddraw_align 95 "right" "top"
+		huddraw_alpha 95 0.3
+		huddraw_virtualsize 95 0
+		huddraw_rect 95 -155 105 0 0
+		huddraw_color 95 0.8 1 1
+		huddraw_font 95 "verdana-12"
+		huddraw_string 95 local.nextmap
+		if (getcvar("custommaprotation") == "1")
+		{
+			huddraw_align 94 "right" "top"
+			huddraw_alpha 94 0.75
+			huddraw_virtualsize 94 0
+			huddraw_rect 94 -155 100 0 0
+			huddraw_color 94 0 0.5 0
+			huddraw_font 94 "verdana-12"
+			huddraw_string 94 local.gametype_now
+
+			huddraw_align 95 "right" "top"
+			huddraw_alpha 95 0.3
+			huddraw_virtualsize 95 0
+			huddraw_rect 95 -155 135 0 0
+			huddraw_color 95 0.8 1 1
+			huddraw_font 95 "verdana-12"	
+			huddraw_string 95 local.nextmap
+
+			huddraw_align 93 "right" "top"
+			huddraw_alpha 93 0.3
+			huddraw_virtualsize 93 0
+			huddraw_rect 93 -155 150 0 0
+			huddraw_color 93 0.8 1 1
+			huddraw_font 93 "verdana-12"
+			huddraw_string 93 local.gametype_next
+		}
+
+		if (level.iscustommap == 1)
+		{
+			local.msg1 = getcvar("mapinfo_customwarning_string1")
+			if (local.msg1 == "")
+			{
+				local.msg1 = "Warning! Next map is a custom map"
+			}
+			local.msg2 = getcvar("mapinfo_customwarning_string2")		
+			if (local.msg2 == "")
+			{
+				local.msg2 = "You'll get kicked if you don't have it"
+			}
+
+//			if (local.msg1.size > local.msg2.size)
+//			{
+//			local.draw_x = local.msg1.size
+//			}
+//			else
+//			{
+//			local.draw_x = local.msg2.size
+//			}
+//			local.draw_x = -5 * local.draw_x
+
+			huddraw_align 91 "right" "top"
+			huddraw_alpha 91 1
+			huddraw_virtualsize 91 0
+			huddraw_rect 91 -200 165 0 0
+			huddraw_color 91 1 0 0
+			huddraw_font 91 "verdana-12"
+			huddraw_string 91 local.msg1
+
+			huddraw_align 90 "right" "top"
+			huddraw_alpha 90 1
+			huddraw_virtualsize 90 0
+			huddraw_rect 90 -200 180 0 0
+			huddraw_color 90 1 0 0
+			huddraw_font 90 "verdana-12"
+			huddraw_string 90 local.msg2
+
+			//******** display a fade-in
+			//for(local.i3 = 0; local.i3 <= .7; local.i3 += .1)
+			//{
+   			//	huddraw_alpha 95 local.i3
+   			//	huddraw_alpha 93 local.i3
+			//	waitframe
+			//}
+		}
+	}
+	}
+	wait 25
+}
+end
+
+////////////////////////////////////////////////////////////////////
+getmapname local.name:
+	if (local.name != NIL && local.name !="")
+	{
+		if(level.mapnames1.size > 0)
+		{
+			for(local.i=1; local.i<=level.mapnames1.size; local.i++)
+			{
+				if (local.name==level.mapnames1[local.i][1])
+				{
+					local.name=level.mapnames1[local.i][2]
+					end local.name
+				}
+			}
+		}
+		if(level.mapnames2.size > 0)
+		{
+			for(local.i=1; local.i<=level.mapnames2.size; local.i++)
+			{
+				if (local.name==level.mapnames2[local.i][1])
+				{
+					local.name=level.mapnames2[local.i][2]
+					end local.name
+				}
+			}
+		}
+		if(level.mapnames3.size > 0)
+		{
+			for(local.i=1; local.i<=level.mapnames3.size; local.i++)
+			{
+				if (local.name==level.mapnames3[local.i][1])
+				{
+					local.name=level.mapnames3[local.i][2]
+					end local.name
+				}
+			}
+		}
+		if(level.mapnames4.size > 0)
+		{
+			for(local.i=1; local.i<=level.mapnames4.size; local.i++)
+			{
+				if (local.name==level.mapnames4[local.i][1])
+				{
+					local.name=level.mapnames4[local.i][2]
+					end local.name
+				}
+			}
+		}
+	}
+end local.name
+
+////////////////////////////////////////////////////////////////////
+
+
+split_line local.info:
+	local.wordcount = 1
+
+	if(local.info[0] == " ")
+	{
+		local.spacer = "_"
+		local.start = 1
+	}
+	else if(local.info[0] == " " || local.info[0] == "")
+	{
+		local.spacer = " "
+
+		for(local.i = 0;local.i <= local.info.size;local.i++)
+		{
+			if(local.info[local.i] != " " && local.info[local.i] != "")
+			{
+				local.start = local.i
+				break
+			}
+		}
+
+	}
+	else 
+	{
+		local.spacer = " "
+		local.start = 0
+	}
+	
+	for(local.i=local.start;local.i<=local.info.size - 1;local.i++)
+	{	
+		if(local.info[local.i]!=local.spacer &&  local.info[local.i] != "`")
+		{
+			if(local.words[local.wordcount]==NIL)
+			{
+				local.words[local.wordcount]=""
+			}
+
+			local.words[local.wordcount] += local.info[local.i]
+		}
+		else
+		{	
+			if(local.spacer == "_" && local.info[local.i + 1] == "`")
+			{
+				local.words[local.wordcount] += local.info[local.i]			
+			}
+			else if(local.spacer == "_" && local.info[local.i ] != "`")
+			{
+				local.wordcount++
+			}
+			else if(local.spacer == " " && local.info[local.i ] == " ")
+			{
+				if(local.info[local.i + 1] != " ")
+				{
+					local.wordcount++
+				}
+			}
+		}
+	}	
+
+end ( local.words::local.wordcount )
+
+////////////////////////////////////////////////////////////////////////////////////
+
+
+getgametypenow local.gtypenow:
+	if (local.gtypenow != NIL && local.gtypenow !="")
+	{
+		if(level.gametypes.size > 0)
+		{
+			for(local.i=1; local.i<=level.gametypes.size; local.i++)
+			{
+				if (local.gtypenow==level.gametypes[local.i][1])
+				{
+					local.gtypenow=level.gametypes[local.i][2]
+					end local.gtypenow
+				}
+			}
+		}
+	}
+end local.gtypenow
+
+////////////////////////////////////////////////////////////////////
+
+get_weaponnow local.wtypenow:
+	if (local.wtypenow != NIL && local.wtypenow !="")
+	{
+		if(level.weapontypes.size > 0)
+		{
+			for(local.i=1; local.i<=level.weapontypes.size; local.i++)
+			{
+				if (local.wtypenow==level.weapontypes[local.i][1])
+				{
+					local.wtypenow=level.weapontypes[local.i][2]
+					end local.wtypenow
+				}
+			}
+		}
+	}
+end local.wtypenow
+
+////////////////////////////////////////////////////////////////////
+
+get_ifcustom local.map:
+
+	local.stock = "dm/mohdm1"::"dm/mohdm2"::"dm/mohdm3"::"dm/mohdm4"::"dm/mohdm5"::"dm/mohdm6"::"dm/mohdm7"::"obj/obj_team1"::"obj/obj_team2"::"obj/obj_team3"::"obj/obj_team4"::"obj/mp_palermo_obj"::"lib/mp_anzio_lib"::"lib/mp_tunisia_lib"::"obj/mp_castello_obj"::"lib/mp_bizerteharbor_lib"::"obj/mp_montecassino_tow"::"obj/mp_bologna_obj"::"lib/mp_ship_lib"::"dm/mp_bizerte_dm"::"obj/mp_kasserine_tow"::"dm/MP_Bahnhof_DM"::"dm/MP_Verschneit_DM"::"obj/mp_montebattaglia_tow"::"dm/MP_Brest_DM"::"dm/MP_Unterseite_DM"::"dm/MP_Holland_DM"::"dm/MP_Stadt_DM"::"dm/MP_Gewitter_DM"::"dm/MP_Bazaar_DM"::"obj/MP_Druckkammern_TOW"::"obj/MP_Flughafen_TOW"::"obj/MP_Ardennes_TOW"::"obj/MP_Berlin_TOW::"m1l2a"::"m2l1"::"m2l2a"::"m3l3"::"ml1"::"m4l2"::"m4l3"::"m5l1a"::"m5l1b"::"m5l2a"::"m6l1c"::"m6l2a"::"m6l2b"::"t1l2"::"t1l3"::"t2l4"
+
+
+	for(local.i = 1;local.i <= local.stock.size;local.i++)
+	{
+		if(local.stock[local.i] == local.map )
+		{
+			level.iscustommap = 0
+			end
+		}
+	}
+
+//	if(local.map[1] == m || local.map[1] == t || local.map[1] == e)
+//	{
+//		level.iscustommap = 0
+//		end
+//	}
+	level.iscustommap = 1
+end
+
+

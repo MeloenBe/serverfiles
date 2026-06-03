@@ -1,0 +1,33 @@
+main:
+
+	if(self.kick)
+		end
+
+	self.kick = 1
+	local.origin = self.origin
+	local.id = spawn trigger_use origin local.origin
+	local.id glue self
+	local.id setsize ( -50 -50 -50 ) ( 50 50 50 )
+	local.id.nade = self
+	local.id setthread KickNade
+
+	while(self != NULL)
+		waitframe
+	if(local.id != NULL)
+		local.id remove
+
+end
+
+KickNade:
+
+	self nottriggerable
+	local.player = parm.other
+	local.angles = angles_toforward local.player.angles
+	self.nade.velocity = local.angles * 600 + ( 0 0 450 )
+	local.player iprint "Good Kick!"
+	if(self != NULL)
+		self remove
+
+end
+	
+

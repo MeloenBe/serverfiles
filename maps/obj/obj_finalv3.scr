@@ -1,0 +1,183 @@
+// V3
+// ARCHITECTURE: Steve Doré (Tabarnacos)  steve_dore@hotmail.com
+// MAPPING: Eric Tremblay (Josef3D)
+// SCRIPTING: Richard Tremblay (Cyberitch)
+ 
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	setcvar "g_obj_alliedtext1" "V3 Rocket Lab" 
+	setcvar "g_obj_alliedtext2" "by Tabarnacos,"
+	setcvar "g_obj_alliedtext3" "Josef3D, and"
+	setcvar "g_obj_axistext1" "Cyberitch"
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+	
+	setcvar "g_scoreboardpic" "obj_finalv3_ico"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in non-objective games
+		$house_bomb remove
+		$house_explode remove
+		$rocket_bomb remove
+		$rocket_explode remove
+	}
+
+	level waittill prespawn
+ 
+	exec global/DMprecache.scr
+
+	thread door_preparation
+      thread global/exploder.scr::main
+
+	level.script = maps/obj/obj_finalv3.scr
+
+	exec global/ambient.scr obj_team2
+	exec global/door_locked.scr::lock
+
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "575 -2692 -559.88 180 BMW Bike" "698 1127 -1100 -90 Power Panel" bmwbike powerpanel
+end
+
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+//*** --------------------------------------------
+//*** "Allied Victory"
+//*** --------------------------------------------
+
+allies_win_bomb local.bomb1 local.bomb2:
+
+  while (local.bomb1.exploded != 1)
+    //iprintlnbold "Control room has been destroyed"
+    wait .1
+  while (local.bomb2.exploded != 1)
+    //iprintlnbold "Rocket has been destroyed"
+    wait .1
+
+    waitthread global/libmef/util.scr::do_teamwin allies
+
+end
+//*** --------------------------------------------
+//*** Door function
+//*** --------------------------------------------
+door_preparation:
+  $leftdoor moveto $waypoint_leftclose
+  $rightdoor moveto $waypoint_rightclose
+  $leftdoor time 2
+  $rightdoor time 2
+
+  local.doorpos = 0
+
+  goto door_standby 
+
+  door_standby:
+    $door_button waittill trigger
+
+    if (parm.other.mef_spectator)
+    {
+    	waitframe
+    	goto door_standby
+    }
+
+    if (local.doorpos == 0)
+    { 
+      $door_button playsound grenade_bounce_hard3 
+      goto door_opening
+    } 
+    else if (local.doorpos == 1)
+    { 
+      $door_button playsound grenade_bounce_hard3 
+      goto door_closing
+    } 
+
+  door_opening:
+    $leftdoor moveto $waypoint_leftopen
+    $rightdoor moveto $waypoint_rightopen
+    $leftdoor move
+    $leftdoor playsound king_snd_move 
+    $rightdoor waitmove
+    $rightdoor playsound snd_bodyfall_metal2
+
+    local.doorpos = 1
+    goto door_standby 
+
+  door_closing:
+    $leftdoor moveto $waypoint_leftclose
+    $rightdoor moveto $waypoint_rightclose
+    $leftdoor move
+    $leftdoor playsound king_snd_move 
+    $rightdoor waitmove
+    $rightdoor playsound snd_bodyfall_metal4
+
+    local.doorpos = 0
+    goto door_standby
+
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "- Destroy control room" 
+	setcvar "g_obj_alliedtext2" "- Destroy V3 Prototype"
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "- Prevent Allies from"
+	setcvar "g_obj_axistext2" "destroying the control"
+	setcvar "g_obj_axistext3" "room and V3 prototype"
+
+	level waittill prespawn
+	
+	level waittill spawn
+
+	level.bomb_damage = 50
+	level.bomb_explosion_radius = 50
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2 // Number of objective to destroy
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$house_explode thread global/libmef/bomb.scr::bomb_thinker
+	$rocket_explode thread global/libmef/bomb.scr::bomb_thinker
+
+      thread allies_win_bomb $house_explode $rocket_explode
+	$house_explode thread axis_win_timer
+end
+
+
+// Merci a Team|Patriots pour les tests.
+// Merci a [Fr*Qc] pour les tests et le serveur.
+// Merci a Casque Bleu pour les bursh Area :).
+// Thanks to  http://www.clan-wod.com for is awesome tutorial.

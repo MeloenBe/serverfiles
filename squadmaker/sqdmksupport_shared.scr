@@ -1,0 +1,37 @@
+// by jv_map
+
+enforcestatefile local.file:
+
+	if(level.enforcing_statefile)
+	{
+		if(level.enforcing_statefile != local.file)
+		{
+			println "[SQDMKSUPPORTSHARED]: Can't enforce 2 different statefile sets '" level.enforcing_statefile "' and '" local.file "' (using '" level.enforcing_statefile "')"
+		}
+		end
+	}
+
+	level.enforcing_statefile = local.file
+	level.desired_statefile = local.file
+	
+	// this is quite heavily enforced so user can't 
+	// break mod via console command in mid-game
+	while(1)
+	{
+		// make sure right statefile is running
+		if(getcvar g_statefile == level.desired_statefile)
+		{
+			waitframe
+		}
+		else
+		{
+			setcvar g_statefile level.desired_statefile
+			
+			// resetstate for all players
+			for(local.i = 1; local.i <= $player.size; local.i++)
+			{
+				$player[local.i] resetstate
+			}
+		}
+	}
+end

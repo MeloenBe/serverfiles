@@ -1,0 +1,164 @@
+//------------------------------------------------
+//---------- list of map names -------------------
+//------------------------------------------------
+// Please note:
+// Each array can hold a maximum of 255 map names, values above will fail.
+// Please make sure that each map and according mapname is in quotes: "map"
+// The syntax is: "map" "mapname"
+// mapnames2, mapnames3, mapnames4 to are empty as current, use them
+// for your additions
+//  "dm/mohdm7" 			  	"Algiers"			 
+
+
+
+mapnames1:
+	local.array= makearray
+//-----------------------------------------------------------------
+//------------------------Mapnames 1-------------------------------
+  "dm/mohdm1" 			  	"Southern France"		 
+  "dm/mohdm2" 			  	"Destroyed Village"		 
+  "dm/mohdm3" 			  	"Remagen"			 
+  "dm/mohdm4"		 	  	"Crossroads"			 
+  "dm/mohdm5" 			  	"Snowy Park"			 
+  "dm/mohdm6" 			  	"Stalingrad"			 
+  "dm/mohdm7" 			  	"Algiers"
+  "obj/obj_team1" 		  	"The Hunt"			 
+  "obj/obj_team2" 			"V2 Rocket"			 
+  "obj/obj_team3" 			 "Omaha Beach"			 
+  "obj/obj_team4" 			 "The Bridge"			 
+  "obj/renan" 			  "St. Renan"			 
+  "obj/stlo" 			  "St. Lo"				 
+  "obj/aarschotobj" 		  "Aarschot"			 
+  "obj/africannights_obj" 		  "Afrikan-Night"			  
+  "obj/assault77" 			  "Assault 77"			  
+  "obj/bob_carentan" 		  "Bob Carentan"			 
+  "obj/bridgecrossing" 		  "Bridge Crossing"		  
+  "obj/dasboot"	 		  "Das Boot"			  
+  "obj/eder" 			  "Eder Damm"			  
+  "obj/gloomcove"	 		  "Gloomcove"			  
+  "obj/objlol_v2_13" 		  "LoL V2 1.3"			  
+  "obj/objxfireville" 		  "X-Fire Ville"			  
+  "obj/obj_bahnhof_steinhude_1939" 	  "Bahnhof Steinhude 1939"		  
+  "obj/obj_beuze"	 		  "La Beuze"			  
+  "obj/obj_canal"	 		  "The Canal"			  
+  "obj/obj_clifftop" 		  "Clifftop"			  
+  "obj/obj_desertbase_sand" 	  "Desert Base Sand"		  
+  "obj/obj_fallenvillage"	 	  "Fallen Village"			  
+  "obj/obj_finalv3" 		  "Final V3"			  
+  "obj/obj_howitzer" 		  "Howitzer"			  
+  "obj/obj_lastcastle" 		  "Last Castle"			  
+  "obj/obj_maromg"	 		  "Operation Market Garden"	  
+  "obj/obj_resistance"	  	  "Resistance"			  
+  "obj/obj_teamzero" 		  "Team Zero"			  
+  "obj/opcenter_obj" 		  "OP Center"			  
+  "obj/push_cityhall" 		  "Push City Hall"			  
+  "obj/schplatzburg_obj"		  "Schplatz Burg"			  
+  "obj/stalingrad1942"	  	  "Stalingrad 1942"		  
+  "obj/swordbeach"	 		  "Sword Beach"			  
+  "obj/thechurch_final_obj" 	  "The Church Final"		  
+  "obj/thevilla"	 		  "The Villa"			  
+  "obj/the_lost_village"		  "The Lost Village"		  
+  "obj/tirtagaine-kechtat_obj" 	  "Tirtagain-Kechtat"		  
+  "obj/v2shelter"	 		  "V2 Shelter"			  
+  "obj/vsuk-abbeybeta"	  	  "Abbey Beta"			  
+  "obj/watten" 			  "Watten"				  
+  "obj/eaglesnest"	 		  "Eaglesnest"			  
+  "obj/arg_hunt"	 		  "Arg Hunt"			  
+  "obj/obj_omg_team4" 		  "The Bridge 2"			  
+  "obj/obj_rockbound" 		  "Rockbound"			  
+  "obj/cityheights" 		  "Cityheights"			  
+  "obj/obj_la_patrouille2"	 	  "La Patrouille 2"		  
+  "obj/cambodia-raid" 		  "Cambodia Raid"			
+  "dm/thefalls"      		  "The Falls"  
+  "dm/africannights"      		  "Afrikan Nights"  
+  "dm/angryfields"      		  "Angry Fields"  
+  "dm/arnhem"      			  "Arnhem"  
+  "dm/arzew_assault"      		  "Arzew Assault"  
+  "dm/ar_bunkeranlage_v1" 		  "Bunkeranlage"  
+  "dm/bob_carentan"      		  "Bob Carentan"  
+  "dm/communique"      		  "Communique"  
+  "dm/dm_v3lab"      		  "V3 Lap"  
+  "dm/tirtagen-kechtat"      	  "Tirtagain-Kechtat"  
+  "dm/dmarena-towers"      		  "Arena Towers"  
+  "dm/dm_dorf"      			  "Das Dorf"  
+  "dm/dm_routenord"      		  "Route Nord"  
+  "dm/fortwreck"      		  "Fort Wreck"  
+  "dm/gloomcove"      		  "Gloomcove"  
+  "dm/hitlersfarm"      		  "Hitlers Farm"  
+  "dm/italy1"      			  "Italy"  
+  "dm/lastcastle"      		  "The Last Castle"  
+  "dm/monastere"      		  "Monastere"  
+  "dm/opcenter"      		  "OP Center"  
+  "dm/renverse"      		  "Reverse"  
+  "dm/river_town"      		  "River Town"  
+  "dm/smallcity"      		  "Smallcity"  
+  "dm/sw_dm_gatehouse_assault"   	  "Gatehouse Assault"  
+  "dm/the_cemetary"      		  "Cemetary"  
+  "dm/the_overpass"      		  "Overpass"  
+  "dm/thorn_ak"      		  "Torn"  
+  "dm/urbansprawl"      		  "Urban Sprawl"  
+  "dm/aftermath"      		  "Aftermath"  
+  "dm/broken_silence"      		  "Broken Silence"  
+  "dm/canaltown"      		  "Canal Town"  
+  "dm/casablanca"      		  "Casablanca"  
+  "dm/desertassault"      		  "Desert Assault"  
+  "dm/despair"      			  "Despair"  
+  "dm/dm_fallenvillage"      	  "Fallen Village"  
+  "dm/wolfcastle"      		  "Wolf Castle"  
+  "dm/forschungslabor"      		  "Forschungslabor"  
+  "dm/morocco"      			  "Marocco"  
+  "dm/snow_camp"      		  "Snow Camp"  
+  "dm/stalingrad-2"      		  "Stalingrad 2"  
+  "dm/stalingradsnow"      		  "Stalingrad Now"  
+  "dm/stalingrad_unbound2" 		  "Stalingrad Unbound 2"  
+  "dm/dmxfire2v2"      		  "X Fire 2 V2"  
+  "dm/laboratory"      		  "Laboratory"  
+  "dm/tdm_needle"      		  "Needle"  
+  "dm/tunisian"      		  "Tunesien"  
+  "dm/vervins"      			  "Vervins"  
+  "dm/watten_dm"      		  "Watten"  
+  "dm/weihnachtsmarkt"      		  "Wheinachtsmarkt"
+  "dm/stalingrad_3_dm" 			"Stalingrad 3"	
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array
+
+//---------------------------------------------------------
+//---------------------------------------------------------
+
+mapnames2:
+	local.array= makearray
+//-----------------------------------------------------------------
+//---------------------Mapnames 2----------------------------------
+
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array
+
+mapnames3:
+	local.array= makearray
+//-----------------------------------------------------------------
+//---------------------Mapnames 3----------------------------------
+
+
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array
+
+mapnames4:
+	local.array= makearray
+//-----------------------------------------------------------------
+//---------------------Mapnames 4----------------------------------
+
+
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array
+
+
+
+

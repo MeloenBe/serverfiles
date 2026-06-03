@@ -1,0 +1,45 @@
+// Adjust the settings as you wish
+main:
+
+	level.plane_settings = makearray
+		//SETTINGNAME		// VALUE	// INFORMATION
+
+		"maxspeed"		"3000"		"Max speed of the aircraft"
+		"minspeed"		"300"		"minimum speed of the aircraft"
+		"startspeed"		"350-550" 	"Speed the aircraft starts with"
+		"plane-bombs"		"4"		"Amount of bombs the plane has"
+		"rockets"		"6"		"Plane rocket ammo count"
+		"eject"			"1"		"if 1 the player can eject if 0 they cant."
+		"acceleration"		"20"		"Amount of acceleration upon key press"
+		"deceleration"		"20"		"Amount of deceleration upon key press"
+		"plane-hit-dmg"	 	"15"		"Amount of damage a plane takes when shot (any weapon)"
+		"max-axis"		"0"		"Amount of axis planes allowed in the air at one time, 0 = Dont care"
+		"max-allies"		"0"		"Amount of allies planes allowed in the air at one time, 0 = Dont care"	
+		"trig-delay"		"5"		"Delay to wait after a trigger has been used to re-activate it"
+		"plane-bots-damage"	"1000"		"Amount of health a plane have when shot by BOTS (any weapon)"
+		"instructions"		"1"		"Display instructions? The plane will immediately take flight regardless of this setting."
+	endarray
+
+end
+
+
+instructions:
+
+	local.instructions = makearray
+	//message							//duration in seconds
+		"Use your mouse to steer the plane" 				0.5
+		"Forward run - Speed up"					0.5
+		"Backward run - Slow down" 					0.5
+		"Left run - Roll left" 						0.5
+		"Right run - Roll right"					0.5
+		"Forward walk - Cam forward" 					0.5
+		"Backward walk - Cam back" 					0.5
+		"Left run - Cam up"						0.5
+		"Right run - Cam down"						0.5
+ 		"USE- Change weapon" 						0.5
+		"Primary fire = Shoot" 						0.5
+		"Secondary fire = drop bomb" 					0.5
+		"Jump = Bail out" 						0.5
+	endarray		
+
+end local.instructions

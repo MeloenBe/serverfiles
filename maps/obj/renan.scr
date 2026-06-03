@@ -1,0 +1,151 @@
+// St Renan — Freeze Tag Objective Compatible
+// ARCHITECTURE & SCRIPTING: Kingmarzo (Dave Marsden)
+// Converted for Freeze Tag OBJ by RaMsOc2
+//
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.1 (05-14-05)
+// By Mark Follett (Mefy)
+// You are free to modify and redistribute as long as you keep these credits.
+// **********************************************************************
+
+main:
+
+	// --------------------------------------------------
+	// Scoreboard setup
+	// --------------------------------------------------
+	setcvar "g_obj_alliedtext1" "Defend the bridge"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Place an explosive"
+	setcvar "g_obj_axistext2" "under the bridge"
+	setcvar "g_obj_axistext3" "to destroy it"
+
+	setcvar "g_scoreboardpic" "renan"
+
+	// --------------------------------------------------
+	// Detect current gametype (Mefy Extended Support)
+	// --------------------------------------------------
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	// --------------------------------------------------
+	// Cleanup for non-objective modes
+	// --------------------------------------------------
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		$house_explode remove
+	}
+
+	level waittill prespawn
+
+	// *** Precache DM Stuff
+	exec global/DMprecache.scr
+
+	$world farplane 5000
+	$world farplane_color (0.675 0.663 0.651)
+
+	level.script = maps/obj/renan.scr
+	exec global/ambient.scr m3l2
+
+	thread global/exploder.scr::main
+	exec global/door_locked.scr::lock
+
+	level waittill spawn
+
+	// Spearhead / Breakthrough compatibility
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+
+end
+
+
+// --------------------------------------------------
+// Base setup (for CTF/DEM/FTOBJ variants)
+// --------------------------------------------------
+setup_bases:
+	waitthread global/libmef/util.scr::read_gametype_settings
+
+	// Example neutral base positions if needed
+	waitthread global/libmef/bases.scr::addbasepair "2000 -800 -10 0" "1000 1500 0 180"
+end
+
+
+// --------------------------------------------------
+// Objective logic thread (Freeze-Tag Objective)
+// --------------------------------------------------
+objectivethread:
+
+	setcvar "g_obj_alliedtext1" "Defend the bridge"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Place an explosive"
+	setcvar "g_obj_axistext2" "under the bridge"
+	setcvar "g_obj_axistext3" "to destroy it"
+
+	level.mef_dontremoveturrets = 1
+
+	level waittill prespawn
+
+	level waittill spawn
+
+	level.defusing_team = "allies"
+	level.planting_team = "axis"
+	level.bomb_damage = 300
+	level.bomb_explosion_radius = 2048
+	level.targets_to_destroy = 1
+	level.targets_destroyed = 0
+
+	// --------------------------------------------------
+	// Round-based parameters (with Freeze-Tag compatibility)
+	// --------------------------------------------------
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0
+	}
+	level.dmroundlimit = 5
+	level.clockside = allies
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	// --------------------------------------------------
+	// Objective setup — bomb logic
+	// --------------------------------------------------
+	$house_explode thread global/libmef/bomb.scr::bomb_thinker
+
+	thread axis_win_bomb $house_explode
+	$house_explode thread allied_win_timer
+
+end
+
+
+// --------------------------------------------------
+// Axis wins if bomb explodes
+// --------------------------------------------------
+axis_win_bomb local.bomb1:
+	while (local.bomb1.exploded != 1)
+		wait .1
+
+	waitthread global/libmef/util.scr::do_teamwin axis
+end
+
+
+// --------------------------------------------------
+// Allies win if timer expires
+// --------------------------------------------------
+allied_win_timer:
+	level waittill allieswin
+end

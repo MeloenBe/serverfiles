@@ -1,0 +1,239 @@
+main:
+
+if (level.external_data_running == 1)
+{
+	end
+}
+level.external_data_running = 1
+
+local.gametype = getcvar (g_extgametype)
+switch (local.gametype)
+{
+case "dominatorffa":
+	event_subscribe "player_killed" event_player_killed
+	thread dominator
+	level waittill spawn
+	event_subscribe "player_connected" event_player_connected
+	break
+}
+end
+
+event_player_killed local.attacker:
+local.player = local.attacker
+local.fraglimit = getcvar(fraglimit)
+local.player.name = netname(local.player)
+local.player.kills = local.player getkills
+if (int(local.player.kills) == int(local.fraglimit))
+{
+	if(isBot(local.player))
+	{
+		end
+	}
+    setcvar "last_round_winner" local.player.name
+}
+end
+
+dominator:
+local.file = dominator
+local.file_txt = (local.file + ".txt")
+local.topcontent = ""
+
+local.file_data = fs_read_content local.file_txt
+
+if(!local.file_data)
+{
+	local.content = local.topcontent
+	fs_write_content local.file_txt local.content
+	local.file_data = fs_read_content local.file_txt
+}
+
+//update the old data
+local.found = 0
+local.winner = getcvar ("last_round_winner")
+setcvar "last_round_winner" ""
+
+if (local.winner == NIL || local.winner == "" || local.winner == " ")
+{
+	local.skip_newdata = 1
+}
+	local.text = ""
+	local.skip = 0
+	local.j = 0
+	local.k = 0
+	local.getwins = 0
+	for(local.i = 0;local.i < local.file_data.size;local.i++)
+	{
+		local.c = local.file_data[local.i]
+		if(local.c != "\n" && local.c != "\"")
+		{
+			local.text += local.c
+		}
+		
+		// before startcheck so we get the name between the " "
+		if(local.c == "\"" && local.startcheck == 1)
+		{
+				if(local.getwins != 1)
+				{
+					local.playerdata[local.j][local.k] = local.text
+					local.getwins = 1
+				}
+				else
+				{
+					local.k = 1
+					local.playerdata[local.j][local.k] = local.text
+					local.j++
+					local.k = 0
+					local.getwins = 0
+				}
+					local.startcheck = 0
+					local.skip = 1
+		}
+					
+		if(local.c == "\"" && local.startcheck != 1 && local.skip != 1)
+		{
+				local.startcheck = 1
+		}		
+		
+		// start again with reading
+		if(local.c == "\n" || local.c == "\"")
+		{
+			local.text = ""
+		}
+		local.skip = 0
+	}
+
+if ( local.skip_newdata != 1 )
+{	
+	for(local.i = 0;local.i < local.playerdata.size;local.i++)
+	{
+		if (local.playerdata[local.i][0] == local.winner)
+		{
+			local.playerdata[local.i][1] = int(local.playerdata[local.i][1]) + 1
+			local.found = 1
+		}
+	}
+	local.newdata = ""
+	for(local.i = 0;local.i < local.playerdata.size;local.i++)
+	{
+		local.newdata += ("\"" + local.playerdata[local.i][0] + "\"" + " " + "\"" + local.playerdata[local.i][1] + "\"" + "\n")
+	}
+	if (local.found != 1)
+	{
+		local.playerdata[local.i][0] = local.winner
+		local.playerdata[local.i][1] = 1
+		local.newdata += ("\"" + local.playerdata[local.i][0] + "\"" + " " + "\"" +local.playerdata[local.i][1] + "\"" + "\n")
+	}
+	local.content = (local.topcontent + local.newdata)
+	fs_write_content local.file_txt local.content
+}
+
+if(local.playerdata.size > 0)
+{
+	local.dude1 = ""
+	local.dude1_wins = 0
+	local.dude2 = ""
+	local.dude2_wins = 0
+	local.dude3 = ""
+	local.dude3_wins = 0
+
+	for(local.i=0; local.i<=local.playerdata.size; local.i++)
+	{
+		if (int(local.playerdata[local.i][1]) > local.dude3_wins)
+		{
+			local.dude3 = local.playerdata[local.i][0]
+			local.dude3_wins = int(local.playerdata[local.i][1])
+			if (int(local.playerdata[local.i][1]) > local.dude2_wins)
+			{
+				local.dude3 = local.dude2
+				local.dude3_wins = local.dude2_wins
+				local.dude2 = local.playerdata[local.i][0]
+				local.dude2_wins = int(local.playerdata[local.i][1])
+				if (int(local.playerdata[local.i][1]) > local.dude1_wins)
+				{
+					local.dude2 = local.dude1
+					local.dude2_wins = local.dude1_wins
+					local.dude1 = local.playerdata[local.i][0]
+					local.dude1_wins = int(local.playerdata[local.i][1])
+				}
+			}
+		}
+	}
+	level.dominator_message1 = ("Top 3 dominators:")
+	level.dominator_dude1_total = ""
+	level.dominator_dude2_total = ""
+	level.dominator_dude3_total = ""
+	if ( local.dude1 != "" )
+	{
+		level.dominator_dude1_total = ("#1: " + local.dude1 + " (" + local.dude1_wins + ")")
+		if ( local.dude2 != "" )
+		{
+			level.dominator_dude2_total = ("#2: " + local.dude2 + " (" + local.dude2_wins + ")")
+			if ( local.dude3 != "" )
+			{
+				level.dominator_dude3_total = ("#3: " + local.dude3 + " (" + local.dude3_wins + ")")
+			}
+		}
+	}
+}
+	level.dom_playerdata = local.playerdata
+end
+
+
+event_player_connected:
+wait 1
+local.player = self
+local.player.name = netname(local.player)
+local.dominator_message1 = level.dominator_message1
+local.filedata = level.dom_playerdata
+local.dude1_total = level.dominator_dude1_total
+local.dude2_total = level.dominator_dude2_total
+local.dude3_total = level.dominator_dude3_total
+
+if(local.filedata.size > 0)
+{
+	thread draw_hud 110 left bottom 10 -175 local.dominator_message1
+	thread draw_hud 111 left bottom 10 -160 local.dude1_total
+	if ( local.dude2_total != "" )
+	{
+		thread draw_hud 112 left bottom 10 -145 local.dude2_total
+	}
+	if ( local.dude3_total != "" )
+	{
+		thread draw_hud 113 left bottom 10 -130 local.dude3_total
+	}
+	for (local.i=0; local.i<=local.filedata.size; local.i++)
+	{
+		if ( local.player.name == local.filedata[local.i][0] )
+			{
+				local.player.dom_wins = local.filedata[local.i][1]
+			}
+			if (local.player.dom_wins == NIL || local.player.dom_wins == "")
+			{
+				local.player.dom_wins = 0
+			}
+	}
+	local.player.dom_win_message = ("Your wins: " + local.player.dom_wins)
+}
+else
+{
+	local.player.dom_win_message = ("Your wins: 0")
+}
+ihuddraw_align local.player 114 left bottom
+ihuddraw_alpha local.player 114 0.5
+ihuddraw_virtualsize local.player 114 0
+ihuddraw_rect local.player 114 10 -100 0 0
+ihuddraw_color local.player 114 0.8 0.8 0
+ihuddraw_font local.player 114 "verdana-12"
+ihuddraw_string local.player 114 local.player.dom_win_message
+end
+
+
+draw_hud local.number local.pos_x local.pos_y local.rect_x local.rect_y local.message:
+huddraw_align local.number local.pos_x local.pos_y
+huddraw_alpha local.number 0.75
+huddraw_virtualsize local.number 0
+huddraw_rect local.number local.rect_x local.rect_y 0 0
+huddraw_color local.number 0.8 0.8 0
+huddraw_font local.number "verdana-12"
+huddraw_string local.number local.message
+end

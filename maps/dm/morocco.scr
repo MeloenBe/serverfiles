@@ -1,0 +1,53 @@
+// Morocco
+// Architecture: Ryan / "Frinky"
+// Scripting: Ryan / "Frinky"
+// Email: ryan@commandchamber.net
+// Web: http://www.commandchamber.net
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+setcvar "g_obj_alliedtext1" "Morocco" 
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "morocco_score" 
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+
+// Prespawn:
+
+level waitTill prespawn
+exec global/DMprecache.scr
+exec global/door_locked.scr::lock
+level.script = maps/dm/morocco.scr
+exec global/ambient.scr m1l2a
+
+// Spawn:
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Morocco"
+
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "2608.88 1262.13 -55.88 178.01" "857.18 4224.88 -127.88 -99.58" 
+end
+    
+//-----------------------------------------------------------------------------------

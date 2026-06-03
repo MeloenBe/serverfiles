@@ -1,0 +1,73 @@
+// Belgas: My Last Holidays
+// <<[AC-Ranger]>> Lt Davgolias C@
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+//scoreboard
+
+setcvar "g_obj_alliedtext1" "Belgas"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/sb_belgas.jpg"
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waittill prespawn
+	
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+exec global/door_locked.scr::lock
+level.script = maps/dm/Belgas74.scr
+exec global/ambient.scr Belgas74
+exec maps/dm/Belgas74_precache.scr
+exec global/exploder.scr
+		
+$world farplane 15000
+$world farplane_color (.333 .333 .329)
+
+level.script = maps/obj/Belgas74.scr
+exec global/ambient.scr Belgas74
+level waittill spawn
+
+	level.squadmaker_areaname = "in Belgas74"
+		
+//Set yaw parameters for MGs
+
+$mg4201 yawCenter 0
+$mg4201 maxYawOffset 45
+$mg4201 pitchCaps ( -20 35 0)
+
+$mg4202 yawCenter 270
+$mg4202 maxYawOffset 45
+$mg4202 pitchCaps ( 0 40 0)		
+
+$mg4203 yawCenter 270
+$mg4203 maxYawOffset 50
+$mg4203 pitchCaps ( -15 35 0)	
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-3616.87 -2550.54 -48.21 -0.70" "1693.45 -2919.13 -13.86 -88.42" 
+end
+
+//-----------------------------------------------------------------------------

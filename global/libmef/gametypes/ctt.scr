@@ -1,0 +1,597 @@
+main:
+
+local.master = spawn ScriptMaster
+local.master aliascache crapper sound/dialogue/Generic/A/death/dfr_death_16f.wav soundparms 2.0 0.1 0.9 0.2 320 10000 dialog streamed maps "m dm obj"
+local.master aliascache flush sound/mechanics/Mec_WaterFlush_01.wav soundparms 1.5 0.0 1.2 0.0 160 10000 item loaded maps "m dm obj"
+local.master aliascache captured sound/items/Item_BangaloreAssemble_01.wav soundparms 3.0 0.0 1.0 0.0 100 10000 item loaded maps "m dm obj"
+
+
+	level.mef_gametypes["ctt"] = global/libmef/gametypes/ctt.scr::init_gametype
+end
+
+	init_gametype:
+	self.gametypestring = "Capture the Toilet"
+	self.basegametype = 4
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread ctt_begin
+	end
+
+	ctt_begin:
+	if (level.ctt_already_running == 1)
+	{
+	end
+	}
+	level.ctt_already_running = 1
+
+	level waittill prespawn
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Capture The Toilet"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" "By:"
+setcvar "g_obj_axistext3" "Jethro/Creaper"
+	
+	
+	level waittill spawn
+	waitthread global/libmef/util.scr::waittill_roundstart
+	thread countdown
+	thread wincheck
+
+level.toilettimer = 0  //Timer used when someone gets the toilet
+level.alliescraps = 0  //Allies craps
+level.axiscraps = 0    //Axis craps
+level.countdown = 20   //time before game starts
+level.dmrespawning = 1
+level.dmroundlimit = 5
+
+
+end
+
+//==============================================================================================
+
+countdown:
+
+while(1)
+{
+
+if($player.size >= 1)  //set this to how many people have to be in the server to start
+{
+thread almostthere
+end
+}
+
+wait 1
+
+}
+
+end
+
+//==========================Let all the players load map before starting=========================
+
+almostthere:
+
+while(1)
+{
+
+	$player takeall
+	$player nodamage
+
+	huddraw_align 60 center center
+	huddraw_font 60 facfont-20
+	huddraw_rect 60 -30 20 80 20	
+	huddraw_alpha 60 1.0
+	huddraw_string 60 ("Starting in: " + (level.countdown) + " Seconds" )
+
+	if (level.countdown == 0)
+	{
+	huddraw_alpha 60 0.0
+	$player respawn	
+	wait .1
+	thread start
+	thread crapcount
+	iprintlnbold "Toilet Spawned."
+	huddraw_alpha 60 0.0  //yes I know I did this twice, sometimes it doesn't work the first time
+	end
+	}
+	
+level.countdown--
+
+wait 1
+
+}
+
+end
+
+//==================================Spawned toilet and trigger=================================
+
+start:
+
+local.trig = spawn trigger_use targetname triggerit //this is where the toilet trigger originates
+
+level.map = getcvar(mapname)
+	switch ( level.map )
+	{
+	case "dm/mohdm1":
+		local.trig_origins = ( 520.000 1413.000 385.000 )::( -206 1467 385 )::( -348 553 385 )::( -797 260 328 )::( -1015 805 168 )::( -1175 401.000 168 )::( 219 -402 16 )::( 1231 130 256 )::( 841 471 384 )::( 1099 713 384 )::( -193 1314 48 )::( 240 1316 48 )
+		level.x = 203
+		level.y = 526
+		level.z = 624
+		level.x1 = 814
+		level.y1 = 2869
+		level.z1 = 1133
+		level.x2 = 0
+		level.y2 = 0
+		level.z2 = -1000
+		break
+	case "dm/mohdm2":
+		local.trig_origins = ( -2366.948 -1964.736 8.125 )::( -2510.273 -2059.065 240.125 )::( -2289.972 -687.638 240.125 )::( -2366.173 -137.609 240.125 )::( -2024.053 -1247.880 240.125 )::( -750.572 -679.132 40.125 )::( -1961.609 -1319.889 16.125 )::( -2368.457 -730.233 16.125 )::( -3420.150 -188.090 8.125 )::( -3392.250 -178.533 220.125 )::( -1121.597 10.400 40.125 )::( -678.642 18.674 40.125 )::( -483.091 261.425 40.125 )::( -321.654 -325.411 40.125 )
+		level.x = -1535
+		level.y = -182
+		level.z = 559
+		level.x1 = -2928
+		level.y1 = 99
+		level.z1 = 601
+		level.x2 = -730
+		level.y2 = -2857
+		level.z2 = 618
+		break
+	case "dm/mohdm3":
+		local.trig_origins = ( 2062.263 -1005.659 -55.875 )::( 2215.388 -584.894 -63.875 )::( 2055.685 -1357.010 -55.875 )::( 2152.889 -1711.752 -55.875 )::( 2269.277 -1664.127 144.125 )::( 1759.572 -1738.464 144.125 )::( 2239.946 -1174.048 72.125 )::( 3507.569 -1227.791 51.875 )
+		level.x = 3656
+		level.y = -2770
+		level.z = 734
+		level.x1 = 964
+		level.y1 = -937
+		level.z1 = 500
+		level.x2 = 0
+		level.y2 = 0
+		level.z2 = -1000
+		break
+	case "dm/mohdm4":
+		local.trig_origins = ( -7.337 -5.101 16.125 )::( 747.689 -1034.843 248.125 )::( 688.762 -1077.400 480.125 )::( 1008.457 1118.663 72.125 )::( 9.807 1788.323 16.125 )::( -7.677 2693.435 16.125 )::( 4.369 3779.263 16.125 )::( -543.204 3488.488 652.125 )::( -1098.955 2693.021 448.125 )::( -892.461 2254.978 472.125 )::( -771.168 2261.891 248.125 )::( 572.496 2614.041 672.125 )::( -662.624 1001.150 728.125 )::( -984.189 993.791 728.125 )
+		level.x = 1
+		level.y = 3337
+		level.z = 1305
+		level.x1 = 0
+		level.y1 = -1913
+		level.z1 = 1305
+		level.x2 = 0
+		level.y2 = 0
+		level.z2 = -1000
+		break
+	case "dm/mohdm5":
+		local.trig_origins =  ( 5021.340 -4642.530 112.125 )::( 4747.774 -6603.517 178.594 )::( 3869.220 -5318.948 159.895 )::( 3530.479 -5934.774 156.215 )::( 2446.446 -6598.246 112.125 )::( 920.235 -5962.591 175.709 )::( -811.734 -6003.723 298.579 )::( -558.759 -5433.008 135.021 )::( -1206.778 -4850.091 112.125 )::( -551.414 -4454.826 152.745 )::( -1178.734 -3565.133 172.442 )::( -743.699 -2824.869 170.193 )::( 709.118 -2720.159 112.125 )::( 772.365 -2751.033 -55.875 )::( 963.542 -3804.925 -55.875 )::( 2034.852 -3837.176 -55.875 )::( 2111.749 -4799.228 -55.875 )::( 2084.119 -5567.771 -55.875 )::( 2348.074 -6578.010 -55.875 )::( 2114.317 -4815.786 168.331 )::( 2809.871 -5323.930 151.985 )::( 2737.873 -4361.118 141.351 )::( 1651.197 -3203.720 153.370 )::( 319.005 -3194.744 133.084 )::( 381.198 -4170.289 121.485 )::( 1483.769 -5370.152 145.075 )::( 1568.766 -6037.646 171.507 )::( -1040.581 -6682.703 181.858 )
+		level.x = 2292
+		level.y = -4790
+		level.z = 777
+		level.x1 = 0
+		level.y1 = 0
+		level.z1 = -1000
+		level.x2 = 300
+		level.y2 = 300
+		level.z2 = -1000
+		break
+	case "dm/mohdm6":
+		local.trig_origins = ( 585 -409 -151)::( -187 -521 32 )::( -229 -504 272 )::( -1001 200 256 )::( -24 776 543 )::( -449 698 32 )::( -79 729 32 )::( 841 692 32 )::( 767 692 272 )::( -49 735 272 )::( 788 687 512 )::( 328 -90 32 )::( -723 -788 272 )::( -1079 326 496 )::( -1093 -778 272 )
+		level.x = 357
+		level.y = 115
+		level.z = 960
+		level.x1 = 0
+		level.y1 = 0
+		level.z1 = -1000
+		level.x2 = 300
+		level.y2 = 300
+		level.z2 = -1000
+		break
+	case "dm/mohdm7":
+		local.trig_origins = ( -1573.089 -1088.298 -283.875 )::( -1371.099 -1160.616 -55.875 )::( -742.119 -257.032 -111.875 )::( -162.664 -452.723 -199.875 )::( -137.517 -21.746 40.125 )::( -149.325 -805.582 40.125 )::( 1508.564 -1155.369 -291.875 )::( 322.851 1664.465 -135.875 )::( 405.848 1618.624 116.125 )::( -2956.979 2749.672 88.125 )::( -3037.970 1584.618 0.306 )::( -2154.657 883.366 0.306 )::( -2944.059 1488.161 284.125 )::( -3000.519 457.451 -107.875 )::( -3077.102 -362.682 -91.875 )
+		level.x = -2945
+		level.y = 2794
+		level.z = 649
+		level.x1 = 839
+		level.y1 = 1336
+		level.z1 = 257
+		level.x2 = 300
+		level.y2 = 300
+		level.z2 = -1000
+		break
+	default:
+		end
+	}
+
+local.trig.origin = local.trig_origins[randomint(local.trig_origins.size) + 1]
+local.trig setsize  ( -50 -50 -50 ) ( 50 50 50 )
+local.trig setthread gottoilet
+local.trig wait 2
+
+
+local.toilet = spawn script_model targetname toilet //this is where the toilet originates
+local.toilet model "static/toilet_short.tik"
+local.toilet.origin = local.trig.origin
+local.toilet.angles = ( 0 0 0 )
+local.toilet.scale = 1.0
+
+local.beamstart = spawn script_model "targetname" "beamstart" //this is where the locator beams originates
+local.beamstart model "static/corona_orange.tik"
+local.beamstart.origin = local.trig.origin //( 203 526 624 )
+local.beamstart.angles = ( 0 0 0 )
+
+level.toilettimer = 0
+
+end
+
+//==================================Someones Got it===========================================
+
+gottoilet:
+
+local.player = parm.other
+
+local.player takeall
+local.player thread immune
+local.player playsound captured
+local.player light 0 1 0 200
+
+	if(local.player.dmteam == allies)
+	{
+
+local.player stufftext "say I GOT THE TOILET FOR THE ALLIES"
+
+local.team = local.player.dmteam
+
+$triggerit remove  //remove trigger
+$toilet remove     //remove toilet
+$beamstart remove
+
+local.player attachmodel "static/toilet_short.tik" "Bip01 Head" 1.0 "alattach" 1 -1 -1 -1 -1 ( -30 0 0 )
+$alattach[$alattach.size].angles = ( 0 90 90 )
+
+local.player attachmodel "emitters/firesmoke.tik" "Bip01 Head" 0.25 "alsmoke" 1 -1 -1 -1 -1 ( -10 0 0 )
+$alsmoke[$alsmoke.size].angles = ( 0 90 90 )
+
+local.wire = spawn func_beam targetname toiletbeam //spawn the locator beam
+local.wire.origin = ( level.x level.y level.z ) //local.trig.origin
+local.wire color ( 1 0 0 )
+local.wire scale 1
+local.wire numsegments 1
+local.wire activate
+
+local.wire1 = spawn func_beam targetname toiletbeam1 //spawn the locator beam
+local.wire1.origin = ( level.x1 level.y1 level.z1 ) //local.trig.origin
+local.wire1 color ( 1 0 0 )
+local.wire1 scale 1
+local.wire1 numsegments 1
+local.wire1 activate
+
+local.wire2 = spawn func_beam targetname toiletbeam2 //spawn the locator beam
+local.wire2.origin = ( level.x2 level.y2 level.z2 ) //local.trig.origin
+local.wire2 color ( 1 0 0 )
+local.wire2 scale 1
+local.wire2 numsegments 1
+local.wire2 activate
+
+	while(1)
+	{
+
+	local.wire endpoint $alattach.origin //make locator beam follow the player
+	local.wire1 endpoint $alattach.origin //make locator beam follow the player
+	local.wire2 endpoint $alattach.origin
+
+//these make you squat and take a crap. 4 = 1 second
+
+	if(level.toilettimer == 30 || level.toilettimer == 60  || level.toilettimer == 90  || level.toilettimer == 120  || level.toilettimer == 150  || level.toilettimer == 180  || level.toilettimer == 210 || level.toilettimer == 240 || level.toilettimer == 270) //crap 1-9
+	{
+	local.player playsound crapper
+	local.player forcelegsstate CROUCH_IDLE  //you are crapping
+	level.alliescraps++
+	waitframe //can't hurt
+	thread crapcount
+	local.player thread flushed
+	}
+
+	if(level.toilettimer == 320) //10th crap
+	{
+	local.player playsound crapper
+	local.player forcelegsstate CROUCH_IDLE  //you are crapping
+	level.alliescraps++
+	thread crapcount
+	local.player thread flushed
+	local.player stufftext "say I'M ALL CRAPPED OUT"
+	wait 1
+	$toiletbeam remove
+	$toiletbeam1 remove
+	$toiletbeam2 remove
+	$alattach remove
+	$alsmoke remove
+	local.player lightoff
+	waitframe
+	local.player respawn
+	wait 3
+	iprintlnbold "Toilet Respawned."
+	thread start
+	end
+	}
+
+//player checks
+
+			if(local.player.dmteam == "spectator" || local.player == NIL || local.player == NULL) 
+			{
+			$alattach remove
+			$alsmoke remove
+			$toiletbeam remove
+			$toiletbeam1 remove
+			$toiletbeam2 remove
+			local.player lightoff
+			iprintlnbold "Player with Toilet left or went into Spectate." 
+			wait 5
+			iprintlnbold "Toilet Respawned."
+			thread start
+			end
+			}
+
+
+			if(local.player.health <= 0)
+			{
+			$alattach remove
+			$alsmoke remove
+			$toiletbeam remove
+			$toiletbeam1 remove
+			$toiletbeam2 remove
+			local.player lightoff
+			local.player stufftext "say CRAP, I DROPPED THE TOILET"
+			iprintlnbold "Player with the Toilet Died" 
+			wait 5
+			iprintlnbold "Toilet Respawned."
+			thread start
+			end
+			}
+
+ 			if(local.player.health <= 0 || local.player.dmteam != local.team)
+			{
+			$alattach remove
+			$alsmoke remove
+			$toiletbeam remove
+			$toiletbeam1 remove
+			$toiletbeam2 remove
+			local.player lightoff
+			iprintlnbold "Player with the Toilet switched teams." 
+			wait 5
+			thread start
+			iprintlnbold "Toilet Respawned."
+			end
+			}
+
+
+
+wait .25
+
+level.toilettimer++
+
+	}
+
+	}
+
+	if(local.player.dmteam == axis)
+	{
+
+local.player stufftext "say I GOT THE TOILET FOR THE AXIS"
+
+local.team = local.player.dmteam
+
+$triggerit remove
+$toilet remove
+
+local.player attachmodel "static/toilet_short.tik" "Bip01 Head" 1.0 "axattach" 1 -1 -1 -1 -1 ( -30 0 0 )
+$axattach[$axattach.size].angles = ( 0 90 90 )
+
+local.player attachmodel "emitters/firesmoke.tik" "Bip01 Head" 0.25 "axsmoke" 1 -1 -1 -1 -1 ( -10 0 0 )
+$axsmoke[$axsmoke.size].angles = ( 0 90 90 )
+
+local.wire = spawn func_beam targetname toiletbeam //spawn the locator beam
+local.wire.origin = ( level.x level.y level.z ) //local.trig.origin
+local.wire color ( 1 0 0 )
+local.wire scale 1
+local.wire numsegments 1
+local.wire activate
+
+local.wire1 = spawn func_beam targetname toiletbeam1 //spawn the locator beam
+local.wire1.origin = ( level.x1 level.y1 level.z1 ) //local.trig.origin
+local.wire1 color ( 1 0 0 )
+local.wire1 scale 1
+local.wire1 numsegments 1
+local.wire1 activate
+
+local.wire2 = spawn func_beam targetname toiletbeam2 //spawn the locator beam
+local.wire2.origin = ( level.x2 level.y2 level.z2 ) //local.trig.origin
+local.wire2 color ( 1 0 0 )
+local.wire2 scale 1
+local.wire2 numsegments 1
+local.wire2 activate
+
+	while(1)
+	{
+
+local.wire endpoint $axattach.origin
+local.wire1 endpoint $axattach.origin
+local.wire2 endpoint $axattach.origin
+
+	if(level.toilettimer == 30 || level.toilettimer == 60  || level.toilettimer == 90  || level.toilettimer == 120  || level.toilettimer == 150  || level.toilettimer == 180  || level.toilettimer == 210 || level.toilettimer == 240 || level.toilettimer == 270)
+	{
+	local.player playsound crapper
+	local.player forcelegsstate CROUCH_IDLE //you are crapping
+	level.axiscraps++
+	waitframe
+	thread crapcount
+	local.player thread flushed
+	}
+
+	if(level.toilettimer == 320)
+	{
+	local.player playsound crapper
+	local.player forcelegsstate CROUCH_IDLE //you are crapping
+	level.axiscraps++
+	thread crapcount
+	local.player thread flushed
+	local.player stufftext "say I'M ALL CRAPPED OUT"
+	wait 1
+	$toiletbeam remove
+	$toiletbeam1 remove
+	$toiletbeam2 remove
+	$alattach remove
+	$alsmoke remove
+	local.player lightoff
+	waitframe
+	local.player respawn
+	wait 3
+	iprintlnbold "Toilet Respawned."
+	thread start
+	end
+	}
+
+//player checks
+
+			if(local.player.dmteam == "spectator" || local.player == NIL || local.player == NULL) 
+			{
+			$axattach remove
+			$axsmoke remove
+			$toiletbeam remove
+			$toiletbeam1 remove
+			$toiletbeam2 remove
+			local.player lightoff
+			iprintlnbold "Player with Toilet left or went into Spectate." 
+			wait 5
+			iprintlnbold "Toilet Respawned."
+			thread start
+			end
+			}
+
+
+			if(local.player.health <= 0)
+			{
+			$axattach remove
+			$axsmoke remove
+			$toiletbeam remove
+			$toiletbeam1 remove
+			local.player lightoff
+			local.player stufftext "say CRAP, I DROPPED THE TOILET"
+			iprintlnbold "Player with the Toilet Died" 
+			wait 5
+			iprintlnbold "Toilet Respawned."
+			thread start
+			end
+			}
+
+ 			if(local.player.health <= 0 || local.player.dmteam != local.team)
+			{
+			$axattach remove
+			$axsmoke remove
+			$toiletbeam remove
+			$toiletbeam1 remove
+			$toiletbeam2 remove
+			local.player lightoff
+			iprintlnbold "Player with the Toilet switched teams." 
+			wait 5
+			thread start
+			iprintlnbold "Toilet Respawned."
+			end
+			}
+
+
+
+wait .25
+
+level.toilettimer++
+
+	}
+
+	}
+
+end
+
+//=================Have to do it this way or it will interrupt the timing======================
+
+flushed:
+
+local.player = parm.other
+wait 1.7
+local.player playsound flush
+
+end
+
+
+//=============================================================================================
+
+immune:  //Atleast give them a chance, they don't have a weapon for crying out loud.
+
+local.player = parm.other
+local.player iprint "You have one second immunity." 
+local.player nodamage
+wait 1
+local.player takedamage
+
+end
+
+//==============================================HUD============================================
+
+crapcount:
+
+  huddraw_align  101 right top
+  huddraw_font   101 "courier-20"
+  huddraw_rect   101 -125 183 18 18
+  huddraw_color  101 1 1 1
+  huddraw_alpha  101 1.0
+  huddraw_string 101 "Craps"
+
+  huddraw_align  102 right top
+  huddraw_font   102 "courier-20"
+  huddraw_rect   102 -86 230 18 18
+  huddraw_color  102 0 0 1
+  huddraw_alpha  102 1.0
+  huddraw_string 102 (level.alliescraps)
+
+  huddraw_shader 103 ("textures/hud/allies")
+  huddraw_align  103 right top
+  huddraw_rect   103 -93 203 25 25
+  huddraw_alpha  103 1.0
+
+
+  huddraw_align  104 right top
+  huddraw_font   104 "courier-20"
+  huddraw_rect   104 -116 230 18 18
+  huddraw_color  104 1 0 0
+  huddraw_alpha  104 1.0
+  huddraw_string 104 (level.axiscraps)
+
+  huddraw_shader 105 ("textures/hud/axis")
+  huddraw_align  105 right top
+  huddraw_rect   105 -123 203 25 25
+  huddraw_alpha  105 1.0
+
+end
+
+wincheck:
+while(1)
+{
+if(level.axiscraps == 20)
+{
+	local.gametype = getcvar g_gametype
+	wait .01
+	setcvar "g_gametype" "4"  // Objective Match
+	waitthread global/libmef/util.scr::do_teamwin axis
+	setcvar "g_gametype" local.gametype  // Back to original
+}
+
+if(level.alliescraps == 20)
+{
+	local.gametype = getcvar g_gametype
+	wait .01
+	setcvar "g_gametype" "4"  // Objective Match
+	waitthread global/libmef/util.scr::do_teamwin allies
+	setcvar "g_gametype" local.gametype  // Back to original
+}
+waitframe
+}
+end
+

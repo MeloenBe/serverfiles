@@ -1,0 +1,335 @@
+// DESTROYED VILLAGE
+// ARCHITECTURE: NED
+// SCRIPTING: NED
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.1 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Destroyed Village"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "mohdm2"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	//exec global/door_locked.scr::lock
+	level.script = maps/dm/mohdm2.scr
+	exec global/ambient.scr mohdm2
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Destroyed Village"
+
+thread mapfix_destvill
+
+/////////////////////
+// ADD DEATH BOXES //
+/////////////////////
+
+thread _trigSet "trig_touch" 0 "kill" -3592.87 1080.75 -95.88 -1158.57 2214.40 -96	// under the map
+thread _trigSet "trig_touch" 0 "kill" -2130 -716.29 630 -2136.87 -719.08 640		// v shaped wall
+thread _trigSet "trig_touch" 0 "kill" -2175.51 320.17 1000 -2605.76 313.83 500	// side of tank street
+
+//---------------------------------------------
+thread _trigSet "trig_touch" 0 "warn" -2175.51 320.17 1000 -2605.76 313.83 500	// v shaped wall
+thread _trigSet "trig_touch" 0 "warn" -2130 -716.29 630 -2136.87 -719.08 640		// side of tank street
+//-------------------------------------------------------------------------------
+thread _trigSet "trig_touch" 0 "ciact" -3592.87 1080.75 -95.88 -1158.57 2214.40 -96 // under the map
+
+//-------------------------------------------------------------------------------
+
+
+
+_trigSet local.type local.wtime local.action \
+	local.x1 local.y1 local.z1 \
+	local.x2 local.y2 local.z2 \
+:
+	thread level.mam_f_utils::debug 0 "_trigSet |" local.type "|" \
+				local.wtime "|" local.action "|" \
+				local.x1 "," local.y1 "," local.z1 "|" \
+				local.x2 "," local.y2 "," local.z2 "| -------"
+
+	switch ( local.type )
+	{
+	  case "trig_touch":
+	  case "trig_use":
+	  case "trig_fire":
+	  case "trig_mg":
+		local.trigObj = spawn trigger_multiple
+		break
+	  default:
+		end
+	}
+
+	local.x1 = float( local.x1 ) ; local.x2 = float( local.x2 )
+	local.y1 = float( local.y1 ) ; local.y2 = float( local.y2 )
+	local.z1 = float( local.z1 ) ; local.z2 = float( local.z2 )
+
+	// Make sure coords are in right order
+	if ( local.x1 > local.x2 )
+	{
+		local.x = local.x1 ; local.x1 = local.x2 ; local.x2 = local.x
+	}
+	if ( local.y1 > local.y2 )
+	{
+		local.y = local.y1 ; local.y1 = local.y2 ; local.y2 = local.y
+	}
+	if ( local.z1 > local.z2 )
+	{
+		local.z = local.z1 ; local.z1 = local.z2 ; local.z2 = local.z
+	}
+
+	local.trigObj.origin = ( local.x1 local.y1 local.z1 )
+	local.trigObj setsize ( 0 0 0 ) ( ( local.x2 local.y2 local.z2 ) - \
+					  ( local.x1 local.y1 local.z1 ) )
+	local.trigObj delay ( float( local.wtime ) )
+	if ( level.mam_debug > 80 )
+		local.trigObj message \
+				( "I'm in brush #" + local.trigObj.entnum )
+	local.trigObj setthread "_trigAction"
+	local.trigObj.ham_type = local.type
+	local.trigObj.ham_action = local.action
+	for ( local.i = 1; local.i <= level.mam_sv_maxclients; local.i++ )
+	{
+		local.trigObj.ham_team[ local.i ] = ""
+		local.trigObj.ham_time[ local.i ] = 0
+	}
+
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+
+	//add in our kill brush under the cheat point.
+	local.killbrush = spawn trigger_hurt
+	local.killbrush damage 10000
+	local.killbrush.origin = ( -2200 2200 -80 )
+	local.killbrush setsize ( -1000 -1000 -120 ) ( 1000 1000 0 )
+
+end
+
+//-----------------------------------------------------------------------------
+
+_trigAction:
+	local.player = parm.other
+
+	if ( ( self.ham_type == "trig_use" ) &&
+	     ( ! local.player.useheld ) )
+		end
+	if ( ( self.ham_type == "trig_fire" ) &&
+	     ( ! local.player.fireheld ) )
+		end
+
+	local.playerId = local.player.entnum + 1
+
+	thread level.mam_f_utils::debug 80 "Trig: Player #" local.playerId \
+						"  brush = " self.entnum \
+						"  action = " self.ham_action
+
+	local.team = self.ham_team[ local.playerId ]
+	local.time = self.ham_time[ local.playerId ]
+
+	if ( ( local.team != "" ) &&
+	     ( local.team != local.player.dmteam ) &&
+	     ( ( level.time - local.time ) < 30.0 ) )
+	{
+		local.tmChange = 1
+	}
+	else
+	{
+		local.tmChange = 0
+		self.ham_team[ local.playerId ] = local.player.dmteam
+		self.ham_time[ local.playerId ] = level.time
+	}
+
+	if ( self.ham_type == "trig_mg" )
+	{
+		if ( local.tmChange == 0 )
+			end
+	}
+
+	switch ( self.ham_action )
+	{
+	  case "hurt1":   local.player hurt 1 ; break
+	  case "hurt5":   local.player hurt 5 ; break
+	  case "hurt10":  local.player hurt 10 ; break
+	  case "hurt25":  local.player hurt 25 ; break
+	  case "hurt50":  local.player hurt 50 ; break
+	  case "die":	  local.player hurt 10000 ; break
+	  case "kill":    local.player kill ; break
+	  case "respawn": local.player respawn ; break
+	  case "weapnext":local.player weapnext ; break
+	  case "weapdrop":local.player weapdrop ; break
+	  case "holster": local.player safeholster 1 ; break
+	  case "stand":	  local.player modheight stand ; break
+	  case "duck":	  local.player modheight duck ; break
+	  case "ciact":	  thread outofbounds local.player ; break
+	  case "warn":	  thread sendwarning local.player ; break
+	  default:	  local.player stufftext self.ham_action ; break
+	}
+end
+
+//-----------------------------------------------------------------------------
+
+outofbounds local.player:
+
+local.string = (getcvar ciact)
+if(local.string == "X" || local.string == "x")
+	local.string = ""
+local.string = (local.string + "k" + local.player.entnum + ";")
+setcvar ciact local.string
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+sendwarning local.player:
+
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+setup_bases:
+	waitthread global/libmef/util.scr::read_gametype_settings
+	
+	// common bases for dem and ctf
+	waitthread global/libmef/bases.scr::addbasepair "-2162 -2584 -123.02 20 E: Halftrack" "-1278 1038 13.08 155 W: Flak Cannon" m3 flak88
+	waitthread global/libmef/bases.scr::addbasepair "-754.96 -2688.59 -45.18 60 NE: Sherman Tank" "-2684.66 639.32 37.35 -114 SW: Panzer Tank" shermantank panzer ( 7 60 358 ) ( 0 246 2 )
+	waitthread global/libmef/bases.scr::addbasepair "-3163.42 -1963.39 -68.49 70 SE: GMC Truck" "506.45 -284.35 -57.75 -116 NW: Opel Truck" gmctruck opeltruck ( 0 70 3 ) ( 3 244 358 )
+	waitthread global/libmef/bases.scr::addbasepair "-2386 -1936 8.12 -40 Center Bldg HQ" "-569 207 40.12 60 Church HQ" cardtable cardtable
+
+	if ((level.mef_gametype == "dem" || level.mef_gametype == "ftdem") && level.mef_deepbases)
+	{
+		waitthread global/libmef/bases.scr::addbasepair "-1428 -3408 -17.32 0 East Bldg Ammo Crate" "-2629 1765 216.13 0 Barn Ammo Crate" indycrate indycrate
+	}
+	
+	// additional bases for ctf only
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		// southeast/northwest
+		waitthread global/libmef/bases.scr::addbasepair "-3320 -2449 -22.94 60" "296 864 18.11 180"
+
+		// east/west
+		waitthread global/libmef/bases.scr::addbasepair "-1895 -1978 0.13 180" "-1036 1320 28.47 -90"
+
+		// northeast/southwest
+		waitthread global/libmef/bases.scr::addbasepair "-901 -3440 76.09 90" "-3091 806 24.09 -60"
+	}		
+end
+
+
+mapfix_destvill:
+//kirchenfenster 1 2 3
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -1160 -195 136 )
+	local.crate1.angles = ( 0 -180 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -1160 -382 136 )
+	local.crate1.angles = ( 0 -180 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -1160 2 136 )
+	local.crate1.angles = ( 0 -180 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+//Dach Kirche
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -839 -845 560 )
+	local.crate1.angles = ( 0 -65 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -839 -845 630 )
+	local.crate1.angles = ( 0 -65 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -552 -875 560 )
+	local.crate1.angles = ( 0 -65 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/cabinet_large.tik"
+	local.crate1.origin = ( -552 -875 630 )
+	local.crate1.angles = ( 0 -65 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+
+//unter Map
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( -2586 1495 368 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+
+//dach2 Fix
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( -2608 14 360 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+end

@@ -1,0 +1,51 @@
+// Mission: Afrika
+// by CypheR
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Mission:Afrika"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" "v1.0"
+setcvar "g_obj_axistext1" "Author"
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" "CypheR"
+
+setcvar "g_scoreboardpic" "mission_afrika.tga"
+		
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+	
+level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/mission_afrika.scr
+	exec global/ambient.scr mohdm7
+	exec global/door_locked.scr::lock
+
+level waittill spawn
+	level.squadmaker_areaname = "in Mission Afrika"
+
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "32.87 1008.84 -79.88 178.68" "-544.87 -1052.05 -79.88 -2.46" 
+end
+    
+//-----------------------------------------------------------------------------

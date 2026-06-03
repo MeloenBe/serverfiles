@@ -1,0 +1,858 @@
+/////////////////////////////////////
+// TrapShooting v1.2 by Richard ////
+///////////////////////////////////
+/////// www.Ric-hard.tk //////////
+/////////////////////////////////
+////////// 2006-02-21 //////////
+///////////////////////////////
+main local.trap_origin local.trap_angles local.trap_name:
+
+local.master = spawn ScriptMaster
+local.master aliascache plunger sound/items/Item_DetonatorPlunger_01.wav soundparms 1.5 0.0 1.0 0.0 320 1000 auto loaded maps "m dm moh obj train"
+local.master aliascache m6l3c_alarm sound/mechanics/Mec_Alarm_05.wav soundparms 1.0 0.0 1.0 0.0 160 1200 auto loaded maps "m dm moh obj train"
+local.master aliascache m3l2_radio_pickup sound/items/Item_ToolBox_01.wav soundparms 1.5 0.0 1.0 0.0 160 1200 auto loaded maps "m dm moh obj train"
+
+
+if ((getcvar("trapshooting") == "0") || (getcvar("g_extgametype") == "ts"))
+{
+end
+}
+
+if (local.trap_name == NIL)
+{
+local.trap_name = default
+}
+
+
+if ((level.default_trap_already_running == 1) && (local.trap_name == default))
+{
+end
+}
+level.default_trap_already_running = 1
+
+
+level waittill prespawn
+
+ /*_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/__/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/___/_/_/_/_/_/_/__/_/_/_//_/_/__/_/
+ \_|																	|_/
+ \_|	/////////////////////////////////////////////////|										|_/
+ \_|	///// TrapShooting v1.2 by Richard //////////////|										|_/
+ \_|	/////////////////////////////////////////////////|										|_/
+ \_|																	|_/
+ \_|	Description:	(A perfect TimeKiller, while your waiting for other players to join :)						|_/
+ \_|																	|_/
+ \_|	Adds a "trap" (a machinethingie that hurls claytargets)	, to all Moh AA, SH and BT stock-maps. 					|_/
+ \_|	Press your use-key on the trap and it hurls away a "claytarget" (a plate).							|_/
+ \_|	The mod keeps track on the amount of ClayTargets, Hits, HitPercentage, HitStreaks, HitStreakRecords,				|_/
+ \_|	AlliedHits, AxisHits, AimTime and prints it on the screen.									|_/
+ \_|	U can reset the global trapstats and your personal hitstats by									|_/
+ \_|	holding your use-key on the trap for a couple of seconds.									|_/
+ \_|																	|_/
+ \_|	Ive also made it as an addon gametype to Mefys Extended-Gametypes mod. This will work with Version 1.2.2 or later, 		|_/
+ \_|	and only for Stalingrad (dm/mohdm6) , I made it as a fun test so I havent put so much work into it, the kids gets bored		|_/
+ \_|	after a couple of rounds, they want to see blood :)										|_/
+ \_|	Anyways, to start the TrapShootingCompetition in Stalingrad add the following cvar: g_extgametype ts				|_/
+ \_|																	|_/
+ \_|																	|_/
+ \_|	Supported Games:														|_/
+ \_|	Medal Of Honor: Allied Assault, Spearhead & Breakthrough.									|_/
+ \_|																	|_/
+ \_|	Supported Maps:															|_/
+ \_|	All stock-maps															|_/
+ \_|																	|_/
+ \_|	Cvars:																|_/
+ \_|	trapshooting 			   1 or 0	// Turns the mod on and off 					(default = 1)	|_/
+ \_|	trapshooting_claytype 		clay or bomb	// Changes the claytype 					(default = bomb)|_/
+ \_|	trapshooting_broadcast_hit 	   1 or 0	// Player announces hits via chat				(default = 1)	|_/
+ \_|	trapshooting_addkills 	   	   1 or 0	// get kill-points  (only in SH & BT)				(default = 0)	|_/
+ \_|	trapshooting_teleport_player 	   1 or 0	// teleports the player to the trap if he is alone on the server(default = 1)	|_/
+ \_|	g_extgametype			   ts // TrapShootingCompetition Stalingrad, requires Mefys Extended Gametypes mod1.2.2 or later|_/
+ \_|																	|_/
+ \_|	How to install:															|_/
+ \_|	1. place the pk3 inside your mohaa main dir, usualy found at c:\program files\ea games\mohaa\main				|_/
+ \_|	*** NOTE ***															|_/
+ \_|	*** The default trap is executed via DMprecache.scr which Ive bundled.***							|_/
+ \_|	************															|_/
+ \_|																	|_/
+ \_|	Customizing:															|_/
+ \_|	U can spawn your own traps into custom-maps or if u want to add extra traps to the stockmaps by					|_/
+ \_|	adding a line of code in the mapscript before "level waittill spawn"								|_/
+ \_|		Usage: exec global/trapshooting.scr ( origin ) ( angles ) an_unique_name 						|_/
+ \_|																	|_/
+ \_|		example: exec global/trapshooting.scr ( 1010 0 335 ) ( 0 0 0 ) homer4president 						|_/
+ \_|																	|_/
+ \_|		Troubleshooting: Feeling stupid? origin? angles? mapscript?								|_/
+ \_|		Check out the videos on the following link they shows u the basic stuff about editing					|_/
+ \_|		editing mapscripts, getting coords and angles etc.. 	www.zentyx.com/scripting					|_/
+ \_|																	|_/
+  \_/_/_/_/_/_/_/_/_/_/_/_/__/_/_/_/_/_/_/_/_/_/_/_/_/__/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/__/_/_/_/_/_/_/_/_/_/_/_/__/_/_/_/__/_/*/
+
+
+	level.clays = 0
+	level.hits = 0
+	level.hit_streak = 0
+	level.hit_streak_record = 0
+	level.allies_hits = 0
+	level.axis_hits = 0
+
+
+	level.claytype = (getcvar(trapshooting_claytype))
+	level.broadcast_hit = (getcvar(trapshooting_broadcast_hit))
+	level.ts_addkills = (getcvar(trapshooting_addkills))
+	level.teleport_player_to_trap = (getcvar(trapshooting_teleport_player))
+
+	local.trap = spawn script_model
+
+	if (getcvar(mapname) == "dm/mohdm1")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 225 388 438 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mohdm2")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -2630 1340 156 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mohdm3")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 2820 -2550 210 )
+			local.trap_angles = ( 0 180 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mohdm4")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -85 -10 362 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mohdm5")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 1885 -4315 25 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mohdm6")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 1010 150 335 )
+			local.trap_angles = ( 0 0 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mohdm7")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			//local.trap_origin = ( -1750 2860 -5 )
+			local.trap_origin = ( 1000 -100 -20 )
+			local.trap_angles = ( 0 0 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/obj_team1")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 4395 3130 -250 )
+			local.trap_angles = ( 0 -155 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/obj_team2")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 2300 2515 47 )
+			local.trap_angles = ( -15 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/obj_team3")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -170 145 360 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/obj_team4")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 205 0 370 )
+			local.trap_angles = ( 0 180 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_bahnhof_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -2545 4200 -255 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_bazaar_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 330 975 -12 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_brest_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -790 255 560 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_gewitter_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -3670 985 292 )
+			local.trap_angles = ( 0 180 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_holland_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -20 -275 215 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_malta_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 1090 2555 -980 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_stadt_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -2015 2360 372 )
+			local.trap_angles = ( 0 180 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_unterseite_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 560 1050 205 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "dm/mp_verschneit_dm")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -1190 -2560 -48 )
+			local.trap_angles = ( 0 150 0 )
+		}
+	}
+	if (getcvar(mapname) == "lib/mp_anzio_lib")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -440 -920 195 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_ardennes_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -300 930 25 )
+			local.trap_angles = ( 0 -130 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_berlin_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 3840 3087 128 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "lib/mp_bizerteharbor_lib")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -4370 5215 68 )
+			local.trap_angles = ( 0 90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_bologna_obj")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 1540 -833 403 )
+			local.trap_angles = ( 0 180 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_castello_obj")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -10 900 192 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_druckkammern_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 2655 -6220 -512 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_flughafen_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -2160 3330 12 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_kasserine_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -3710 -1180 212 )
+			local.trap_angles = ( 0 -155 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_montebattaglia_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -2735 1090 1886 )
+			local.trap_angles = ( 0 0 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_montecassino_tow")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( 65 -2050 442 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "obj/mp_palermo_obj")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -235 -660 50 )
+			local.trap_angles = ( 0 -90 0 )
+		}
+	}
+	if (getcvar(mapname) == "lib/mp_tunisia_lib")
+	{
+		if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+		{
+			local.trap_origin = ( -2500 -1400 215 )
+			local.trap_angles = ( 0 -180 0 )
+		}
+	}
+
+
+
+
+
+
+
+
+	if ((local.trap_origin == NIL) || (local.trap_angles == NIL))
+	{
+println  "#############################################"
+println  "# TrapShooting v1.2 by Richard"
+println  "# No Trap-settings found."
+println  "#############################################"
+	end
+	}
+
+
+	local.trap.origin = local.trap_origin
+	local.trap.angles = local.trap_angles
+	local.trap model "static/filter_thing.tik"
+	local.trap targetname local.trap_name
+
+
+println  "#############################################"
+println  "# TrapShooting v1.2 by Richard"
+println  "#"
+println ("# Trap targetname       = " + local.trap_name)
+println ("# Trap origin = " + local.trap.origin)
+println ("# Trap angle = " + local.trap.angle)
+println  "#"
+println  "#############################################"
+
+
+	local.trap notsolid
+	local.trap svflags "+broadcast"
+
+	local.trap_trigger = spawn trigger_use
+	local.trap_trigger targetname ("clay_trigger" + local.trap_name)
+	local.trap_trigger.origin = local.trap.origin
+	local.trap_trigger setsize  ( -50 -50 0 ) ( 50 50 100 )
+
+	thread reset_stats local.trap_origin
+
+
+	if (level.threads_started != 1)
+	{
+	thread sound
+	thread teleport_player local.trap_trigger
+	}
+	level.threads_started = 1
+
+
+	while(1)
+	{
+	local.trap_trigger waittill trigger
+	local.trap_trigger nottriggerable
+
+	local.player = parm.other
+	local.id = waitthread playerId local.player
+
+	/*#### Code not used, might use it later so I let it be. ######################
+	if (level.clays$player[local.id] == NIL)
+	{
+	level.clays$player[local.id] = 0
+	}
+	level.clays$player[local.id] ++
+	local.player iprint ("Clays: " + level.clays$player[local.id]) 1
+	##############################################################################*/
+
+	local.trap playsound plunger
+	wait .5
+	level.clays ++
+
+
+	local.clay = spawn script_model
+
+	level.claytype = (getcvar(trapshooting_claytype))
+	if (level.claytype != "bomb")
+	{
+	local.clay model "static/dish.tik"
+	local.clay.scale = 1.0
+	}
+
+	if (level.claytype == "bomb")
+	{
+	local.clay model "items/explosive.tik"
+	local.clay.scale = 1.5
+	}
+	local.clay.origin = local.trap.origin + ( 10 0 20 )
+	local.clay.angle = local.trap.angle
+	local.clay notsolid
+
+
+	local.hit_detector = spawn trigger_multiple "targetname" ("hit_detector" + local.trap_name) "spawnflags" "128" "cnt" "1"
+	local.hit_detector.origin = local.clay.origin
+	local.hit_detector.angle = local.clay.angle
+
+	if (level.claytype != "bomb")
+	{
+	local.hit_detector setsize ( -15 -10 0) ( 15 10 5)
+	}
+
+	if (level.claytype == "bomb")
+	{
+	local.hit_detector setsize ( -9 -9 0) ( 9 9 15)
+	}
+
+	local.hit_detector glue local.clay
+	local.hit_detector setThread bullseye
+
+	local.clay physics_on
+
+	//thread distance local.hit_detector
+	thread aimtime local.hit_detector local.clay
+
+
+	local.destination = randomint (7)+1
+	switch (local.destination)
+	{
+	case 1:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * -240 + local.trap.upvector * 1000
+	break
+	case 2:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * -160 + local.trap.upvector * 1000
+	break
+	case 3:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * -80 + local.trap.upvector * 1000
+	break
+	case 4:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * 0 + local.trap.upvector * 1000
+	break
+	case 5:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * 80 + local.trap.upvector * 1000
+	break
+	case 6:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * 160 + local.trap.upvector * 1000
+	break
+	case 7:
+	local.clay.velocity = local.trap.forwardvector * -300 + local.trap.leftvector * 240 + local.trap.upvector * 1000
+	break
+	}
+
+	local.trap playsound  m3l2_radio_pickup
+
+	local.clay waittill touch
+
+	if (local.hit_detector != NULL)
+	{
+	local.hit_detector nottriggerable
+	local.hit_detector remove
+
+		level.claytype = (getcvar(trapshooting_claytype))
+		if (level.claytype != "bomb")
+		{
+		local.crash_effect = spawn "animate/adam-bombwall.tik" scale "0.5" angle "-1"
+		local.crash_effect.origin = local.clay.origin
+		local.crash_effect playsound snd_glass_shatter2
+		}
+		if (level.claytype == "bomb")
+		{
+		local.crash_effect = spawn "animate/fx_explosion_mine.tik" scale "1.0" angle "-1"
+		local.crash_effect.origin = local.clay.origin
+		radiusdamage (local.crash_effect.origin) 100 300 // numbers are damage and radius
+		}
+
+	local.crash_effect anim start
+	local.clay hide
+	wait .5
+	local.trap playsound m6l3c_alarm
+
+	level.hit_streak = 0
+	local.crash_effect remove
+	}
+	local.clay remove
+
+	level.hits = float level.hits
+	level.clays = float level.clays
+	level.hit_percentage = (level.hits / level.clays) * 100.0
+	level.hits = int level.hits
+	level.clays = int level.clays
+
+	/*#### Code not used, might use parts of it later so I let it be. #############
+	local.player iprint ("Clays:" + level.clays$player[local.id] + " Hits:" + level.hits$player[local.id] + " Hit streak:" + level.hit_streak$player[local.id] + " Hit streak record:" + level.hit_streak_record$player[local.id])
+	local.player stufftext ("say " + "Clays:" + level.clays$player[local.id] + " Hits:" + level.hits$player[local.id] + " Hit streak:" + level.hit_streak$player[local.id] + " Hit streak record:" + level.hit_streak_record$player[local.id])
+	##############################################################################*/
+
+	locprint 120 80 ("Clays: " + level.clays + "\n" + "Hits: " + level.hits + "\n" + "Hit percentage: " + level.hit_percentage + "\n" + 
+	"Hit streak: " + level.hit_streak + "\n" + "Hit streak record: " + level.hit_streak_record + "\n" + 
+	"Allies Hits: " + level.allies_hits + "\n" + "Axis Hits: " + level.axis_hits)
+
+	local.trap_trigger triggerable
+	}
+	end
+
+
+////////////////////////////////////////|
+// Bullseye ////////////////////////////|
+////////////////////////////////////////|
+	bullseye:
+	local.player = parm.other
+	local.id = waitthread playerId local.player
+
+	if (level.hits$player[local.id] == NIL)
+	{
+	level.hits$player[local.id] = 0
+	}
+	level.hits$player[local.id] ++
+
+
+	if (getcvar(trapshooting_addkills) == "1")
+	{
+	local.string = getcvar(version)
+	if ((local.string[15] == "S") || (local.string[16] == "B"))
+	{
+	local.player exec global/addkill.scr::main local.player
+	}
+	}
+
+
+	/*#### Code not used, might use parts of it later so I let it be. #############
+	if (level.hit_streak$player[local.id] == NIL)
+	{
+	level.hit_streak$player[local.id] = 0
+	}
+	level.hit_streak$player[local.id] ++
+
+
+	if (level.hit_streak_record$player[local.id] == NIL)
+	{
+	level.hit_streak_record$player[local.id] = 0
+	}
+
+	level.old_hit_streak_record$player[local.id] = level.hit_streak_record$player[local.id]
+	if (level.old_hit_streak_record$player[local.id] < level.hit_streak$player[local.id])
+	{
+	level.hit_streak_record$player[local.id] ++
+	}
+	##############################################################################*/
+
+
+	level.hit_streak ++
+	level.old_hit_streak_record = level.hit_streak_record
+	if (level.old_hit_streak_record < level.hit_streak)
+	{
+	level.hit_streak_record ++
+	}
+
+
+	level.hits ++
+
+	//local.player stufftext "say *37"
+	if (local.player.dmteam == "allies")
+	{
+	level.allies_hits ++
+	}
+	if (local.player.dmteam == "axis")
+	{
+	level.axis_hits ++
+	}
+
+
+	level.claytype = (getcvar(trapshooting_claytype))
+	if (level.claytype != "bomb")
+	{
+	local.hit_effect = spawn "animate/adam-bombwall.tik" scale "0.5" angle "-1"
+	local.hit_effect playsound snd_glass_shatter2
+	}
+
+	if (level.claytype == "bomb")
+	{
+	local.hit_effect = spawn "animate/fx_explosion_mine.tik" scale "1.0" angle "-1"
+	radiusdamage (local.hit_effect.origin) 100 300 // numbers are damage and radius
+	}
+	local.hit_effect.origin = self.origin
+	local.hit_effect anim start
+
+	wait .5
+
+
+	if (getcvar(trapshooting_broadcast_hit) == "0")
+	{
+	local.player iprint ("ClayHit: " + level.hits$player[local.id] + " " + level.aimtime)
+	//local.player stufftext ("say " + "ClayHit: " + level.hits$player[local.id] + " " + level.aimtime + " " + level.distance)
+	}
+	else
+	{
+	local.player stufftext ("say " + "ClayHit: " + level.hits$player[local.id] + " " + level.aimtime)
+	}
+
+	local.hit_effect remove
+	end
+
+
+////////////////////////////////////////|
+// Aimtime /////////////////////////////|
+////////////////////////////////////////|
+	aimtime local.hit_detector local.clay:
+	local.aimtime = 0.0
+	local.aimtime = float local.aimtime
+	while ( local.hit_detector != NULL )
+	{
+	local.aimtime += 0.1
+	wait 0.1
+	}
+	local.clay hide
+	local.aimtime = string local.aimtime
+	for(local.i=1; local.i <= local.aimtime.size; local.i++)
+	waitframe
+	local.aimtime = (" AimTime: " + local.aimtime[0] + local.aimtime[1] + local.aimtime[2])
+	level.aimtime = local.aimtime
+	end
+
+
+////////////////////////////////////////|
+// ClayDistance ////////////////////////|
+////////////////////////////////////////|
+	/*#### Code not used, might use parts of it later so I let it be. #############
+	distance local.hit_detector:
+	while ( local.hit_detector != NULL )
+	{
+	local.distance = vector_length (local.hit_detector.origin - $default.origin)
+	waitframe
+	}
+	local.distance = (local.distance / 53)
+	local.distance = string local.distance
+	for(local.i=1; local.i <= local.distance.size; local.i++)
+	waitframe
+	local.distance = ("Distance: " + local.distance[0] + local.distance[1] + local.distance[2] + local.distance[3] + local.distance[4] + " meters")
+	level.distance = local.distance
+	end
+	##############################################################################*/
+
+
+
+////////////////////////////////////////|
+// PlayerIds ///////////////////////////|
+////////////////////////////////////////|
+	playerId local.player:
+	if ( $player == NULL )
+	{
+	end
+	}
+	for ( local.id = 1; local.id <= $player.size; local.id++ )
+	{
+	if ( $player[ local.id ] == local.player )
+	{
+	end local.id
+	}
+	}
+	end
+
+
+////////////////////////////////////////|
+// Reset stats trigger /////////////////|
+////////////////////////////////////////|
+	reset_stats local.trap_origin:
+	local.reset_trigger = spawn trigger_use //"wait" "1"
+	local.reset_trigger.origin = local.trap_origin
+	local.reset_trigger setsize ( -30 -30 0) ( 30 30 60)
+	while (1)
+	{
+	local.reset_trigger waittill trigger
+	local.player = parm.other
+	level.reset_use_distance = 128
+	local.counter = 0
+		while ( (Isalive local.player) && (local.player cansee local.reset_trigger level.reset_use_distance) && (local.player.useheld == 1) )
+		{
+			if (local.counter == 2)
+			{
+			local.player iprint ("U are about to reset the global trap-stats and your personal hit-stats, hold use-key 5 more seconds to reset.")
+			local.player stopwatch 5	
+			}
+				if (local.counter >= 7)
+				{
+				local.id = waitthread playerId local.player
+				level.hits$player[local.id] = 0
+				level.clays = 0
+				level.hits = 0
+				level.hit_streak = 0
+				level.hit_streak_record = 0
+				level.allies_hits = 0
+				level.axis_hits = 0
+				local.player stufftext ("say " + "Global Trap-stats and my personal hit-stats has been reset by me.")
+				iprintlnbold_noloc "Global Trap-stats reset."
+				local.player stopwatch 0
+				local.counter = 0
+				}
+		local.counter += 0.5
+		wait 0.5
+		}
+	local.player stopwatch 0
+	waitframe
+	}
+	end
+
+
+////////////////////////////////////////|
+// Sounds //////////////////////////////|
+////////////////////////////////////////|
+	sound:
+	wait 10
+	if ( $player == NULL )
+	{
+	wait 5
+	thread sound
+	end
+	}
+	local.master = spawn ScriptMaster
+	local.master aliascache plunger sound/items/Item_DetonatorPlunger_01.wav soundparms 1.5 0.0 1.0 0.0 320 1000 auto loaded maps "m dm moh obj train"
+	local.master aliascache m6l3c_alarm sound/mechanics/Mec_Alarm_05.wav soundparms 1.0 0.0 1.0 0.0 160 1200 auto loaded maps "m dm moh obj train"
+	local.master aliascache m3l2_radio_pickup sound/items/Item_ToolBox_01.wav soundparms 1.5 0.0 1.0 0.0 160 1200 auto loaded maps "m dm moh obj train"
+	for (local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+	$player[local.dude].soundchecked = 1
+	wait 0.5
+	}
+	level.sounds_cached = 1
+	thread soundcheck
+	end
+
+	soundcheck:
+	wait 5
+	if ( $player == NULL )
+	{
+	wait 5
+	thread sound
+	end
+	}
+	for (local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+		if ($player[local.dude].soundchecked != 1)
+		{
+		level.sounds_cached = 0
+		}
+	wait 0.5
+	}
+	if (level.sounds_cached == 0)
+	{
+	wait 5
+	thread sound
+	end
+	}
+	else
+	{
+	wait 5
+	thread soundcheck
+	}
+	end
+
+
+
+////////////////////////////////////////|
+// Teleport ////////////////////////////|
+////////////////////////////////////////|
+	teleport_player local.trap_trigger:
+	wait 10
+	while(1)
+	{
+		if ( ($player.size < 2) && (getcvar("trapshooting_teleport_player") != "0") && ($player != NULL)  )
+		{
+		local.player = $player
+		local.id = waitthread playerId local.player
+
+			if ( ($player[local.id].already_teleported != 1) && ($player[local.id].dmteam != "spectator") && (isAlive $player[local.id]) )
+			{
+			$player[local.id].already_teleported = 1
+			$player[local.id] physics_off
+			$player[local.id] tele ($default.origin + ( 0 0 50) + $default.forwardvector * 50 )
+			$player[local.id].viewangles = ($default.angles - ( 0 180 0))
+			local.player iprint ("You've been teleported to a trap-machine which might help you to kill some time while you're waiting for other players to join." + "\n" + 
+			"Press your USE-key on the green thing infront of you and it hurls away a Clay-target, happy TrapShooting from Richard www.Ric-hard.tk")
+			//local.trap_trigger doUse $player[local.id]
+			wait 2
+			$player[local.id] physics_on
+			}
+		}
+
+	//if ( $player != NULL )
+	//{
+	//local.trap_trigger doUse $player[local.id]
+	//}
+
+	wait 4
+	}
+	end
+
+

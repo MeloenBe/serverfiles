@@ -1,0 +1,62 @@
+// silodm1
+// JaminBen
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+
+	setcvar "g_obj_alliedtext1" "silo" 
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+	
+	setcvar "g_scoreboardpic" "silodm1"
+
+	
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+	
+	//*** Precache Dm Stuff
+		exec global/DMprecache.scr
+		
+		exec global/door_locked.scr::lock
+		level.script = maps/dm/silodm1.scr
+		exec global/ambient.scr silodm1
+		exec maps/dm/silodm1_precache.scr
+		exec global/exploder.scr
+	
+
+	
+      level waittill spawn
+		level.squadmaker_areaname = "in Silo"
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1378.18 560.87 320.13 -92.44" "-772.05 80.87 -927.88 -90.41" 
+end
+
+//-----------------------------------------------------------------------------
+
+
+
+	
+	
+	
+	

@@ -1,0 +1,16 @@
+main:
+
+{
+local.wnade = getcvar(wnade)
+		if(local.wnade == "6")
+		{
+			{
+				self speed "400"
+				self minspeed "200"
+				self addvelocity "0 0 250"
+			}
+		}
+   		wait 3
+}
+
+end

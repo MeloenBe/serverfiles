@@ -1,0 +1,238 @@
+radar local.base:
+
+local.allies_base = local.base["allies"].origin
+local.axis_base = local.base["axis"].origin
+local.pos_allies_base[0] = local.allies_base[1]
+local.pos_allies_base[1] = local.allies_base[0]
+local.pos_axis_base[0] = local.axis_base[1]
+local.pos_axis_base[1] = local.axis_base[0]
+
+while(1)
+{
+	waitframe
+	if (getcvar(mefy_radar) != "1" && getcvar(mefy_radar_both) != "1")
+	{
+		ihuddraw_alpha $player[local.dude] 190 0.0
+		ihuddraw_alpha $player[local.dude] 200 0.0
+		continue
+	}
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+		if ( $player[local.dude].dmteam == "allies" || $player[local.dude].dmteam == "axis" )
+		{
+			// x and y are switched in the map so changing it here
+			local.result_player = $player[local.dude].origin
+			local.pos_player[0] = local.result_player[1]
+			local.pos_player[1] = local.result_player[0]
+
+			if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf" || level.dem_attacker != "allies" )
+			{
+			local.radar_allies = waitthread calculation local.pos_allies_base[0] local.pos_allies_base[1] local.pos_player[0] local.pos_player[1] $player[local.dude]
+
+			ihuddraw_align $player[local.dude] 190 "left" "top"
+			ihuddraw_rect $player[local.dude] 190 local.radar_allies[1] local.radar_allies[2] 10 10
+			ihuddraw_alpha $player[local.dude] 190 1.0
+			ihuddraw_shader $player[local.dude] 190 ("textures/hud/allies")
+			}
+
+			if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf" || level.dem_attacker != "axis")
+			{
+			local.radar_axis = waitthread calculation local.pos_axis_base[0] local.pos_axis_base[1] local.pos_player[0] local.pos_player[1] $player[local.dude]
+
+			ihuddraw_align $player[local.dude] 200 "left" "top"
+			ihuddraw_rect $player[local.dude] 200 local.radar_axis[1] local.radar_axis[2] 10 10
+			ihuddraw_alpha $player[local.dude] 200 1.0
+			ihuddraw_shader $player[local.dude] 200 ("textures/hud/axis")
+			}
+
+			if(getcvar(mefy_radar_both) != "1")
+			{
+				if($player[local.dude].dmteam == "allies")
+				{
+					ihuddraw_alpha $player[local.dude] 200 0.0
+				}
+				else
+				{
+					ihuddraw_alpha $player[local.dude] 190 0.0
+				}
+			}
+
+		}
+	}
+wait 0.1
+}
+end
+
+
+ft_radar local.player local.idx local.start_idx:
+
+local.ftbody_origin = local.player.mef_auxdata.frozenbody.origin
+local.pos_ftbody[0] = local.ftbody_origin[1]
+local.pos_ftbody[1] = local.ftbody_origin[0]
+
+while(local.player.mef_auxdata.frozenbody.origin != NIL)
+{
+	waitframe
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+
+		if ( $player[local.dude].dmteam == "allies" || $player[local.dude].dmteam == "axis" && $player[local.dude].mef_gstate == "GSTATE_ALIVE" )
+		{		
+			local.result_player = $player[local.dude].origin
+			local.pos_player[0] = local.result_player[1]
+			local.pos_player[1] = local.result_player[0]
+
+			local.naam = netname($player[local.dude])
+
+			local.radar_ftbody = waitthread calculation local.pos_ftbody[0] local.pos_ftbody[1] local.pos_player[0] local.pos_player[1] $player[local.dude]
+
+			local.hudidx = (local.start_idx + local.idx)
+
+			ihuddraw_align $player[local.dude] local.hudidx "left" "top"
+			ihuddraw_rect $player[local.dude] local.hudidx local.radar_ftbody[1] local.radar_ftbody[2] 10 10
+			ihuddraw_alpha $player[local.dude] local.hudidx 1.0
+			if (local.player.dmteam == "allies" && $player[local.dude].dmteam == "allies")
+			{
+			ihuddraw_shader $player[local.dude] local.hudidx ("textures/hud/allies")
+			}
+			if (local.player.dmteam == "axis" && $player[local.dude].dmteam == "axis")
+			{
+			ihuddraw_shader $player[local.dude] local.hudidx ("textures/hud/axis")
+			}
+		}
+		if (!($player[local.dude].mef_gstate == "GSTATE_ALIVE"))
+		{
+			ihuddraw_alpha $player[local.dude] local.hudidx 0.0
+		}
+	}
+
+wait 0.1
+}
+
+if (local.player.mef_auxdata.frozenbody.origin == NIL)
+{
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+		ihuddraw_alpha $player[local.dude] local.hudidx 0.0
+	}
+}
+
+end
+
+calculation local.base_x local.base_y local.dude_x local.dude_y local.player:
+
+//x+ to right , y+ to the bottom, looking from the player to the obj
+local.pos_x_dif = (local.dude_x - local.base_x)
+local.pos_y_dif = (local.dude_y - local.base_y)
+
+local.Pythagoras = (local.pos_x_dif * local.pos_x_dif + local.pos_y_dif * local.pos_y_dif)
+local.shortest_length = (sqrt(local.Pythagoras))
+
+if ( local.pos_x_dif != 0.0 || local.pos_y_dif != 0.0 )
+{
+	local.vertical_angle = (Atan(local.pos_x_dif / local.pos_y_dif))
+}
+if ( local.pos_x_dif > 0.0 && local.pos_y_dif < 0.0 )
+{
+	//angle is negative
+	local.angle_from_zero = (360 + local.vertical_angle)
+}
+if ( local.pos_x_dif > 0.0 && local.pos_y_dif > 0.0 )
+{
+	//angle is positive
+	local.angle_from_zero = (180 + local.vertical_angle)
+}
+if ( local.pos_x_dif < 0.0 && local.pos_y_dif > 0.0 )
+{
+	//angle is negative
+	local.angle_from_zero = (180 + local.vertical_angle)
+}
+if ( local.pos_x_dif < 0.0 && local.pos_y_dif < 0.0 )
+{
+//angle is positive
+local.angle_from_zero = local.vertical_angle			
+}
+
+if ( local.pos_x_dif == 0.0 )
+{
+	if (local.pos_y_dif <= 0.0 )
+	{
+		//angle = 0
+		local.angle_from_zero = 0.0
+	}
+	else
+	{
+		//angle = 180
+		local.angle_from_zero = 180.0
+	}
+}
+if ( local.pos_y_dif == 0.0 )
+{
+	if (local.pos_x_dif <= 0.0 )
+	{
+		//angle = 270
+		local.angle_from_zero = 270.0
+	}
+	else
+	{
+	//angle = 90
+	local.angle_from_zero = 90.0
+	}
+}
+
+local.angle_difference = (local.angle_from_zero - local.player.angle)
+			
+if (local.angle_difference < 0.0)
+{
+	local.angle_difference = (360 + local.angle_difference)
+}
+local.sin = (sin(local.angle_difference)*60)
+local.cos = (cos(local.angle_difference)*60)
+
+//radar 120 x 120 , so radius is 60
+if ((local.angle_difference > 0.0) && (local.angle_difference < 90.0))
+{
+local.radar_x = 60-(sin(local.angle_difference)*60)
+local.radar_y = 60-(cos(local.angle_difference)*60)
+}
+if ((local.angle_difference > 90.0) && (local.angle_difference < 180.0))
+{
+local.opposite_angle = (180.0 - local.angle_difference)
+local.radar_x = 60-(sin(local.angle_difference)*60)
+local.radar_y = 60-(cos(local.angle_difference)*60)
+}
+if ((local.angle_difference > 180.0) && (local.angle_difference < 270.0))
+{
+local.opposite_angle = (local.angle_difference - 180.0)
+local.radar_x = 60-(sin(local.angle_difference)*60)
+local.radar_y = 60-(cos(local.angle_difference)*60)
+}
+if ((local.angle_difference > 270.0) && (local.angle_difference < 360.0))
+{
+local.opposite_angle = (360.0 - local.angle_difference)
+local.radar_x = 60-(sin(local.angle_difference)*60)
+local.radar_y = 60-(cos(local.angle_difference)*60)
+}
+if (local.angle_difference == 0.0)
+{
+local.radar_x = 60
+local.radar_y = 0
+}
+if (local.angle_difference == 90.0)
+{
+local.radar_x = 0
+local.radar_y = 60
+}
+if (local.angle_difference == 180.0)
+{
+local.radar_x = 60
+local.radar_y = 120
+}
+if (local.angle_difference == 270.0)
+{
+local.radar_x = 120
+local.radar_y = 60
+}
+
+local.radar_array = local.radar_x::local.radar_y
+end local.radar_array

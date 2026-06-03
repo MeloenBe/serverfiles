@@ -1,0 +1,91 @@
+// Gefallene Stadt 2
+// By: Pvt. Ballo
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "River Town"
+setcvar "g_obj_alliedtext2" "By: Pvt. Ballo"
+setcvar "g_obj_alliedtext3" "www.mohelite.com"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" ""
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level.music = "MP_Bazaar_DM"
+exec global/ambient.scr	
+
+			
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+	exec global/door_locked.scr::lock
+	cache models/sound/custom_sounds.tik
+	level.script = maps/dm/river_town.scr
+
+
+	// added proper farplane_color
+	level.farplane = 3500
+	$world farplane 3500
+	$world farplane_color (.333 .333 .333)
+	$world farplane_cull 0
+
+	level waittill spawn
+
+
+	level.squadmaker_areaname = "in Rivertown"
+
+
+$axis bind $spindle
+$blade_1 bind $spindle
+$blade_2 bind $spindle
+$blade_3 bind $spindle
+$blade_4 bind $spindle
+thread windmill
+thread riversound
+
+
+windmill:
+
+wait (randomfloat 13 + 23)
+$windmill loopsound flywheel
+$spindle rotatex -25 // the number indicates the speed of the fans rotation. Use -325 to rotate the fan the other way.
+wait (randomfloat 7 + 40)
+$spindle rotatex 0
+$windmill loopsound flywheel stop
+goto windmill
+
+end
+
+riversound:
+$river loopsound river
+
+end
+
+wind_trees:
+$tree loopsound wind_trees1
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-1816.87 134.52 -39.88 -2.42" "859.87 -1197.91 172.13 176.91"
+end
+  
+//-----------------------------------------------------------------------------

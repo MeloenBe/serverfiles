@@ -1,0 +1,23 @@
+// do some shelling
+// by jv_map
+
+shell local.tname local.arg1:
+
+	thread local.tname local.arg1
+
+end
+
+raise_weapon_general:
+
+	if(!self.sqdmk_suppress_raise)
+	{
+		self viewmodelanim pullout
+	}
+
+end
+
+weapon_raise local.type:
+	
+	self.sqdmk_last_raised_prim_weapon_type = local.type
+
+end

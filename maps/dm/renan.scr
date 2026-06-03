@@ -1,0 +1,107 @@
+// St Renan - Freeze Tag Compatible
+// ARCHITECTURE & SCRIPTING: Kingmarzo (Dave Marsden)
+// Converted for Freeze-Tag by RaMsOc2
+// Compatible with Mefy ExtGametype (ft, ftctf, ftdem, rbm)
+
+main:
+
+// --------------------------------------------------
+// Scoreboard setup
+// --------------------------------------------------
+setcvar "g_obj_alliedtext1" "St Renan"
+setcvar "g_obj_alliedtext2" "Opas Erbe Clan"
+setcvar "g_obj_alliedtext3" "Downloads"
+setcvar "g_obj_axistext1" "www.opas-erbe-clan.de"
+setcvar "g_obj_axistext2" "play fair and have fun"
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "renan"
+
+// --------------------------------------------------
+// Freeze-Tag / Mefy Extended Gametype support
+// --------------------------------------------------
+switch (waitthread global/libmef/util.scr::get_gametype)
+{
+	case "ctf":
+	case "ftctf":
+	case "dem":
+	case "ftdem":
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+		waitthread setup_bases
+		break
+
+	case "ft":
+	case "rbm":
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+		break
+}
+
+// --------------------------------------------------
+// Spawn points (unchanged)
+// --------------------------------------------------
+level.axis = spawn info_player_deathmatch origin ( 858.294 -3020.218 7.065 ) angle ( 170.019 )
+level.axis = spawn info_player_deathmatch origin ( 993.162 -2941.114 -7.778 ) angle ( 18.792 )
+level.axis = spawn info_player_deathmatch origin ( 1337.421 -2901.212 160.125 ) angle ( 127.299 )
+level.axis = spawn info_player_deathmatch origin ( 844.510 -2666.892 160.125 ) angle ( 310.193 )
+level.axis = spawn info_player_deathmatch origin ( 1292.529 -2738.704 -7.875 ) angle ( 210.372 )
+level.axis = spawn info_player_deathmatch origin ( 1157.260 -2510.792 160.125 ) angle ( 174.782 )
+level.axis = spawn info_player_deathmatch origin ( 548.198 -2433.582 2.687 ) angle ( 295.505 )
+level.axis = spawn info_player_deathmatch origin ( -411.966 -3219.855 0.125 ) angle ( 283.799 )
+level.axis = spawn info_player_deathmatch origin ( -344.883 -3586.823 -9.585 ) angle ( 355.644 )
+level.axis = spawn info_player_deathmatch origin ( -526.242 -3060.056 0.125 ) angle ( 66.577 )
+level.axis = spawn info_player_deathmatch origin ( -330.244 -2825.259 0.125 ) angle ( 93.862 )
+level.axis = spawn info_player_deathmatch origin ( -463.185 -2638.919 168.125 ) angle ( 180.247 )
+level.axis = spawn info_player_deathmatch origin ( 583.280 -348.820 0.125 ) angle ( 344.042 )
+level.axis = spawn info_player_deathmatch origin ( 796.837 -475.566 168.125 ) angle ( 107.655 )
+level.axis = spawn info_player_deathmatch origin ( 895.591 -489.631 168.125 ) angle ( 14.288 )
+level.axis = spawn info_player_deathmatch origin ( 1773.466 -232.564 0.125 ) angle ( 124.041 )
+level.axis = spawn info_player_deathmatch origin ( 1147.249 -367.033 -71.671 ) angle ( 301.333 )
+level.axis = spawn info_player_deathmatch origin ( 1485.520 -538.663 -39.875 ) angle ( 233.932 )
+level.axis = spawn info_player_deathmatch origin ( 2085.521 616.255 0.125 ) angle ( 290.138 )
+level.axis = spawn info_player_deathmatch origin ( 2625.472 -175.178 47.116 ) angle ( 61.359 )
+level.axis = spawn info_player_deathmatch origin ( 2415.143 855.059 0.125 ) angle ( 42.479 )
+level.axis = spawn info_player_deathmatch origin ( 2517.942 1419.375 0.125 ) angle ( 83.546 )
+level.axis = spawn info_player_deathmatch origin ( 2159.530 2111.081 -34.372 ) angle ( 179.083 )
+level.axis = spawn info_player_deathmatch origin ( 1263.925 1999.068 -32.119 ) angle ( 27.147 )
+level.axis = spawn info_player_deathmatch origin ( 593.168 1394.589 -9.191 ) angle ( 162.279 )
+level.axis = spawn info_player_deathmatch origin ( -174.074 1388.023 0.125 ) angle ( 4.400 )
+level.axis = spawn info_player_deathmatch origin ( -577.794 -379.563 -71.875 ) angle ( 292.407 )
+level.axis = spawn info_player_deathmatch origin ( -782.458 -153.512 0.125 ) angle ( 317.933 )
+level.axis = spawn info_player_deathmatch origin ( 2160.010 -1015.904 -591.875 ) angle ( 213.426 )
+level.axis = spawn info_player_deathmatch origin ( 1112.381 976.145 -5.276 ) angle ( 325.613 )
+level.axis = spawn info_player_deathmatch origin ( 686.452 945.909 0.125 ) angle ( 284.930 )
+level.axis = spawn info_player_deathmatch origin ( 804.665 459.716 0.125 ) angle ( 111.791 )
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+// --------------------------------------------------
+// Pre-Spawn setup
+// --------------------------------------------------
+level waittill prespawn
+
+$house_explode remove
+
+exec global/DMprecache.scr
+$world farplane 5000
+$world farplane_color (0.675 0.663 0.651)
+
+level.script = maps/obj/renan.scr
+exec global/ambient.scr m3l2
+thread global/exploder.scr::main
+exec global/door_locked.scr::lock
+
+// --------------------------------------------------
+// Post-spawn setup
+// --------------------------------------------------
+level waittill spawn
+
+	level.squadmaker_areaname = "in Renan"
+
+// Compatibility for Spearhead / Breakthrough
+if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+{
+	$world commanddelay 0 farclipoverride -1
+}
+
+end

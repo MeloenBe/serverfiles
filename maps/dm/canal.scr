@@ -1,0 +1,236 @@
+// -the Canal-
+// ARCHITECTURE: M.S
+// SCRIPTING: W.S & M.S
+// TEXTURES: W.S
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+thread elevator_preparation
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "the canal"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" "*Map Fix*"
+setcvar "g_obj_axistext2" "Patched by MPowell1944"
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "myr"
+
+	
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+	
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/canal.scr
+	exec global/ambient.scr canal
+	exec global/door_locked.scr::lock
+
+	//exec global/ambient.scr mohdm2
+
+	//$world farplane 6000
+	//$world farplane_color (.333 .333 .333)
+
+	//winda
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Canal"
+
+// Begin Fix
+
+	local.fix = spawn script_model
+	local.fix model "static/tree_regularpalm.tik"
+	//local.fix model "static/sandbag_large_semicircle.tik"
+	local.fix.origin = ( -2994.27 -3347.67 0.12 )
+	local.fix.angles = ( 0 90 0 )
+
+// End Fix
+	
+	thread LAJT1
+	thread LAJT2
+	thread LAJT3
+	thread LAJT4
+	
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-1970.35 -650.13 -179.88 -96.28" "2104.00 -2692.68 -241.88 96.21" 
+end
+
+//-----------------------------------------------------------------------------
+
+
+//-------------------
+//      WINDA
+//-------------------
+
+elevator_preparation:
+
+//*********  BIND  ***************
+$lajt bind $lift_cab
+$lift_inswitch bind $lift_cab
+$lift_inswitch anim off
+//***********   Cage   ***************
+$lift_cab moveto $waypoint_down
+$lift_cab time 4
+
+local.elepos = 0
+goto elevator_standby 
+
+elevator_standby:
+$lift_trigger triggerable
+$lift_trigger waittill trigger
+$lift_trigger nottriggerable
+
+if (local.elepos == 0)
+
+{ 
+goto lift_move_up
+} 
+
+else 
+
+if (local.elepos == 1)
+{ 
+goto lift_move_down
+} 
+
+//************   LIFT MOVE UP ************
+lift_move_up:
+
+//-----INSWITCH----------
+$lift_inswitch playsound alarm_switch
+$lift_inswitch anim turn
+$lift_inswitch waittill animdone
+$lift_inswitch anim on
+
+//------SWITCHUP----------
+$lift_switchup playsound alarm_switch
+$lift_switchup anim turn
+$lift_switchup waittill animdone
+$lift_switchup anim on
+
+//------SWITCHDOWN---------
+$lift_switchdown playsound alarm_switch
+$lift_switchdown anim turn
+$lift_switchdown waittill animdone
+$lift_switchdown anim on
+
+//------WROTA--------------
+thread el_gejt1
+thread el_gejt2
+
+el_gejt1:
+$liftdoor_downright playsound elevator_gate
+$liftdoor_downright movebackward 54
+$liftdoor_downright waitmove
+el_gejt2:
+$liftdoor_downleft moveforward 27
+$liftdoor_downleft waitmove
+
+//-----KABINA------------
+$lift_cab moveto $waypoint_up
+$lift_cab playsound elevator_run 
+$lift_cab waitmove
+
+//------SWICZE OFF------
+$lift_inswitch anim off
+$lift_switchup anim off
+$lift_switchdown anim off
+
+//------WROTA----------
+thread el_gejt3
+thread el_gejt4
+
+el_gejt3:
+$liftdoor_upright playsound elevator_gate
+$liftdoor_upright moveforward 54
+$liftdoor_upright waitmove
+
+el_gejt4:
+$liftdoor_upleft movebackward 27
+$liftdoor_upleft waitmove
+
+local.elepos = 1
+goto elevator_standby 
+
+//***********   LIFT MOVE DOWN ************
+lift_move_down:
+
+//-----INSWITCH----------
+$lift_inswitch playsound alarm_switch
+$lift_inswitch anim turn
+$lift_inswitch waittill animdone
+$lift_inswitch anim on
+
+//------SWITCHUP----------
+$lift_switchup playsound alarm_switch
+$lift_switchup anim turn
+$lift_switchup waittill animdone
+$lift_switchup anim on
+
+//------SWITCHDOWN---------
+$lift_switchdown playsound alarm_switch
+$lift_switchdown anim turn
+$lift_switchdown waittill animdone
+$lift_switchdown anim on
+
+//-------WROTA------------
+thread el_gejt5
+thread el_gejt6
+
+el_gejt5:
+$liftdoor_upright playsound elevator_gate
+$liftdoor_upright movebackward 54
+$liftdoor_upright waitmove
+
+el_gejt6:
+$liftdoor_upleft moveforward 27
+$liftdoor_upleft waitmove
+
+//-------KABINA-----------------
+$lift_cab moveto $waypoint_down
+$lift_cab playsound elevator_run 
+$lift_cab waitmove
+
+//------SWICZE OFF------
+$lift_inswitch anim off
+$lift_switchup anim off
+$lift_switchdown anim off
+
+//-------WROTA-----------
+thread el_gejt7
+thread el_gejt8
+
+el_gejt7:
+$liftdoor_downright playsound elevator_gate
+$liftdoor_downright moveforward 54
+$liftdoor_downright waitmove
+
+el_gejt8:
+$liftdoor_downleft movebackward 27
+$liftdoor_downleft waitmove
+
+local.elepos = 0
+goto elevator_standby
+
+end 
+

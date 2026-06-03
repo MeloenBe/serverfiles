@@ -1,0 +1,73 @@
+//Stalingrad Snow MAP by Chris Murchison aka General Cobra Command.
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+setcvar "g_obj_alliedtext1" "STALINGRAD SNOW"
+setcvar "g_obj_alliedtext2" "By Gen Cobra"
+setcvar "g_obj_alliedtext3" "Chris Murchison"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+ 
+setcvar "g_scoreboardpic" "none"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	exec global/door_locked.scr	
+	level waittill prespawn
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+	level.script = maps/dm/stalingradsnow.scr
+	exec global/ambient.scr  
+        level waittill spawn
+
+	level.squadmaker_areaname = "in Stalingrad"
+wait 2
+
+if(local.string[25] == "2")
+{
+level.rain_speed = "60"
+level.rain_speed_vary = "2"
+level.rain_length = "2"
+level.rain_width = "1"
+level.rain_density = "5"
+level.rain_slant = "1"
+level.rain_min_dist = "768"
+level.rain_numshaders = 12
+level.rain_shader = "textures/snow"
+}
+else
+{
+level.rain_speed = "32"
+level.rain_speed_vary = "16"
+level.rain_length = "2"
+level.rain_width = "1"
+level.rain_density = ".8"
+level.rain_slant = "250"
+level.rain_min_dist = "768"
+level.rain_numshaders = 12
+level.rain_shader = "textures/snow0"
+}
+ pain:
+          $hurtme volumedamage 5
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1533.23 80.87 392.13 -89.77" "-352.87 -1972.82 200.13 0.65" 
+end
+  
+//------------------------------------------------------------------------------------

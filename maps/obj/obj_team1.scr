@@ -1,0 +1,539 @@
+// THE HUNT
+// ARCHITECTURE: NED/STEVE
+// SCRIPTING: NED and lots of help from ZIED
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.1 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+	setcvar "g_obj_alliedtext1" "The Hunt"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "objdm1"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the flak cannon in non-objective games
+		$flak88_weapon1_trigger remove
+		$flak88_target1 remove
+		$flak88_weapon1 remove
+		$flak88_base1 remove
+		$flak88_weapon1_explosive remove
+	}
+
+	level waittill prespawn
+
+	local.nebelwerfer = spawn models/statweapons/nebelwerfer.tik
+	local.nebelwerfer.origin = ( 2575 4266 -330 )
+	local.nebelwerfer.angle = 0
+	local.nebelwerfer solid
+	local.nebelwerfer immune bullet
+	local.nebelwerfer immune fast_bullet
+	local.nebelwerfer immune bash
+	local.nebelwerfer immune mg
+	local.nebelwerfer immune explosion
+/////////////////////
+// ADD DEATH BOXES //
+/////////////////////
+
+	thread _trigSet "trig_touch" 0 "kill" -1354.18 5128.88 -511.77 6000 -949.29 -511.88
+
+//---------------------------------------------------------------------------------------
+	thread _trigSet "trig_touch" 0 "ciact" -1354.18 5128.88 -511.77 6000 -949.29 -511.88
+//*******************
+
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/obj/obj_team1.scr
+	exec global/ambient.scr obj_team1
+
+	level waittill spawn
+
+	thread mapfix_hunt
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+end
+
+
+setup_bases:
+	waitthread global/libmef/util.scr::read_gametype_settings
+
+	// deep bases for non-respawning dem and ftdem
+	if ((level.mef_gametype == "dem" || level.mef_gametype == "ftdem") && level.mef_deepbases && level.mef_gameversion != "aademo")
+	{
+		waitthread global/libmef/bases.scr::addbase allies "1497 4631 -228.06 -66 Sherman Tank" shermantank
+		waitthread global/libmef/bases.scr::addbase allies "2492 4123 -210.97 -90 Allied Cardtable" cardtable
+		waitthread global/libmef/bases.scr::addbase allies "2410 4630 -215.45 -180 Allied Tent" tent
+		waitthread global/libmef/bases.scr::addbase allies "1919 3729 -252.48 -40 Allied Halftrack" m3
+		waitthread global/libmef/bases.scr::addbase axis "1312 -1568 -352 -90 88mm Flak Cannon" flak88
+		waitthread global/libmef/bases.scr::addbase axis "3788 -800 -312 -90 88mm Flak Cannon" flak88
+		waitthread global/libmef/bases.scr::addbase axis "2700 -1440 -376 -90 88mm Flak Cannon" flak88
+		waitthread global/libmef/bases.scr::addbase axis "4084 352 -304 -90 88mm Flak Cannon" flak88
+	} else
+	{
+		// additional bases for ctf & respawning dem
+		// north/south
+		waitthread global/libmef/bases.scr::addbasepair "1553 3872 -231.75 0" "3692 1031 -343.76 85"
+
+		// northwest/southeast
+		waitthread global/libmef/bases.scr::addbasepair "1792 3359 -240.90 180" "4767 1376 -347.88 -90"
+
+		// northeast/southwest
+		waitthread global/libmef/bases.scr::addbasepair "2150 4885 -207 -90" "2814 557 -341.87 100"
+	}
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "- Find and destroy" 
+	setcvar "g_obj_alliedtext2" "the Flak 88 cannon"
+	setcvar "g_obj_alliedtext3" ""
+
+	setcvar "g_obj_axistext1" "- Defend the Flak 88"
+	setcvar "g_obj_axistext2" "cannon"
+	setcvar "g_obj_axistext3" " "
+
+	level.mef_dontremoveturrets = 1
+
+	//////////////////////////
+	level waittill prespawn
+	//////////////////////////
+
+	//////////////////////////
+	level waittill spawn
+	//////////////////////////
+
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 1
+	level.targets_destroyed = 0
+
+	// set the parameters for this round based match
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	//////////////////////////
+	waitthread global/libmef/util.scr::waittill_roundstart
+	//////////////////////////
+
+
+
+//***********************************************
+// bomb planting setup
+//***********************************************
+
+	$flak88_weapon1_trigger thread flak88_random_setup $flak88_weapon1_explosive $flak88_weapon1 $flak88_target1 $flak88_base1 4
+	$flak88_weapon1_explosive thread global/libmef/bomb.scr::bomb_thinker
+	
+	thread allies_win_thread
+	$flak88_weapon1_explosive thread axis_win_timer
+
+/////////////////////////////////////
+///// objectives 
+
+//	waitthread global/objectives.scr::reset_objectives 
+//	waitthread global/objectives.scr::blank_objectives
+
+//	waitthread global/objectives.scr::add_objectives 1 2 "Find and destroy the Flak88" //$flak88_weapon1_trigger.origin
+//	wait 2
+//	waitthread global/objectives.scr::current_objectives 1
+
+
+
+
+end
+
+//*** --------------------------------------------
+
+almost_there1:
+	//called by BSP
+	 local.player = parm.other
+	 if ( (local.player.dmteam != "allies") || (level.perimeter_breached == 1) )
+		end
+		
+	if (level.mef_gametype == "obj" || level.mef_gametype == "ftobj")
+	{
+	 iprintlnbold "The Allies have breached the perimeter!"
+	}
+	 level.perimeter_breached = 1 
+end
+
+
+//*** --------------------------------------------
+
+allies_win_thread:
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+	
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+
+//*** --------------------------------------------
+
+flak88_random_setup local.explosive local.weapon local.point_at local.base local.number_of_locations:
+
+	local.location = ((randomint (local.number_of_locations)) + 1)
+
+	local.trigger_offset = self.origin - local.base.origin 
+	local.weapon_offset = local.weapon.origin - local.base.origin 
+	local.explosive_offset = local.explosive.origin - local.base.origin 
+	local.point_at_offset = local.point_at.origin - local.base.origin 
+
+	local.location = $("flak88_location" + local.location)
+	local.base.origin = local.location.origin
+
+
+	self.origin 		= local.trigger_offset 		+ local.base.origin 
+	local.weapon.origin 	= local.weapon_offset 		+ local.base.origin 
+	local.explosive.origin 	= local.explosive_offset 	+ local.base.origin 
+	local.point_at.origin 	= local.point_at_offset 	+ local.base.origin 
+
+	local.weapon setaimtarget local.point_at
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//***********************************************
+// first thread... controls allies using the trigger
+//***********************************************
+
+flak88_set_explosive_thinker local.bomb local.weapon:
+
+	local.bomb model items/pulse_explosive.tik
+
+while (1)
+{
+println "waittill trigger " self
+self waittill trigger
+
+	local.player = parm.other
+	//"local.player.dmteam", can be 'spectator', 'freeforall', 'allies' or 'axis'
+        if (local.player.dmteam !="allies") 
+	{
+		goto flak88_set_explosive_thinker local.bomb local.weapon
+	println "failed dmteam check" local.player.dmteam
+		
+	}
+	local.counter = 0
+
+	//add check for allies vs nazi
+	while ( (Isalive local.player) && (local.player cansee local.bomb level.bombusefov level.bomb_use_distance) && (local.player.useheld == 1) )
+	{
+		local.counter++
+if ((local.counter % 5) == 0)
+{
+level.subtitleX = 100
+level.subtitleY = 50
+locprint level.subtitleX level.subtitleY("set "+ local.counter)
+}
+		wait .1
+		if (local.counter >= level.bomb_set_time)
+		{
+			thread wait_for_axis local.bomb local.weapon
+			thread waittill_explode local.bomb local.weapon
+			local.bomb.live = 1
+			end
+		}
+	}
+	println "usetrigger but failed check" 
+	if ! (local.bomb cansee local.player level.bombusefov  level.bomb_use_distance) 
+		println "failed cansee check"	
+	if ! (local.player.useheld == 1)
+		println "failed useheld check" local.player.useheld
+		
+}
+end
+
+
+//***********************************************
+// second thread... controls axis using the trigger
+//***********************************************
+wait_for_axis local.bomb local.weapon:
+while (1)
+{
+self waittill trigger
+
+	local.player = parm.other
+	//"local.player.dmteam", can be 'spectator', 'freeforall', 'allies' or 'axis'
+	//add check for nazi 
+       if (local.player.dmteam !="axis") 
+
+	{      println "failed dmteam check" local.player.dmteam
+		goto wait_for_axis local.bomb local.weapon
+			
+	}
+	local.counter = 0
+
+
+	while ( (Isalive local.player) && (local.player cansee local.bomb level.bombusefov  level.bomb_use_distance) && (local.player.useheld == 1) )
+	{
+		local.counter++
+if ((local.counter % 5) == 0)
+{
+level.subtitleX = 100
+level.subtitleY = 70
+locprint level.subtitleX level.subtitleY ("defuse "+local.counter)
+}
+		wait .1
+		if (local.counter >= level.bomb_defuse_time)
+		{
+			thread flak88_set_explosive_thinker local.bomb local.weapon //start first thread again
+			local.bomb.live = 0
+			end
+		}
+	}
+}
+end
+
+
+//***********************************************
+// third thread... times the bomb and makes it explode at the right time
+//***********************************************
+waittill_explode local.bomb local.weapon:
+
+	local.bomb model items/explosive.tik
+	local.bomb playsound plantbomb
+
+
+	self loopsound bombtick
+	
+	local.start_time = level.time
+	while (level.time < (local.start_time + level.bomb_tick_time))
+	{
+		wait .1
+		if (local.bomb.live != 1)
+		{
+			self stoploopsound
+			end
+		}
+ 	}
+ 	self stoploopsound
+	thread explode local.bomb local.weapon
+	self remove
+end
+
+
+//***********************************************
+// fourth thread... controls the explosion 
+//***********************************************
+explode local.bomb local.weapon:
+
+ 
+///// shake the players view
+thread jitter_large 0
+ local.temp = spawn script_model
+ local.temp.origin = self.origin
+ local.temp model "fx/fx_flak88_explosion.tik"
+ local.temp anim start
+ local.temp playsound explode_aagun
+ 
+ local.weapon model models/statweapons/flak88_d.tik
+ //origin   damage   radius    constant damage or not
+ radiusdamage local.bomb.origin  level.bomb_damage level.bomb_explosion_radius
+    local.bomb hide
+
+	teamwin allies
+end
+
+
+
+
+//******************************
+// jitter large effect
+// jitter_large [delay]
+//******************************
+jitter_large local.time:
+
+if (local.time)
+	wait local.time
+
+waitexec global/earthquake.scr .35 10 0 0
+
+waitexec global/earthquake.scr .23 6 0 0
+
+waitexec global/earthquake.scr 1 1 0 0
+
+waitexec global/earthquake.scr 1.25 .3 0 1
+
+end
+
+//----------------------------------------------------------------------------
+
+_trigAction:
+	local.player = parm.other
+
+	if ( ( self.ham_type == "trig_use" ) &&
+	     ( ! local.player.useheld ) )
+		end
+	if ( ( self.ham_type == "trig_fire" ) &&
+	     ( ! local.player.fireheld ) )
+		end
+
+	local.playerId = local.player.entnum + 1
+
+	local.team = self.ham_team[ local.playerId ]
+	local.time = self.ham_time[ local.playerId ]
+
+	if ( ( local.team != "" ) &&
+	     ( local.team != local.player.dmteam ) &&
+	     ( ( level.time - local.time ) < 30.0 ) )
+	{
+		local.tmChange = 1
+	}
+	else
+	{
+		local.tmChange = 0
+		self.ham_team[ local.playerId ] = local.player.dmteam
+		self.ham_time[ local.playerId ] = level.time
+	}
+
+	if ( self.ham_type == "trig_mg" )
+	{
+		if ( local.tmChange == 0 )
+			end
+	}
+
+	switch ( self.ham_action )
+	{
+	  case "hurt1":   local.player hurt 1 ; break
+	  case "hurt5":   local.player hurt 5 ; break
+	  case "hurt10":  local.player hurt 10 ; break
+	  case "hurt25":  local.player hurt 25 ; break
+	  case "hurt50":  local.player hurt 50 ; break
+	  case "die":	  local.player hurt 10000 ; break
+	  case "kill":    local.player kill ; break
+	  case "respawn": local.player respawn ; break
+	  case "weapnext":local.player weapnext ; break
+	  case "weapdrop":local.player weapdrop ; break
+	  case "holster": local.player safeholster 1 ; break
+	  case "stand":	  local.player modheight stand ; break
+	  case "duck":	  local.player modheight duck ; break
+	  case "ciact":	  thread outofbounds local.player ; break
+	  case "warn":	  thread sendwarning local.player ; break
+	  default:	  local.player stufftext self.ham_action ; break
+	}
+end
+
+//-----------------------------------------------------------------------------
+
+outofbounds local.player:
+
+local.string = (getcvar ciact)
+if(local.string == "X" || local.string == "x")
+	local.string = ""
+local.string = (local.string + "k" + local.player.entnum + ";")
+setcvar ciact local.string
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+sendwarning local.player:
+
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+mapfix_hunt:
+	
+// Axis Schutt kleiner mauersteg
+local.crate1 = spawn script_model
+	local.crate1 model "vehicles/bmwbike_d.tik"
+	local.crate1.origin = ( 4320 4380 -10 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+// Axis Sniperhaus untermap
+///
+
+
+local.crate1 = spawn script_model
+	local.crate1 model "vehicles/stuka_d.tik"
+	local.crate1.origin = ( 5500 3180 50 )
+	local.crate1.angles = ( 0 -90 0 )
+        local.crate1 hide
+// Axis Durchgang Mauersprung
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 3724 2890 70 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 3724 2875 30 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 3724 2875 -15 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 3724 2890 115 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 hide
+
+end
+
+

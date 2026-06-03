@@ -1,0 +1,112 @@
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	setcvar "g_obj_alliedtext1" "Stalingrad 1942" 
+	setcvar "g_obj_alliedtext2" "by Drecks"
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "stalingrad1942"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bomb in non-objective games
+		$flak88_explosive1 remove
+		$flak88_trigger1 remove
+	}
+
+	level waittill prespawn
+
+	exec global/DMprecache.scr
+
+	level.script = maps/obj/stalingrad1942.scr
+	exec global/ambient.scr m3l2
+
+	$world farplane_color "0.752941 0.752941 0.752941"
+        level.fogplane = 8500
+        $world farplane level.fogplane
+
+	exec global/door_locked.scr::lock
+
+        exec global/exploder.scr
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1704 529 0.13 130 Sherman Tank" "235 3184 0.12 -35 Panzer Tank" shermantank panzer
+end
+
+
+//*** --------------------------------------------
+//*** "Allies Victory"
+//*** --------------------------------------------
+
+allies_win_timer:
+
+	level waittill allieswin
+
+end
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_bomb:
+
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+	
+	waitthread global/libmef/util.scr::do_teamwin axis
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "Defend the ammo" 
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "- Destroy Soviet ammo"
+	setcvar "g_obj_axistext2" "or kill them"
+	setcvar "g_obj_axistext3" ""
+
+	level waittill prespawn
+	
+	level waittill spawn
+
+	level.bomb_damage = 200
+	level.bomb_explosion_radius = 640
+	level.defusing_team = "allies"
+	level.planting_team = "axis"
+	level.targets_to_destroy = 1
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = allies // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$flak88_explosive1 thread global/libmef/bomb.scr::bomb_thinker
+	
+
+	$flak88_explosive1 thread allies_win_timer
+	thread axis_win_bomb
+end

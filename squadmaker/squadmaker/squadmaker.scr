@@ -1,0 +1,1073 @@
+// squadmaker
+// by jv_map
+
+main:
+
+	// don't allow calling this twice
+	if(level.sqdmk_running)
+	{
+		end
+	}
+	if(getcvar("squad") != "1" && getcvar("g_gametype") != 2)
+	{
+		end
+	}
+	exec squadmaker/squad.scr
+	level.sqdmk_running = 1
+	level.sqdmk_version = "1.0"
+
+	if(!(waitthread init))
+	{
+		waitthread userprint ("[SQUADMAKER]: Failed initialization. Please check files. Exiting.")
+		end
+	}
+
+	// check if user wants me
+	if(getcvar level.sqdmk_cvar_enabled != level.sqdmk_cvar_str_on)
+	{
+		// don't run squadmaker
+		waitthread userprint ("[SQUADMAKER]: Squadmaker has been disabled by server admin. To enable via rcon, type: ")
+		thread userprint ("rcon set " + level.sqdmk_cvar_enabled + " " + level.sqdmk_cvar_str_on) 0.25
+		thread userprint ("rcon map " + (getcvar mapname)) 0.50
+		end
+	}
+
+	// verify gametype
+	if(int (getcvar g_gametype) <= 1)
+	{
+		// don't enforce weapon in sp or ffa, obviously
+		waitthread userprint ("[SQUADMAKER]: Gametype " + (getcvar g_gametype) + " (" + (getcvar g_gametypestring) + ") not supported!")
+		end
+	}
+
+	// load content
+	local.ok = waitthread load_content
+
+	if(!local.ok)
+	{
+		waitthread userprint ("[SQUADMAKER]: A fatal error occured while loading custom files. Squadmaker cannot run.") 0.25
+		end
+	}
+
+	thread playermonitor
+	thread showinfo
+end
+
+init:
+	level.sqdmk_cvarprefix = "sqdmk"
+
+	level.sqdmk_cvar_enabled 			= level.sqdmk_cvarprefix
+	level.sqdmk_cvar_verbose			= level.sqdmk_cvarprefix + "_verbose"
+	level.sqdmk_cvar_msgecho 			= level.sqdmk_cvarprefix + "_msgecho"
+	level.sqdmk_cvar_force_skins		= level.sqdmk_cvarprefix + "_force_skins"
+	level.sqdmk_cvar_show_command_level = level.sqdmk_cvarprefix + "_show_command_level"
+	level.sqdmk_cvar_show_unit 			= level.sqdmk_cvarprefix + "_show_unit"
+	level.sqdmk_cvar_enable_preference	= level.sqdmk_cvarprefix + "_enable_preference"
+	level.sqdmk_cvar_grenade_start_ammo	= level.sqdmk_cvarprefix + "_grenade_startammo"
+	level.sqdmk_cvar_subconfiguration	= level.sqdmk_cvarprefix + "_subconfig"
+	level.sqdmk_cvar_superconfiguration	= level.sqdmk_cvarprefix + "_superconfig"
+	level.sqdmk_cvar_showinfo			= level.sqdmk_cvarprefix + "_showinfo"
+	level.sqdmk_cvar_huddraw_element	= level.sqdmk_cvarprefix + "_huddraw_element"
+	level.sqdmk_cvar_huddraw_nudge_x	= level.sqdmk_cvarprefix + "_huddraw_nudge_x"
+	level.sqdmk_cvar_huddraw_nudge_y	= level.sqdmk_cvarprefix + "_huddraw_nudge_y"
+
+	level.sqdmk_cvar_str_on 	= "1"
+	level.sqdmk_cvar_str_off 	= "0"
+	level.sqdmk_huddraw_default = "83"
+
+	// set default config
+	waitthread setdfcvar level.sqdmk_cvar_enabled 				level.sqdmk_cvar_str_on
+	waitthread setdfcvar level.sqdmk_cvar_verbose				level.sqdmk_cvar_str_off
+	waitthread setdfcvar level.sqdmk_cvar_msgecho 				level.sqdmk_cvar_str_off
+	waitthread setdfcvar level.sqdmk_cvar_force_skins			level.sqdmk_cvar_str_on
+	waitthread setdfcvar level.sqdmk_cvar_show_command_level	level.sqdmk_cvar_str_off
+	waitthread setdfcvar level.sqdmk_cvar_show_unit				level.sqdmk_cvar_str_on
+	waitthread setdfcvar level.sqdmk_cvar_enable_preference		level.sqdmk_cvar_str_on
+	waitthread setdfcvar level.sqdmk_cvar_grenade_start_ammo	6 	// this should match realism setting dmstartammo in grenade_base tiks
+	waitthread setdfcvar level.sqdmk_cvar_subconfiguration		""
+	waitthread setdfcvar level.sqdmk_cvar_superconfiguration	""
+	waitthread setdfcvar level.sqdmk_cvar_showinfo				level.sqdmk_cvar_str_on
+	waitthread setdfcvar level.sqdmk_cvar_huddraw_element		level.sqdmk_huddraw_default
+	waitthread setdfcvar level.sqdmk_cvar_huddraw_nudge_x		"0"
+	waitthread setdfcvar level.sqdmk_cvar_huddraw_nudge_y		"0"
+																	
+	// don't allow this to be changed without a restart
+	level.sqdmk_grenade_start_ammo = int(getcvar level.sqdmk_cvar_grenade_start_ammo)
+	
+	level.sqdmk_script_path 			= "squadmaker/squadmaker/"
+	level.sqdmk_settings_path 			= "squadmaker/squadmaker_config/"
+
+	waitthread configure
+	
+	// check if we're using a valid huddraw_element
+	level.sqdmk_huddraw_element = int (getcvar level.sqdmk_cvar_huddraw_element)
+	if (level.sqdmk_huddraw_element <= 0 || level.sqdmk_huddraw_element > 255)
+	{
+		// aww
+		waitthread userprint ("[SQUADMAKER]: Invalid " + level.sqdmk_cvar_huddraw_element + ": '" + (getcvar level.sqdmk_cvar_huddraw_element) + "', must be in range 1-255")
+		setcvar level.sqdmk_cvar_huddraw_element level.sqdmk_huddraw_default
+		level.sqdmk_huddraw_element = level.sqdmk_huddraw_default
+	}
+	
+	if !(level.squadmaker_areaname)
+	{
+		level.squadmaker_areaname = "in the area"
+	}
+	
+	level.sqdmk_config_error = 0
+	
+	println "[SQUADMAKER]: Checking for custom files. If you find error messages right below here, there's usually nothing to worry about."
+	
+	level.sqdmk_main 					= level.sqdmk_script_path + "squadmaker.scr"
+	
+	level.sqdmk_loadout 				= waitthread pathcustomfile "loadout.scr"
+	level.sqdmk_squaddef_txt[allies] 	= waitthread pathcustomfile "squad_allied.txt"
+	level.sqdmk_squaddef_txt[axis] 		= waitthread pathcustomfile "squad_axis.txt"
+	level.sqdmk_division_txt[allies] 	= waitthread pathcustomfile "divisions_allied.txt"
+	level.sqdmk_division_txt[axis] 		= waitthread pathcustomfile "divisions_axis.txt"
+	level.sqdmk_squadnames_txt[allies]	= waitthread pathcustomfile "squadnames_allied.txt"
+	level.sqdmk_squadnames_txt[axis]	= waitthread pathcustomfile "squadnames_axis.txt"
+	level.sqdmk_hudmessages_txt			= waitthread pathcustomfile "hudmessages.txt"
+	
+	println "[SQUADMAKER]: Done checking for custom files."
+	
+	if(level.sqdmk_config_error)
+	{
+		waitthread userprint ("[SQUADMAKER]: Failed to load " + level.sqdmk_config_error + " configurable files. Squadmaker cannot run.")
+		end 0
+	}
+	
+	// squad seeding: this is the highest number that can be assigned to the first squad.
+	level.sqdmk_squadnamemaxseed = 30
+	
+	// preferred weapons names
+	level.sqdmk_prefstr[allies][rifle] 		= "M1 Garand"
+	level.sqdmk_prefstr[allies][sniper] 	= "Springfield '03 Sniper"
+	level.sqdmk_prefstr[allies][smg] 		= "Thompson"
+	level.sqdmk_prefstr[allies][mg] 		= "BAR"
+	level.sqdmk_prefstr[allies][heavy] 		= "M1919"
+	level.sqdmk_prefstr[allies][shotgun] 	= "Shotgun"
+	
+	level.sqdmk_prefstr[axis][rifle] 		= "Mauser KAR 98K"
+	level.sqdmk_prefstr[axis][sniper] 		= "KAR98 - Sniper"
+	level.sqdmk_prefstr[axis][smg] 			= "MP40"
+	level.sqdmk_prefstr[axis][mg] 			= "StG 44"
+	level.sqdmk_prefstr[axis][heavy] 		= "MG42"
+	level.sqdmk_prefstr[axis][shotgun] 		= "Shotgun"
+	
+	// counts number of weapons are available per squad
+	// with the current squad config
+	level.sqdmk_prefavailable[allies][rifle] 	= 0
+	level.sqdmk_prefavailable[allies][sniper] 	= 0
+	level.sqdmk_prefavailable[allies][smg] 		= 0
+	level.sqdmk_prefavailable[allies][mg] 		= 0
+	level.sqdmk_prefavailable[allies][heavy] 	= 0
+	level.sqdmk_prefavailable[allies][shotgun] 	= 0
+	
+	level.sqdmk_prefavailable[axis][rifle] 		= 0
+	level.sqdmk_prefavailable[axis][sniper] 	= 0
+	level.sqdmk_prefavailable[axis][smg] 		= 0
+	level.sqdmk_prefavailable[axis][mg] 		= 0
+	level.sqdmk_prefavailable[axis][heavy] 		= 0
+	level.sqdmk_prefavailable[axis][shotgun] 	= 0
+	
+	level.sqdmk_availablestr[0] = "permanently unavailable"
+	level.sqdmk_availablestr[1] = "out of stock"
+	
+	thread squadmaker/sqdmksupport_shared.scr::enforcestatefile "squadmaker/sqdmksupport"
+end 1
+
+// configures the mod
+configure:
+
+	local.char_seperator = ","
+
+	if(!level.squadmaker_config)
+	{
+		level.squadmaker_config = ""
+	}
+
+	local.config_str = "default" + local.char_seperator + (getcvar level.sqdmk_cvar_subconfiguration) + local.char_seperator + level.squadmaker_config + local.char_seperator + (getcvar level.sqdmk_cvar_superconfiguration)
+	
+	local.configs = waitthread string_to_array local.config_str local.char_seperator
+	
+	// sanitized array index
+	local.j = 0
+	
+	// grab config infos
+	for(local.i = local.configs.size; local.i >= 1; local.i--)
+	{
+		local.config = local.configs[local.i]
+		if(local.config)
+		{
+			// have to check for duplicates
+			// only add this if not already present in an overriding config
+			local.skip = 0
+			for(local.k = local.i + 1; local.k <= local.configs.size; local.k++)
+			{
+				local.other_config = local.configs[local.k]
+				if(local.other_config == local.config)
+				{
+					// do nothing
+					local.skip = 1
+					break
+				}
+			}
+			
+			if(!local.skip)
+			{
+				local.config_path = level.sqdmk_settings_path + local.config + "/"
+				local.config_info_txt = local.config_path + "config_info.txt"
+				local.rtn = waitexec local.config_info_txt
+				if(local.rtn)
+				{
+					local.j++
+					level.sqdmk_config[local.j] = local.config
+					level.sqdmk_config_info[local.j] = local.rtn
+				}
+				else
+				{
+					waitthread userprint ("[SQUADMAKER]: " + local.config_info_txt + " doesn't exist or didn't return anything, can't use config '" + local.config + "'")
+				}
+			}
+		}
+	}
+	
+	waitthread userprint ("[SQUADMAKER]: Using configuration: " + waitthread configprint)
+end
+
+// crappily formatted
+configprint:
+
+	local.str = ""
+
+	for(local.i = level.sqdmk_config.size; local.i >= 1; local.i--)
+	{
+		local.str += level.sqdmk_config[local.i]
+		
+		if(local.i > 1)
+		{
+			local.str += ">>"
+		}
+	}
+
+end local.str
+
+// nicely formatted
+configinfo:
+
+	if(level.sqdmk_config.size == 1)
+	{
+		local.str = level.sqdmk_config_info[1]
+	}
+	else
+	{
+		local.str = ""
+		for(local.i = 1; local.i < level.sqdmk_config.size; local.i++)
+		{
+			local.str += level.sqdmk_config_info[local.i]
+			
+			if(local.i < level.sqdmk_config.size - 1)
+			{
+				local.str += " on "
+			}
+		}
+	}
+
+end local.str
+
+// Checks if file in custom config path returns anything
+// if it returns something that casts to true, this method 
+// returns the filename to the custom file. Otherwise, the 
+// path the the default file is returned.
+// 
+// Hence, it is only necessary to have the modified files 
+// in config folders, and have squadmaker fallback to the 
+// default files (or next subconfig) when customization is not necessary.
+pathcustomfile local.file:
+	
+	// have to check entire config stack
+	// I check highest priority first and then make my way up
+	for(local.i = 1; local.i <= level.sqdmk_config.size; local.i++)
+	{
+		local.pathfile = level.sqdmk_settings_path + level.sqdmk_config[local.i] + "/" + local.file
+		
+		// check return
+		local.rtn = waitexec local.pathfile
+		
+		if(local.rtn)
+		{
+			// ok!
+			break
+		}
+		else
+		{
+			// nok
+			if(local.i == level.sqdmk_config.size)
+			{
+				// eek, can't fallback
+				waitthread userprint ("[SQUADMAKER]: (FATAL) Could not locate a working copy of configurable file " + local.file + " in any config!")
+				level.sqdmk_config_error++
+			}
+			else if(getcvar level.sqdmk_cvar_verbose == level.sqdmk_cvar_str_on)
+			{
+				waitthread userprint ("[SQUADMAKER]: " + local.file + " not present in config '" + level.sqdmk_config[local.i] + "', falling back to '" + level.sqdmk_config[local.i+1] + "'.")
+			}
+		}
+	}
+end local.pathfile
+
+// load squad defs, skin defs, etc
+// and check if they're ok
+load_content:
+
+	local.ok = waitthread loadsquad allies
+	local.ok = local.ok && waitthread loadsquad axis
+	local.ok = local.ok && waitthread loadsquadnames allies
+	local.ok = local.ok && waitthread loadsquadnames axis
+	local.ok = local.ok && waitthread loaddivisions allies
+	local.ok = local.ok && waitthread loaddivisions axis
+	local.ok = local.ok && waitthread loadhudmessages
+	
+end local.ok
+
+loadsquad local.team:
+	level.sqdmk_squad[local.team] = waitexec level.sqdmk_squaddef_txt[local.team]
+	
+	local.ok = level.sqdmk_squad[local.team].size >= 1
+	
+	if(!local.ok)
+	{
+		waitthread userprint ("[SQUADMAKER]: Critical error in file " + level.sqdmk_squaddef_txt[local.team])
+	}
+	else
+	{
+		// set weapon preference available flags
+		for(local.i = 1; local.i <= level.sqdmk_squad[local.team].size; local.i++)
+		{
+			if(level.sqdmk_squad[local.team][local.i].size >= 3)
+			{
+				level.sqdmk_prefavailable[local.team][level.sqdmk_squad[local.team][local.i][3]]++
+			}
+			else
+			{
+				waitthread userprint ("[SQUADMAKER]: Warning, squad entry " + local.i + " in " + level.sqdmk_squaddef_txt[local.team] + " does not have a weapon preference entry (column 3).")
+			}
+		}
+	}
+end local.ok
+
+loadsquadnames local.team:
+
+	level.sqdmk_squadnames[local.team] = waitexec level.sqdmk_squadnames_txt[local.team]
+	
+	local.ok = level.sqdmk_squadnames[local.team].size >= 1
+
+	if(!local.ok)
+	{
+		waitthread userprint ("[SQUADMAKER]: Critical error in file " + level.sqdmk_squadnames_txt[local.team])
+	}
+
+end local.ok
+
+loaddivisions local.team:
+	level.sqdmk_division[local.team] = waitexec level.sqdmk_division_txt[local.team]
+	
+	local.ok = level.sqdmk_division[local.team].size >= 1
+	
+	if(!local.ok)
+	{
+		waitthread userprint ("[SQUADMAKER]: Critical error in file " + level.sqdmk_division_txt[local.team])
+	}
+
+end local.ok
+
+loadhudmessages:
+
+	level.sqdmk_hudmessages = waitexec level.sqdmk_hudmessages_txt
+	
+	if(level.sqdmk_hudmessages.size < 1)
+	{
+		waitthread userprint ("[SQUADMAKER]: No hud messages defined in " + level.sqdmk_hudmessages_txt)
+	}
+end 1 // never fatal
+
+// continuously checks for new players
+playermonitor:
+
+	while(1)
+	{
+		for(local.i = 1; local.i <= $player.size; local.i++)
+		{
+			local.p = $player[local.i]
+			if(!local.p.sqdmk_handled)
+			{
+				local.p thread playerhandler
+			}
+		}
+		waitframe
+	}
+
+end
+
+// checks for player respawns, etc.
+playerhandler:
+
+	if (isBot self) end				
+	self.sqdmk_handled = 1
+
+	thread ingamehandler
+	thread respawnhandler
+
+end
+
+// checks when players respawn
+respawnhandler:
+
+	self.sqdmk_respawn = 0 // clear respawnflag
+
+	local.fake_max_health = 100.01
+
+	if(isAlive self && self.dmteam != "spectator")
+	{
+		// immediate spawn at start of round
+		local.immediate_spawn = 1
+	}
+
+	while(self)
+	{
+		if(!local.immediate_spawn)
+		{
+			self.max_health = local.fake_max_health
+			self heal 1.0
+			
+			while(self && self.max_health == local.fake_max_health)
+			{
+				waitframe
+			}
+		}
+		
+		// can respawn as spectator for inactivity
+		if(isAlive self && self.dmteam != "spectator")
+		{
+			self.sqdmk_respawn = 1 // set respawnflag
+			
+			// must leave current squad first
+			while(self.sqdmk_cumulative_position)
+			{
+				wait 0.01
+			}
+			
+			// assign weapon and skin
+			waitthread assign
+			
+			if(local.immediate_spawn)
+			{
+				local.immediate_spawn = 0
+			}
+		}
+	}
+
+end
+
+// checks when players switch teams etc
+ingamehandler:
+
+	if(!level.dmrespawning)
+	{
+		local.last_join_time = level.time + float(getcvar g_allowjointime) + 2.0 	// small safety:
+																					// rather to give weaps 
+																					// to a spectator than 
+																					// to allow a player 
+																					// to enter game with
+																					// forbidden weapons
+	}
+
+	while(self)
+	{
+		// clear ingame flag
+		self.sqdmk_ingame = 0
+		
+		// clear cumulative position if I hold one
+		self.sprt_is_support_gunner = 0
+		waitthread leave_squad
+		
+		// wait till player spawns
+		while(self && !self.sqdmk_respawn)
+		{
+			waitframe
+		}
+		
+		if(!self)
+		{
+			break
+		}
+		
+		if(level.dmrespawning || level.time <= local.last_join_time)
+		{
+			// yup, in game now
+			self.sqdmk_ingame = 1
+			
+			// clear respawn flag
+			self.sqdmk_respawn = 0
+			
+			local.team = self.dmteam
+			
+			while(isAlive self && !self.sqdmk_respawn && self.dmteam == local.team)
+			{
+				waitframe
+			}
+		}
+		else
+		{
+			// can't join anymore this game
+			break
+		}
+	}
+
+end
+
+assign:
+	
+	self.sqdmk_suppress_raise = 1
+	
+	// whether to take player preference into account
+	local.pref = getcvar level.sqdmk_cvar_enable_preference == level.sqdmk_cvar_str_on
+	
+	local.t = self.dmteam
+	
+	if(local.pref)
+	{
+		// this'll be a bit ugly on spawn but it'll have to
+		// don't change! the wait must be EXACTLY 0.301 otherwise
+		// the weapon can be dropped before a new one is assigned
+		wait 0.301
+		
+		local.preference = self.sqdmk_last_raised_prim_weapon_type
+	}
+	
+	if(self)
+	{
+		self.sqdmk_suppress_raise = 0
+	}
+	
+	// couldn't determine weapon type for whatever reason
+	if(!local.preference)
+	{
+		local.pref = 0
+	}
+	
+	if( !isAlive self || self.dmteam != local.t || !self.sqdmk_ingame)
+	{
+		end
+	}
+	
+	// need to take immediately or player might drop weapon while we're in the cueue
+	self takeall
+	
+	// randomize spawn time a bit
+	// so the same person doesn't always get his 
+	// prefed weap in roundbased games
+	wait (randomfloat 0.3)
+	
+	// make sure I'm the only one selecting a position atvm
+	while(level.sqdmk_assigning)
+	{
+		wait 0.001
+	}
+	
+	if( !isAlive self || self.dmteam != local.t || !self.sqdmk_ingame)
+	{
+		end
+	}
+	
+	self forcetorsostate STAND
+	
+	level.sqdmk_assigning = 1
+
+	// check how current squads are doing
+	// i.e. if they need any help :P
+	
+	local.cumulative_position = 1
+	
+	while(1)
+	{
+		// check if this position is covered
+		if(!level.sqdmk_man_on_position[self.dmteam][local.cumulative_position] || level.sqdmk_man_on_position[self.dmteam][local.cumulative_position] == self)
+		{
+			if(!local.pref)
+			{
+				local.selected_pos = local.cumulative_position
+				break
+			}
+			else
+			{
+				if(!local.min_cum_pos)
+				{
+					// store valid position
+					local.min_cum_pos = local.cumulative_position
+					
+					// look for other positions within this squad only
+					local.max_cum_pos = (waitthread getsquadnum local.cumulative_position self.dmteam) * level.sqdmk_squad[self.dmteam].size
+				}
+				
+				if(local.cumulative_position <= local.max_cum_pos)
+				{
+					local.posnum = waitthread getposnum local.cumulative_position self.dmteam
+					local.pospref = level.sqdmk_squad[self.dmteam][local.posnum][3]
+					
+					if(local.preference == local.pospref)
+					{
+						// yay! I liked this pos in the first place. grab this pos quickly!
+						local.selected_pos = local.cumulative_position
+						local.metpref = 1
+						break
+					}
+					else if(local.cumulative_position == local.max_cum_pos)
+					{
+						// all through.. couldn't match my preference .. take the 1st free spot
+						local.selected_pos = local.min_cum_pos
+						local.metpref = 0
+						break
+					}
+				}
+				else
+				{
+					// all through.. couldn't match my preference .. take the 1st free spot
+					local.selected_pos = local.min_cum_pos
+					local.metpref = 0
+					break
+				}
+			}
+		}
+		local.cumulative_position++
+	}
+	
+	// done, just assign this pos
+	level.sqdmk_man_on_position[self.dmteam][local.selected_pos] = self
+	thread take_position local.selected_pos
+	
+	if(local.pref && !local.metpref)
+	{
+		if(level.sqdmk_prefavailable[self.dmteam][local.preference])
+		{
+			self iprint ("Your preferred weapon (" + level.sqdmk_prefstr[self.dmteam][local.preference] + ") is " + level.sqdmk_availablestr[1] + " (" + level.sqdmk_prefavailable[self.dmteam][local.preference] + " available per squad of " + level.sqdmk_squad[self.dmteam].size + " players)")
+		}
+		else
+		{
+			self iprint ("Your preferred weapon (" + level.sqdmk_prefstr[self.dmteam][local.preference] + ") is " + level.sqdmk_availablestr[0])
+		}
+		
+	}
+	
+	level.sqdmk_assigning = 0
+end
+
+// returns squadnumber from cumulative position
+getsquadnum local.cumpos local.team:
+end  (int ((local.cumpos-1)/level.sqdmk_squad[local.team].size) + 1)
+
+// returns squad position index from cumulative position
+getposnum local.cumpos local.team:
+end ((local.cumpos-1)%level.sqdmk_squad[local.team].size + 1)
+
+take_position local.cumpos:
+
+	local.sqdnum = waitthread getsquadnum local.cumpos self.dmteam
+	local.posnum = waitthread getposnum local.cumpos self.dmteam
+	
+	self.sqdmk_last_team = self.dmteam
+	self.sqdmk_cumulative_position = local.cumpos
+	
+	// actual assignment
+	waitthread final_assign local.sqdnum local.posnum
+end
+
+final_assign local.sqdnum local.posnum:
+
+	local.type = level.sqdmk_squad[self.dmteam][local.posnum][1]
+
+	// take again in case player picked up something while in the assignment cueue
+	self takeall
+	
+	waitthread level.sqdmk_loadout::("loadout_" + self.dmteam) local.type
+
+	if(getcvar level.sqdmk_cvar_show_command_level == level.sqdmk_cvar_str_on)
+	{
+		if(local.posnum == 1)
+		{
+			local.cmdstr = " [cmding]"
+		}
+		else
+		{
+			local.cmdstr = " [" + local.posnum + "i/c]"
+		}
+	}
+	else
+	{
+		local.cmdstr = "" 
+	}
+	
+	local.sqdstr = waitthread squadname self.dmteam local.sqdnum
+	
+	if(!level.sqdmk_squnitnumber[self.dmteam][local.sqdnum])
+	{
+		level.sqdmk_squnitnumber[self.dmteam][local.sqdnum] = randomint level.sqdmk_division[self.dmteam].size + 1
+	}
+	
+	local.unit = level.sqdmk_division[self.dmteam][level.sqdmk_squnitnumber[self.dmteam][local.sqdnum]]
+	
+	if(getcvar level.sqdmk_cvar_show_unit == level.sqdmk_cvar_str_on)
+	{
+		local.unitstr = "[" + local.unit[1] + "] "
+	}
+	else
+	{
+		local.unitstr = ""
+	}
+	
+	// force skin
+	if(getcvar level.sqdmk_cvar_force_skins == level.sqdmk_cvar_str_on)
+	{
+		if(local.posnum == 1 && local.unit.size >= 3)
+		{
+			self model ("models/player/" + local.unit[3] + ".tik")
+		}
+		else
+		{
+			self model ("models/player/" + local.unit[2] + ".tik")
+		}
+	}
+	
+	if(self.dmteam != self.sqdmk_stashed_team || local.sqdnum != self.sqdmk_stashed_squad || local.posnum != self.sqdmk_stashed_position)
+	{
+		self iprint ("You've been attached to " + local.sqdstr + " " + local.unitstr + "as " + level.sqdmk_squad[self.dmteam][local.posnum][2] + local.cmdstr) 1
+		self.sqdmk_stashed_team = self.dmteam
+		self.sqdmk_stashed_squad = local.sqdnum
+		self.sqdmk_stashed_position = local.posnum
+	}
+end
+
+squadname local.team local.num:
+	
+	// randomize a bit
+	if (!level.sqdmk_squadnameseed[local.team])
+	{
+		level.sqdmk_squadnameseed[local.team] = randomint level.sqdmk_squadnamemaxseed + 1
+	}
+	
+	local.seedednum = local.num + level.sqdmk_squadnameseed[local.team]
+	
+	local.str = level.sqdmk_squadnames[local.team][(local.seedednum-1)%level.sqdmk_squadnames[local.team].size+1][1]
+	
+	local.str = waitthread char_replace local.str "#" local.seedednum
+end local.str
+
+char_replace local.string local.find local.replace:
+
+	local.out = ""
+
+	for(local.i = 0; local.i < local.string.size; local.i++)
+	{
+		local.char = local.string[local.i]
+		
+		if(local.char == local.find)
+		{
+			local.out += local.replace
+		}
+		else
+		{
+			local.out += local.char
+		}
+	}
+
+end local.out
+
+leave_squad:
+
+	if(self.sqdmk_cumulative_position)
+	{
+		level.sqdmk_man_on_position[self.sqdmk_last_team][self.sqdmk_cumulative_position] = NIL
+		self.sqdmk_cumulative_position = NIL
+	}
+	
+end
+
+// set default value for cvar
+setdfcvar local.cvar local.df:
+
+	if(getcvar local.cvar == "")
+	{
+		setcvar local.cvar local.df
+	}
+end
+
+// print text to server console and optionally echo to players
+userprint local.txt local.delay:
+	
+	// print to server console even if developer is 0
+	local.prevdev = getcvar developer
+	setcvar developer "1"
+	println local.txt
+	setcvar developer local.prevdev
+	
+	if(getcvar level.sqdmk_cvar_msgecho == level.sqdmk_cvar_str_on)
+	{
+		if(local.delay)
+		{
+			wait local.delay
+		}
+		
+		for(local.i = 1; local.i <= $player.size; local.i++)
+		{
+			$player[local.i] stufftext ("echo " + local.txt)
+		}
+	}
+
+end
+
+showinfo:
+
+	local.message_delay = 0.5
+	local.chunk_delay = 30.0
+
+	wait 10.0
+
+	while(1)
+	{
+		for(local.i = 1; local.i <= level.sqdmk_hudmessages.size && getcvar level.sqdmk_cvar_showinfo == level.sqdmk_cvar_str_on; local.i++)
+		{
+			// concatenate the message
+			local.str = ""
+			for(local.j = 1; local.j <= level.sqdmk_hudmessages[local.i].size; local.j++)
+			{
+				local.out = waitthread specialize_message level.sqdmk_hudmessages[local.i] local.j local.i
+				local.str 	+= local.out[1]
+				local.j		+= local.out[2] // num_arguments
+			}
+			
+			waitthread hudmsg local.str
+			wait local.message_delay
+		}
+		wait local.chunk_delay
+	}
+
+end
+
+// some special messages
+specialize_message local.msg_list local.index local.lineno:
+
+	local.msg = local.msg_list[local.index]
+
+	local.errlocmsg = "(message #" + local.lineno + " in " + level.sqdmk_hudmessages_txt + ")"
+	local.errstr = "ERROR"
+
+	local.num_arguments = 0
+
+	switch(local.msg)
+	{
+		SPLASH:
+			// I know it's tempting but 
+			// please don't steal my work
+			// by putting your name there
+			local.str = "Squadmaker " + level.sqdmk_version + " " + (waitthread configinfo) + "\nby jv_map"
+			break
+		
+		TIP1:
+			local.str = "Join a team to become a squad member."
+			break
+		
+		TIP2:
+			local.str = "Your weapon depends on your role in the squad."
+			break
+		
+		TIP3:
+			local.num_arguments = 1
+			if(local.index >= local.msg_list.size)
+			{
+				waitthread userprint ("[SQUADMAKER]: Missing weapon parameter for specialized string TIP3 " + local.errlocmsg)
+				local.weap = "UNSPECIFIED"
+			}
+			else
+			{
+				local.weap = local.msg_list[local.index+1]
+			}
+			local.str = "The support weapon is the heaviest weapon in your squad.\nSelect the " + local.weap + " to use it."
+			break
+		
+		TIP4:
+			local.str = "Use left/right click to quickly (un)holster the support weapon."
+			break
+		
+		AREANAME:
+			local.str = level.squadmaker_areaname
+			break
+		
+		ORDER_OF_BATTLE:
+			local.num_arguments = 1
+		
+			if(local.index >= local.msg_list.size)
+			{
+				waitthread userprint ("[SQUADMAKER]: Missing team parameter for specialized string ORDER_OF_BATTLE " + local.errlocmsg)
+				local.str = local.errstr
+				break
+			}
+			local.team = local.msg_list[local.index+1]
+		
+			if(local.team == allies || local.team == axis)
+			{
+				local.str = waitthread order_of_battle local.team
+			}
+			else
+			{
+				waitthread userprint ("[SQUADMAKER]: Invalid team parameter '" + local.team + "' for specialized string ORDER_OF_BATTLE " + local.errlocmsg + ", must be 'allies' or 'axis'")
+				local.str = local.errstr
+			}
+			break
+		
+		CVAR:
+			local.num_arguments = 1
+		
+			if(local.index >= local.msg_list.size)
+			{
+				waitthread userprint ("[SQUADMAKER]: Missing cvar name for specialized string CVAR " + local.errlocmsg)
+				local.str = local.errstr
+				break
+			}
+			local.cvar = local.msg_list[local.index+1]
+			local.str = getcvar local.cvar
+			break
+		
+		VERSION:
+			local.str = level.sqdmk_version
+			break
+			
+		AUTHOR:
+			local.str = "jv_map" // don't you *dare* change this :P
+			break
+			
+		CONFIG:
+			local.str = waitthread configinfo
+			break
+		
+		default:
+			local.str = local.msg
+	}
+
+	local.out = local.str::local.num_arguments
+
+end local.out
+
+order_of_battle local.team:
+
+	local.str = ""
+	local.sqdnum = 1
+	while(1)
+	{
+		if(local.sqdnum != 1)
+		{
+			local.str += "\n"
+		}
+		
+		local.unitnum = level.sqdmk_squnitnumber[local.team][local.sqdnum]
+		if(local.unitnum)
+		{
+			local.str += (waitthread squadname local.team local.sqdnum) + " / " + level.sqdmk_division[local.team][local.unitnum][1]
+		}
+		else
+		{
+			if(local.sqdnum == 1)
+			{
+				local.str += "Unknown"
+			}
+			break
+		}
+		local.sqdnum++
+	}
+end local.str
+
+stringcountsubstr local.string local.substr:
+	local.num = 0
+
+	for(local.i = 0; local.i <= local.string.size - local.substr.size; local.i++)
+	{
+		local.cursubstr = waitthread substr local.string local.i local.substr.size
+		
+		if(local.cursubstr == local.substr)
+		{
+			local.num++
+			local.i += local.substr.size - 1
+		}
+	}
+
+end local.num
+
+substr local.string local.start local.length:
+
+	local.out = ""
+	for(local.i = local.start; local.i < local.start + local.length; local.i++)
+	{
+		local.out += local.string[local.i]
+	}
+	
+end local.out
+
+hudmsg local.msg:
+
+	if(getcvar level.sqdmk_cvar_verbose == level.sqdmk_cvar_str_on)
+	{
+		// don't echo this to clients
+		println ("[SQUADMAKER]: Showing hud message: " + local.msg)
+	}
+
+	local.showtime = 0.1 * local.msg.size
+	local.fadetime = 0.5
+	local.fontwidth = 6.0 // px
+	local.dt = 0.05
+	
+	local.width = local.fontwidth * local.msg.size / (1 + (waitthread stringcountsubstr local.msg "\n"))
+	local.height = 80
+	
+	local.dx = int (getcvar level.sqdmk_cvar_huddraw_nudge_x)
+	local.dy = -int (getcvar level.sqdmk_cvar_huddraw_nudge_y)
+	
+	huddraw_alpha  level.sqdmk_huddraw_element 1.0
+	huddraw_align  level.sqdmk_huddraw_element center bottom
+	huddraw_color  level.sqdmk_huddraw_element 1.0 1.0 1.0
+	huddraw_font   level.sqdmk_huddraw_element "facfont-20"
+	huddraw_rect   level.sqdmk_huddraw_element local.dx (local.dy-local.height) local.width local.height
+	huddraw_string level.sqdmk_huddraw_element local.msg
+
+	wait local.showtime
+
+	// fade out
+	for(local.time = 0.0; local.time <= local.fadetime; local.time += local.dt)
+	{
+		huddraw_alpha level.sqdmk_huddraw_element (1.0 - local.time/local.fadetime)
+		wait local.dt
+	}
+
+	// just to be sure
+	huddraw_alpha level.sqdmk_huddraw_element 0.0
+
+end
+
+string_to_array local.string local.char_seperator:
+
+	local.j = 1
+	local.array[local.j] = ""
+	for(local.i = 0; local.i < local.string.size; local.i++)
+	{
+		local.char = local.string[local.i]
+		if(local.char == local.char_seperator)
+		{
+			local.j++
+			local.array[local.j] = ""
+		}
+		else
+		{
+			local.array[local.j] += local.char
+		}
+	}
+
+end local.array

@@ -1,0 +1,98 @@
+// MP_Thunder-II_DM  {version for Spearhead}
+// ARCHITECTURE: Jon Porter TAG: RUNGSI
+// SCRIPTING: RUNGSI 
+// CONTACT: portervj@yahoo.com
+// WEBSITE: www.N3Designs.com
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "THUNDER II" 
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" "Author"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" "RUNGSI"
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "MP_Thunder-II_DM" 
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+//-----------------------------------------------
+//  PRESPAWN
+//-----------------------------------------------
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+level.script = maps/dm/MP_Thunder-II_DM.scr
+
+//-----------------------------------------------
+//  SPAWN
+//---------------------------------------------
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Thunder II"
+
+$world farplane 3500
+$world farplane_color (.333 .333 .333)
+
+level.music = mp_gewitter_dm	
+exec global/dmprecache.scr mp_gewitter_dm
+exec global/shutter.scr
+exec global/weather.scr
+exec global/ambient.scr
+
+// INIT
+thread fan
+thread fan2
+thread icon
+
+end
+
+fan:
+$fanblade1 bind $fan
+$fanblade2 bind $fan
+$fanblade3 bind $fan
+$fanblade4 bind $fan
+$fan rotatey 300
+
+end
+
+fan2:
+$fanblade5 bind $fan2
+$fanblade6 bind $fan2
+$fanblade7 bind $fan2
+$fanblade8 bind $fan2
+$fan2 rotatey 300
+
+end
+
+icon:
+$iconleft bind $icon
+$iconright bind $icon
+$icon rotatey 40
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "2719.13 1384.60 88.13 0.56" "-4775.13 1168.89 64.13 -177.61" 
+end
+
+//-------------------------------------------------------------------------------------

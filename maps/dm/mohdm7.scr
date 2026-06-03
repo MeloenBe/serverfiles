@@ -1,0 +1,309 @@
+// NORTH AFRIKA
+// ARCHITECTURE: NED, POWZER
+// SCRIPTING: POWZER
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.1 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Algiers"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "mohdm7"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread global/libmef/spawn.scr::spawnblock_begin
+			waitthread setup_bases
+			break
+
+		case "ft":
+		case "rbm":
+			waitthread global/libmef/spawn.scr::spawnblock_begin
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	local.clip = spawn script_object
+	local.clip.origin = ( -1250 500 -105 ) // coordinates
+	local.clip setsize ( -0 -0 -0 ) ( 120 1 200 ) // (xyz)(xyz) from origin point
+	local.clip solid
+	local.clip nodamage
+	local.clip svflags "+broadcast"
+
+	local.clip3 = spawn script_object
+	local.clip3.origin = ( -1220 1060 -100 ) // coordinates
+	local.clip3 setsize ( -0 -0 -0 ) ( 1 100 200 ) // (xyz)(xyz) from origin point
+	local.clip3 solid
+	local.clip3 nodamage
+	local.clip3 svflags "+broadcast"
+
+
+	level waittill prespawn
+	
+		//*** Precache Dm Stuff
+		exec global/DMprecache.scr
+		
+		exec global/door_locked.scr::lock
+		level.script = maps/dm/mohdm7.scr
+		exec global/ambient.scr mohdm7
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Algiers"
+
+//////////////////////////
+//	DOORBLOCK	//
+//////////////////////////
+
+	//Door array format:
+	//	( origin x y z ) angle
+	local.doorArray = makeArray
+		( 1248 -1180 -292 ) 0
+		( 1308 -1008 60 ) 90
+		( -2944 -498 -92 ) 90
+		( -1520 -1381 -272 ) 90
+		( -13 -116 -198 ) 0
+		( 0 -130 -230 ) 0
+		( -296 -620 36 ) 90
+		( -950 -280 -110 ) 0
+		( -1728 1126 -88 ) 90
+		( -1564 596 -112 ) 0
+		( 520 1404 -140 ) 270
+		( -3256 552 -104 ) 270d
+		( -2836 1330 4 ) 270
+		( -2908 2088 82 ) 270
+		( -2522 2716 82 ) 180
+		( -3228 1330 4 ) 270
+		( -2624 1084 4 ) 0
+		( -2622 760 4 ) 0
+		( 872 -1008 60 ) 90
+		( 852 -1015 52 ) 90
+	endArray
+
+	for(local.i = 1; local.i < local.doorArray.size; local.i++) 
+	{
+		local.doorFixes[local.i] = spawn trigger_multiple
+		local.doorFixes[local.i].origin = local.doorArray[local.i][1]
+		local.doorFixes[local.i] setsize ( -20 -20 -20 ) ( 20 20 20 )
+		local.doorFixes[local.i] setthread global/doorblock/doorblock.scr::doorBlock
+		local.doorFixes[local.i] wait 1
+	}
+
+
+
+/////////////////////
+// ADD DEATH BOXES //
+/////////////////////
+
+thread _trigSet "trig_touch" 0 "kill" -2912.87 719.15 445 -1951.13 991.73 600		
+thread _trigSet "trig_touch" 0 "kill" -3341.52 1359.13 445 -2819.18 1611.13 600	
+
+//------------------------------------------------------------------------------------
+
+thread _trigSet "trig_touch" 0 "warn" -2912.87 719.15 445 -1951.13 991.73 600
+thread _trigSet "trig_touch" 0 "warn" -3341.52 1359.13 445 -2819.18 1611.13 600
+
+//---------------------------------------------
+
+_trigSet local.type local.wtime local.action \
+	local.x1 local.y1 local.z1 \
+	local.x2 local.y2 local.z2 \
+:
+	thread level.mam_f_utils::debug 0 "_trigSet |" local.type "|" \
+				local.wtime "|" local.action "|" \
+				local.x1 "," local.y1 "," local.z1 "|" \
+				local.x2 "," local.y2 "," local.z2 "| -------"
+
+	switch ( local.type )
+	{
+	  case "trig_touch":
+	  case "trig_use":
+	  case "trig_fire":
+	  case "trig_mg":
+		local.trigObj = spawn trigger_multiple
+		break
+	  default:
+		end
+	}
+
+	local.x1 = float( local.x1 ) ; local.x2 = float( local.x2 )
+	local.y1 = float( local.y1 ) ; local.y2 = float( local.y2 )
+	local.z1 = float( local.z1 ) ; local.z2 = float( local.z2 )
+
+	// Make sure coords are in right order
+	if ( local.x1 > local.x2 )
+	{
+		local.x = local.x1 ; local.x1 = local.x2 ; local.x2 = local.x
+	}
+	if ( local.y1 > local.y2 )
+	{
+		local.y = local.y1 ; local.y1 = local.y2 ; local.y2 = local.y
+	}
+	if ( local.z1 > local.z2 )
+	{
+		local.z = local.z1 ; local.z1 = local.z2 ; local.z2 = local.z
+	}
+
+	local.trigObj.origin = ( local.x1 local.y1 local.z1 )
+	local.trigObj setsize ( 0 0 0 ) ( ( local.x2 local.y2 local.z2 ) - \
+					  ( local.x1 local.y1 local.z1 ) )
+	local.trigObj delay ( float( local.wtime ) )
+	if ( level.mam_debug > 80 )
+		local.trigObj message \
+				( "I'm in brush #" + local.trigObj.entnum )
+	local.trigObj setthread "_trigAction"
+	local.trigObj.ham_type = local.type
+	local.trigObj.ham_action = local.action
+	for ( local.i = 1; local.i <= level.mam_sv_maxclients; local.i++ )
+	{
+		local.trigObj.ham_team[ local.i ] = ""
+		local.trigObj.ham_time[ local.i ] = 0
+	}
+
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+	
+end
+
+//----------------------------------------------------------------------------
+
+_trigAction:
+	local.player = parm.other
+
+	if ( ( self.ham_type == "trig_use" ) &&
+	     ( ! local.player.useheld ) )
+		end
+	if ( ( self.ham_type == "trig_fire" ) &&
+	     ( ! local.player.fireheld ) )
+		end
+
+	local.playerId = local.player.entnum + 1
+
+	thread level.mam_f_utils::debug 80 "Trig: Player #" local.playerId \
+						"  brush = " self.entnum \
+						"  action = " self.ham_action
+
+	local.team = self.ham_team[ local.playerId ]
+	local.time = self.ham_time[ local.playerId ]
+
+	if ( ( local.team != "" ) &&
+	     ( local.team != local.player.dmteam ) &&
+	     ( ( level.time - local.time ) < 30.0 ) )
+	{
+		local.tmChange = 1
+	}
+	else
+	{
+		local.tmChange = 0
+		self.ham_team[ local.playerId ] = local.player.dmteam
+		self.ham_time[ local.playerId ] = level.time
+	}
+
+	if ( self.ham_type == "trig_mg" )
+	{
+		if ( local.tmChange == 0 )
+			end
+	}
+
+	switch ( self.ham_action )
+	{
+	  case "hurt1":   local.player hurt 1 ; break
+	  case "hurt5":   local.player hurt 5 ; break
+	  case "hurt10":  local.player hurt 10 ; break
+	  case "hurt25":  local.player hurt 25 ; break
+	  case "hurt50":  local.player hurt 50 ; break
+	  case "die":	  local.player hurt 10000 ; break
+	  case "kill":    local.player kill ; break
+	  case "respawn": local.player respawn ; break
+	  case "weapnext":local.player weapnext ; break
+	  case "weapdrop":local.player weapdrop ; break
+	  case "holster": local.player safeholster 1 ; break
+	  case "stand":	  local.player modheight stand ; break
+	  case "duck":	  local.player modheight duck ; break
+	  case "ciact":	  thread outofbounds local.player ; break
+	  case "warn":	  thread sendwarning local.player ; break
+	  default:	  local.player stufftext self.ham_action ; break
+	}
+end
+
+//-----------------------------------------------------------------------------
+
+outofbounds local.player:
+
+local.string = (getcvar ciact)
+if(local.string == "X" || local.string == "x")
+	local.string = ""
+local.string = (local.string + "k" + local.player.entnum + ";")
+setcvar ciact local.string
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+sendwarning local.player:
+
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+
+setup_bases:
+	if (level.mef_alliedspawnregion == "north")
+	{
+		// common bases for dem and ctf
+		waitthread global/libmef/bases.scr::addbasepair "925 -1224 -287.88 90 NE: Cable Spool" "-2944 2512 64.13 90 SW: V2 Rocket" cablespool v2rocket
+		waitthread global/libmef/bases.scr::addbasepair "1488 -1220 24.13 90 NE: Bunker Stove" "-2935 2520 284.13 90 SW: V2 Gantry Crane" bunkerstove crane
+		waitthread global/libmef/bases.scr::addbasepair "415 1745 -135.88 0 NW: Allied Barracks" "-2035 967 0.13 180 S: Mosque Prayer Room" bunkbed bunkbed
+		waitthread global/libmef/bases.scr::addbasepair "-140 -592 -199.88 90 CNE: Allied Lockers" "-1500 953 -103 180 CSW: Axis Files" lockers bigfilecab
+		waitthread global/libmef/bases.scr::addbasepair "-1135 -639 -228.75 -135 E: Wicker Basket" "-743 2510 -117.00 -135 W: Ceramic Pot" wickerbasket ceramicpot
+
+		// additional bases for ctf only
+		if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+		{
+			waitthread global/libmef/bases.scr::addbasepair "1240 -96 -59.88 180" "-3144 2749 64.13 0"
+		}
+	} else
+	{
+		// common bases for dem and ctf
+		waitthread global/libmef/bases.scr::addbasepair "-2176 949 284.13 90 S: Radar Dish" "757 -31 -151.88 -45 N: V2 Rocket" radardish v2rocket
+		waitthread global/libmef/bases.scr::addbasepair "-3120 1314 314.13 -90 S: Mosque Radio Room" "757 -31 -151.88 180 N: V2 Gantry Crane" radiostation crane
+		waitthread global/libmef/bases.scr::addbasepair "-2035 967 0.13 180 S: Mosque Prayer Room" "415 1745 -135.88 0 NW: Axis Barracks" bunkbed bunkbed
+		waitthread global/libmef/bases.scr::addbasepair "-1500 953 -103 180 CSW: Allied Files" "-140 -592 -199.88 90 CNE: Axis Lockers" bigfilecab lockers
+		waitthread global/libmef/bases.scr::addbasepair "-743 2510 -117.00 -135 W: Ceramic Pot" "-1135 -639 -228.75 -135 E: Wicker Basket" ceramicpot wickerbasket
+		
+		// additional bases for ctf only
+		if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+		{
+			waitthread global/libmef/bases.scr::addbasepair "-3144 2749 64.13 0" "1240 -96 -59.88 180"
+		}
+	}
+end

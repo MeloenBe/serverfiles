@@ -1,0 +1,130 @@
+// Navarone
+// ARCHITECTURE: Televinken
+// SCRIPTING: Televinken
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Navarone" 
+setcvar "g_obj_alliedtext2" "by Televinken"
+setcvar "g_obj_alliedtext3" ""
+
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "none"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bomb in non-objective games
+		$guns_bomb remove
+		$guns_trigger remove
+	}
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+$world farplane 2700
+$world farplane_color (0.30 0.30 0.40)
+
+level.script = maps/obj/Navarone.scr
+exec global/ambient.scr m3l2
+exec global/door_locked.scr::lock
+thread global/exploder.scr::main // Initialize the exploder subsystem
+
+level waittill spawn
+
+thread navagun
+
+end // end of main
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "320 -2845 76.02 0 Wagon" "950 146 243.13 120 Opel Truck" indycrate cablespool
+end
+
+
+// Allied victory test
+
+
+allies_win_bomb:
+while(level.targets_destroyed < level.targets_to_destroy) // While undestroyed objectives left
+waitframe // chill out
+waitthread global/libmef/util.scr::do_teamwin allies // No objectives left allies win
+end // end allied victory test
+
+// Axis victory test
+
+
+axis_win_timer:
+level waittill axiswin // At the end Axis win
+end // end axis victory test
+
+
+//----------------------------------------------------------------------------- 
+
+navagun: 
+
+wait (randomfloat 28 + 2)
+	
+$navagun anim start
+
+wait 1
+
+$navagun2 anim start
+
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "Blow up the" 
+	setcvar "g_obj_alliedtext2" "guns of"
+	setcvar "g_obj_alliedtext3" "Navarone"
+
+	setcvar "g_obj_axistext1" "Defend the"
+	setcvar "g_obj_axistext2" "guns of"
+	setcvar "g_obj_axistext3" "Navarone"
+
+	level waittill prespawn
+	
+	level waittill spawn
+	
+	level.defusing_team = "axis" // Axis like the bombs unplanted
+	level.planting_team = "allies" // Allies will try to plant the bombs
+	level.targets_to_destroy = 1 // Number of targets in this map
+	level.bomb_damage = 200 // Default damage of the bomb
+	level.bomb_explosion_radius = 2048 // Default radius of bomb blast
+
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$guns_bomb thread global/libmef/bomb.scr::bomb_thinker // "panel_bomb" is the targetname set on the bomb in MOHRadiant
+	thread allies_win_bomb // Start the win check thread for allies
+	$guns_bomb thread axis_win_timer // Start the win check thread for axis
+end

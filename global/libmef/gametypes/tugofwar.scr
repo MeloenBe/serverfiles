@@ -1,0 +1,569 @@
+/////////////////////////////////////////
+//// Tug Of War By Meloen[BE] ////
+/////////////////////////////////////////
+
+main:
+	level.mef_gametypes["tugofwar"] = global/libmef/gametypes/tugofwar.scr::init_gametype
+end
+
+	init_gametype:
+	self.gametypestring = "Tug Of War"
+	self.basegametype = 4
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread tugofwar_begin
+	end
+
+tugofwar_begin:
+	if (level.tugofwar_running == 1)
+	{
+		end
+	}
+	level.tugofwar_running = 1
+
+level.mef_dontdefinespawns = 1
+
+local.mapname = getcvar "mapname"
+if (local.mapname == "dm/mohdm6")
+{
+	thread barbwire_setup
+	thread getfullsetup local.mapname
+}
+
+level waittill prespawn
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Tug Of War"
+setcvar "g_obj_alliedtext2" "By Meloen[BE]"
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" "Get more kills"
+setcvar "g_obj_axistext2" "than the enemy"
+setcvar "g_obj_axistext3" "and claim victory"
+
+
+	level.score_tugofwar_end = getcvar("tugofwar_score")
+	if (level.score_tugofwar_end == NIL || level.score_tugofwar_end == "" || level.score_tugofwar_end == " ")
+	{
+		level.score_tugofwar_end = 5
+	}
+	level.allies_tdm_score = 0
+	level.axis_tdm_score = 0
+
+	huddraw_alpha 180 0.0
+	huddraw_alpha 181 0.0
+	huddraw_alpha 182 0.0
+	huddraw_alpha 183 0.0
+	huddraw_alpha 184 0.0
+	huddraw_alpha 185 0.0
+
+	level.tugofwar_stop_update = 0
+
+	level waittill spawn
+
+	//local.kill_event  = registerev "kill"  global/tugofwar.scr::kill
+	//local.spawn_event = registerev "spawn" global/tugofwar.scr::spawn
+	event_subscribe "player_killed" event_player_killed
+ 	event_subscribe "player_spawned" event_player_spawned
+	waitthread global/libmef/util.scr::waittill_roundstart
+local.mapname = getcvar "mapname"
+if (local.mapname == "dm/mohdm6")
+{
+	exec global/spawnblock_mohdm6.scr::block_default_tdm_Spawns
+	thread check_spawns
+}
+	level.dmrespawning = 1
+	level.dmroundlimit = 5
+	level.clockside = kills
+end
+
+check_spawns:
+while(1)
+{
+    wait 3
+    local.totalPlayers = int(waitthread count_players)
+	local.num_players = int(getcvar ("tugofwar_players"))
+	if (local.num_players == 0)
+	{
+		local.num_players = 8
+	}
+
+	waitthread update_hud local.totalPlayers local.num_players
+    if(local.totalPlayers >= local.num_players)
+	{
+		$crate_step show
+		$crate_step solid
+		$barbwire hide
+		$barbwire notsolid
+		$indycrate hide
+		$indycrate notsolid
+		thread moveSpawnsUp
+    }
+    else
+	{
+		$crate_step hide
+		$crate_step notsolid
+		$barbwire show
+		$barbwire solid
+		$indycrate hide
+		$indycrate solid
+		thread moveSpawnsDown
+    }
+}
+end
+
+count_players:
+
+local.totalPlayers = 0
+
+for(local.i = 1; local.i <= $player.size; local.i++)
+{
+    local.player = $player[local.i]
+
+    if(local.player != NULL)
+    {
+        if(local.player.dmteam != spectator)
+        {
+            local.totalPlayers++
+        }
+    }
+}
+
+end local.totalPlayers
+
+update_hud local.totalPlayers local.num_players:
+
+local.total_string = (local.totalPlayers + " / " + local.num_players)
+
+// 1/2 teller
+huddraw_font 200 "verdana-12"
+huddraw_alpha 200 0.9
+huddraw_align 200 center center
+huddraw_rect 200 270 -170 40 20
+huddraw_virtualsize 200 1
+
+if(local.totalPlayers >= local.num_players)
+{
+    huddraw_color 200 0 1 0
+}
+else
+{
+    huddraw_color 200 1 0 0
+}
+
+huddraw_string 200 local.total_string
+
+
+// status tekst
+huddraw_font 201 "verdana-12"
+huddraw_alpha 201 0.9
+huddraw_align 201 center center
+huddraw_rect 201 260 -185 80 20
+huddraw_virtualsize 201 1
+
+if(local.totalPlayers >= local.num_players)
+{
+    huddraw_color 201 0 1 0
+    huddraw_string 201 "Barbwire Removed"
+}
+else
+{
+    huddraw_color 201 1 0 0
+    huddraw_string 201 "Barbwire Active"
+}
+
+end
+
+event_player_spawned local.player:
+thread tdm_update_hud local.player.dmteam
+end
+
+event_player_killed local.attacker local.damage local.inflictor local.position local.direction local.normal local.knockback local.damageflags local.meansofdeath local.location local.player:
+
+if(local.attacker == NULL || local.player == NULL)
+{
+    end
+}
+
+
+if(local.attacker.classname != "Player")
+{
+    end
+}
+
+local.playername = netname(local.player)
+
+if (local.attacker.dmteam != local.player.dmteam)
+{
+	if (local.attacker.dmteam == "allies")
+	{
+		level.allies_tdm_score++
+	}
+	else
+	{
+		level.axis_tdm_score++
+	}
+}
+else
+{
+	if (local.attacker.dmteam == "allies")
+	{
+		level.axis_tdm_score++
+	}
+	else
+	{
+		level.allies_tdm_score++
+	}
+}
+thread tdm_update_hud local.attacker.dmteam
+end
+
+
+tdm_update_hud local.attacker_team:
+
+if (level.tugofwar_stop_update != 1)
+{
+	local.score_end = level.score_tugofwar_end
+	local.barlength = 400
+	local.borderlength = local.barlength + 12
+	local.start_x_pos_hud = 0
+	local.start_y_pos_hud = -75
+	local.start_x_pos_border = local.start_x_pos_hud
+	local.start_y_pos_border = local.start_y_pos_hud - 5
+	local.text_x = local.start_x_pos_hud
+	local.text_y = (local.start_y_pos_border - 30)
+	local.message = ("First team to lead by " + local.score_end + " kills wins the round")
+	local.text_allies_x = (local.start_x_pos_border - ( local.borderlength / 2 ) - 50)
+	local.text_axis_x = (local.start_x_pos_border + ( local.borderlength / 2 ) + 20)
+
+	huddraw_align 180 "center" "bottom"
+	huddraw_alpha 180 1.0
+	huddraw_virtualsize 180 0
+	huddraw_rect 180 local.start_x_pos_hud local.start_y_pos_hud local.barlength 14
+	huddraw_color 180 1 0 0
+	huddraw_shader 180 "textures/mohmenu/dmloading/white.tga"
+
+	huddraw_align 183 "center" "bottom"	
+	huddraw_font 183 "facfont-20"
+	huddraw_rect 183 local.text_x local.text_y local.barlength 0
+	huddraw_color 183 1 1 0
+	huddraw_alpha 183 1.0
+	huddraw_string 183 local.message
+
+	huddraw_align 184 "center" "bottom"	
+	huddraw_font 184 "facfont-20"
+	huddraw_rect 184 local.text_allies_x local.start_y_pos_hud 0 0
+	huddraw_color 184 1 1 0
+	huddraw_alpha 184 1.0
+	huddraw_string 184 "Allies"
+
+	huddraw_align 185 "center" "bottom"	
+	huddraw_font 185 "facfont-20"
+	huddraw_rect 185 local.text_axis_x local.start_y_pos_hud 0 0
+	huddraw_color 185 1 1 0
+	huddraw_alpha 185 1.0
+	huddraw_string 185 "Axis"
+
+	local.score_diff = (level.allies_tdm_score - level.axis_tdm_score)
+	local.allies_winning = 1
+
+	if ( local.score_diff < 0)
+	{
+		local.score_diff = (level.axis_tdm_score - level.allies_tdm_score)
+		local.allies_winning = 0
+	}
+
+	if (local.allies_winning == 1)
+	{
+		local.points = (local.score_end + local.score_diff)
+	}
+	else
+	{
+		local.points = (local.score_end - local.score_diff)
+	}
+
+	local.barposition = (local.points * local.barlength / (local.score_end * 2) )
+
+	local.blue_bar_x = ( ( local.barposition - local.barlength ) / 2 )
+
+	huddraw_align 181 "center" "bottom"
+	huddraw_alpha 181 1.0
+	huddraw_virtualsize 181 0
+	huddraw_rect 181 local.blue_bar_x local.start_y_pos_hud local.barposition 14
+	huddraw_color 181 0 0 1
+	huddraw_shader 181 "textures/mohmenu/dmloading/white.tga"
+
+	huddraw_align 182 "center" "bottom"
+	huddraw_alpha 182 1.0
+	huddraw_virtualsize 182 0
+	huddraw_rect 182 local.start_x_pos_border local.start_y_pos_border local.borderlength 25
+	huddraw_shader 182 "textures/mohmenu/loadingbar_border.tga"
+	if (local.score_diff == local.score_end)
+	{
+		level.hudstop = 1
+		if (local.allies_winning == 0)
+		{
+			huddraw_alpha 181 0.0
+		}
+		else
+		{
+			huddraw_alpha 180 0.0
+		}
+		thread we_have_a_winner local.attacker_team
+		end
+	}
+}
+end
+
+we_have_a_winner local.attackerteam:
+local.gt = getcvar "g_gametype"
+setcvar "g_gametype" "4"
+teamwin local.attackerteam
+setcvar "g_gametype" local.gt
+end
+
+
+// dm/mohdm6 spawns up
+//===============================
+moveSpawnsUp:
+{
+//===============================
+//Spawns allies
+	$allied_soccer_spawn_1 origin "240 -136 -136" angle 90
+	$allied_soccer_spawn_2 origin "-408 -808 48" angle 90
+	$allied_soccer_spawn_3 origin "-420 -845 288" angle 90
+	$allied_soccer_spawn_4 origin "-632 -610 288" angle 90
+	$allied_soccer_spawn_5 origin "-400 792 -136" angle 90
+	$allied_soccer_spawn_6 origin "418 807 -136" angle 90
+	$allied_soccer_spawn_7 origin "244 984 48" angle 90
+	$allied_soccer_spawn_8 origin "236 984 288" angle 90
+	$allied_soccer_spawn_9 origin "-432 911 288" angle 90
+	$allied_soccer_spawn_10 origin "-432 911 48" angle 90
+	$allied_soccer_spawn_11 origin "-408 991 528" angle 90
+	$allied_soccer_spawn_12 origin "-312 896 48" angle 90
+	$allied_soccer_spawn_13 origin "-312 896 528" angle 90
+	$allied_soccer_spawn_14 origin "-280 904 288" angle 90
+	$allied_soccer_spawn_15 origin "248 944 528" angle 90
+	$allied_soccer_spawn_16 origin "-1152 -72 512" angle 90
+	$allied_soccer_spawn_17 origin "-964 -192 262" angle 90
+	$allied_soccer_spawn_18 origin "-484 -610 48" angle 90
+	$allied_soccer_spawn_19 origin "240 -72 -136" angle 90
+	$allied_soccer_spawn_20 origin "-400 -720 48" angle 90
+	$allied_soccer_spawn_21 origin "-420 -773 288" angle 90
+	$allied_soccer_spawn_22 origin "-664 -586 288" angle 90
+	$allied_soccer_spawn_23 origin "-400 856 -136" angle 90
+	$allied_soccer_spawn_24 origin "418 871 -136" angle 90
+	
+
+//Spawns axis
+	$axis_soccer_spawn_1 origin "244 1008 48" angle 90
+	$axis_soccer_spawn_2 origin "236 1008 288" angle 90
+	$axis_soccer_spawn_3 origin "-432 935 288" angle 90
+	$axis_soccer_spawn_4 origin "-432 935 48" angle 90
+	$axis_soccer_spawn_5 origin "-488 991 528" angle 90
+	$axis_soccer_spawn_6 origin "-312 960 48" angle 90
+	$axis_soccer_spawn_7 origin "-312 984 528" angle 90
+	$axis_soccer_spawn_8 origin "-280 968 288" angle 90
+	$axis_soccer_spawn_9 origin "248 1040 528" angle 90
+	$axis_soccer_spawn_10 origin "-1152 8 512" angle 90
+	$axis_soccer_spawn_11 origin "-964 -168 262" angle 90
+	$axis_soccer_spawn_12 origin "-484 -530 48" angle 90
+	$axis_soccer_spawn_13 origin "-1136 784 512" angle 90
+	$axis_soccer_spawn_14 origin "-1136 848 512" angle 90
+	$axis_soccer_spawn_15 origin "-336 -556 -147" angle 90
+	$axis_soccer_spawn_16 origin "-336 -492 -147" angle 90
+}
+end
+
+// dm/mohdm6 spawns down
+//===============================
+moveSpawnsDown:{
+//===============================
+//Spawns allies
+	$allied_soccer_spawn_1 origin "-422.91 92.23 -150.88" angle 90
+	$allied_soccer_spawn_2 origin "779.36 -600.93 -151.88" angle 156 
+	$allied_soccer_spawn_3 origin "373.84 -768.87 -151.88" angle 67
+	$allied_soccer_spawn_4 origin "223.85 -554.99 -151.88" angle 57
+	$allied_soccer_spawn_5 origin "232 -80.73 -151.88" angle -40
+	$allied_soccer_spawn_6 origin "917.74 -141.20 -151.88" angle -163
+	$allied_soccer_spawn_7 origin "525.49 -13.32 -151.88" angle 0
+	$allied_soccer_spawn_8 origin "446.78 -5.24 -151.88" angle 163
+	$allied_soccer_spawn_9 origin "834.46 140.62 -151.88" angle 110
+	$allied_soccer_spawn_10 origin "-580.29 766.32 -151.88" angle -94 
+	$allied_soccer_spawn_11 origin "-397.15 834.65 -151.88" angle 5
+	$allied_soccer_spawn_12 origin "-221.07 -822.59 -143.88" angle 150
+	$allied_soccer_spawn_13 origin "-422.91 92.23 -150.88" angle 90
+	$allied_soccer_spawn_14 origin "779.36 -600.93 -151.88" angle 156 
+	$allied_soccer_spawn_15 origin "373.84 -768.87 -151.88" angle 67
+	$allied_soccer_spawn_16 origin "223.85 -554.99 -151.88" angle
+	$allied_soccer_spawn_17 origin "232 -80.73 -151.88" angle -40
+	$allied_soccer_spawn_18 origin "917.74 -141.20 -151.88" angle -163
+	$allied_soccer_spawn_19 origin "525.49 -13.32 -151.88" angle 0
+	$allied_soccer_spawn_20 origin "446.78 -5.24 -151.88" angle 163
+	$allied_soccer_spawn_21 origin "834.46 140.62 -151.88" angle 110
+	$allied_soccer_spawn_22 origin "-580.29 766.32 -151.88" angle -94 
+	$allied_soccer_spawn_23 origin "-397.15 834.65 -151.88" angle 5
+	$allied_soccer_spawn_24 origin "-221.07 -822.59 -143.88" angle 150
+	
+
+//Spawns axis
+	$axis_soccer_spawn_1 origin "-422.91 92.23 -150.88" angle 90
+	$axis_soccer_spawn_2 origin "779.36 -600.93 -151.88" angle 156
+	$axis_soccer_spawn_3 origin "373.84 -768.87 -151.88" angle 67
+	$axis_soccer_spawn_4 origin "223.85 -554.99 -151.88" angle 57
+	$axis_soccer_spawn_5 origin "232 -80.73 -151.88" angle -40
+	$axis_soccer_spawn_6 origin "917.74 -141.20 -151.88" angle -163
+	$axis_soccer_spawn_7 origin "525.49 -13.32 -151.88" angle 0
+	$axis_soccer_spawn_8 origin "446.78 -5.24 -151.88" angle 163
+	$axis_soccer_spawn_9 origin "834.46 140.62 -151.88" angle 110
+	$axis_soccer_spawn_10 origin "-580.29 766.32 -151.88" angle -94
+	$axis_soccer_spawn_11 origin "-397.15 834.65 -151.88" angle 5
+	$axis_soccer_spawn_12 origin "-221.07 -822.59 -143.88" angle 150
+	$axis_soccer_spawn_13 origin "-422.91 92.23 -150.88" angle 90
+	$axis_soccer_spawn_14 origin "779.36 -600.93 -151.88" angle 156
+	$axis_soccer_spawn_15 origin "373.84 -768.87 -151.88" angle 67
+	$axis_soccer_spawn_16 origin "223.85 -554.99 -151.88" angle 57
+}
+end
+
+
+getfullsetup local.mapname:
+if (local.mapname == "dm/mohdm6")
+{
+
+//Spawns allies
+	local.allied_soccer_spawn = spawn info_player_allied origin "-422.91 92.23 -150.88" angle 90 "targetname" "allied_soccer_spawn_1"
+	local.allied_soccer_spawn = spawn info_player_allied origin "779.36 -600.93 -151.88" angle 156 "targetname" "allied_soccer_spawn_2"
+	local.allied_soccer_spawn = spawn info_player_allied origin "373.84 -768.87 -151.88" angle 67 "targetname" "allied_soccer_spawn_3"
+	local.allied_soccer_spawn = spawn info_player_allied origin "223.85 -554.99 -151.88" angle 57 "targetname" "allied_soccer_spawn_4"
+	local.allied_soccer_spawn = spawn info_player_allied origin "232 -80.73 -151.88" angle -40 "targetname" "allied_soccer_spawn_5"
+	local.allied_soccer_spawn = spawn info_player_allied origin "917.74 -141.20 -151.88" angle -163 "targetname" "allied_soccer_spawn_6"
+	local.allied_soccer_spawn = spawn info_player_allied origin "525.49 -13.32 -151.88" angle 0 "targetname" "allied_soccer_spawn_7"
+	local.allied_soccer_spawn = spawn info_player_allied origin "446.78 -5.24 -151.88" angle 163 "targetname" "allied_soccer_spawn_8"
+	local.allied_soccer_spawn = spawn info_player_allied origin "834.46 140.62 -151.88" angle 110 "targetname" "allied_soccer_spawn_9"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-580.29 766.32 -151.88" angle -94 "targetname" "allied_soccer_spawn_10"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-397.15 834.65 -151.88" angle 5 "targetname" "allied_soccer_spawn_11"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-221.07 -822.59 -143.88" angle 150 "targetname" "allied_soccer_spawn_12"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-422.91 92.23 -150.88" angle 90 "targetname" "allied_soccer_spawn_13"
+	local.allied_soccer_spawn = spawn info_player_allied origin "779.36 -600.93 -151.88" angle 156 "targetname" "allied_soccer_spawn_14"
+	local.allied_soccer_spawn = spawn info_player_allied origin "373.84 -768.87 -151.88" angle 67 "targetname" "allied_soccer_spawn_15"
+	local.allied_soccer_spawn = spawn info_player_allied origin "223.85 -554.99 -151.88" angle 57 "targetname" "allied_soccer_spawn_16"
+	local.allied_soccer_spawn = spawn info_player_allied origin "232 -80.73 -151.88" angle -40 "targetname" "allied_soccer_spawn_17"
+	local.allied_soccer_spawn = spawn info_player_allied origin "917.74 -141.20 -151.88" angle -163 "targetname" "allied_soccer_spawn_18"
+	local.allied_soccer_spawn = spawn info_player_allied origin "525.49 -13.32 -151.88" angle 0 "targetname" "allied_soccer_spawn_19"
+	local.allied_soccer_spawn = spawn info_player_allied origin "446.78 -5.24 -151.88" angle 163 "targetname" "allied_soccer_spawn_20"
+	local.allied_soccer_spawn = spawn info_player_allied origin "834.46 140.62 -151.88" angle 110 "targetname" "allied_soccer_spawn_21"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-580.29 766.32 -151.88" angle -94 "targetname" "allied_soccer_spawn_22"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-397.15 834.65 -151.88" angle 5 "targetname" "allied_soccer_spawn_23"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-221.07 -822.59 -143.88" angle 150 "targetname" "allied_soccer_spawn_24"
+	
+
+//Spawns axis
+	local.axis_soccer_spawn = spawn info_player_axis origin "-422.91 92.23 -150.88" angle 90 "targetname" "axis_soccer_spawn_1"
+	local.axis_soccer_spawn = spawn info_player_axis origin "779.36 -600.93 -151.88" angle 156 "targetname" "axis_soccer_spawn_2"
+	local.axis_soccer_spawn = spawn info_player_axis origin "373.84 -768.87 -151.88" angle 67 "targetname" "axis_soccer_spawn_3"
+	local.axis_soccer_spawn = spawn info_player_axis origin "223.85 -554.99 -151.88" angle 57 "targetname" "axis_soccer_spawn_4"
+	local.axis_soccer_spawn = spawn info_player_axis origin "232 -80.73 -151.88" angle -40 "targetname" "axis_soccer_spawn_5"
+	local.axis_soccer_spawn = spawn info_player_axis origin "917.74 -141.20 -151.88" angle -163 "targetname" "axis_soccer_spawn_6"
+	local.axis_soccer_spawn = spawn info_player_axis origin "525.49 -13.32 -151.88" angle 0 "targetname" "axis_soccer_spawn_7"
+	local.axis_soccer_spawn = spawn info_player_axis origin "446.78 -5.24 -151.88" angle 163 "targetname" "axis_soccer_spawn_8"
+	local.axis_soccer_spawn = spawn info_player_axis origin "834.46 140.62 -151.88" angle 110 "targetname" "axis_soccer_spawn_9"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-580.29 766.32 -151.88" angle -94 "targetname" "axis_soccer_spawn_10"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-397.15 834.65 -151.88" angle 5 "targetname" "axis_soccer_spawn_11"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-221.07 -822.59 -143.88" angle 150 "targetname" "axis_soccer_spawn_12"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-422.91 92.23 -150.88" angle 90 "targetname" "axis_soccer_spawn_13"
+	local.axis_soccer_spawn = spawn info_player_axis origin "779.36 -600.93 -151.88" angle 156 "targetname" "axis_soccer_spawn_14"
+	local.axis_soccer_spawn = spawn info_player_axis origin "373.84 -768.87 -151.88" angle 67 "targetname" "axis_soccer_spawn_15"
+	local.axis_soccer_spawn = spawn info_player_axis origin "223.85 -554.99 -151.88" angle 57 "targetname" "axis_soccer_spawn_16"
+}
+end
+
+
+barbwire_setup:
+//BARBWIRE
+	local.fix5 = spawn script_model
+	local.fix5 model "static/barbwire_long.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( 642.47 -209.34 32.13 ) 
+	local.fix5.angles = ( 0 -90 0 ) 
+	local.fix5.scale = 1.1
+	local.fix5 nodamage
+	
+
+	local.fix5 = spawn script_model
+	local.fix5 model "static/barbwire_long.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( 642.47 -209.34 102.13 ) 
+	local.fix5.angles = ( 0 -90 0 ) 
+	local.fix5.scale = 1.1
+	local.fix5 nodamage
+	
+
+	local.fix5 = spawn script_model 
+	local.fix5 model "static/barbwire.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( -80 -822 -110 ) 
+	local.fix5.angles = ( 20 180 0 ) 
+	local.fix5.scale = 1.1
+	local.fix5 nodamage
+	
+
+	local.fix5 = spawn script_model 
+	local.fix5 model "static/barbwire.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( -80 -822 -10 ) 
+	local.fix5.angles = ( 20 180 0 ) 
+	local.fix5.scale = 1.1
+	local.fix5 nodamage
+	
+
+	local.fix5 = spawn script_model 
+	local.fix5 model "static/barbwire.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( -80 -822 110 ) 
+	local.fix5.angles = ( 20 180 0 ) 
+	local.fix5.scale = 1.1
+	local.fix5 nodamage
+	
+
+	local.crate = spawn script_model
+	local.crate model "static/indycrate.tik"
+	local.crate.targetname = "indycrate"
+	local.crate.origin = ( -139 -822 -80 )
+	local.crate.angles = ( 0 0 0 )
+	local.crate hide
+	local.crate nodamage
+
+	local.crate = spawn script_model
+	local.crate model "static/indycrate.tik"
+	local.crate.targetname = "indycrate"
+	local.crate.origin = ( -139 -822 -0 )
+	local.crate.angles = ( 0 0 0 )
+	local.crate hide
+	local.crate nodamage
+
+	local.fix5 = spawn script_model 
+	local.fix5 model "static/barbwire_long.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( 324 697 -151 ) 
+	local.fix5.angles = ( 0 -90 0 ) 
+	local.fix5.scale = 1
+	local.fix5 nodamage
+	
+
+	local.fix5 = spawn script_model 
+	local.fix5 model "static/barbwire_long.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( 324 697 -51 ) 
+	local.fix5.angles = ( 0 -90 0 ) 
+	local.fix5.scale = 1
+	local.fix5 nodamage
+	
+
+	local.fix5 = spawn script_model 
+	local.fix5 model "static/barbwire_long.tik"
+	local.fix5.targetname = "barbwire"
+	local.fix5.origin = ( 324 697 51 ) 
+	local.fix5.angles = ( 0 -90 0 ) 
+	local.fix5.scale = 1
+	local.fix5 nodamage
+end

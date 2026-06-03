@@ -1,0 +1,25 @@
+register_gametypes:
+	level.mef_gametypes["tagteam"] = global/libmef/gametypes/tagteam.scr::init_gametype
+end
+
+
+init_gametype:
+
+	self.gametypestring = "Tag-Team"
+
+	self.basegametype = 3
+
+	waitthread global/libmef/spawn.scr::spawnblock_begin
+	
+	waitthread global/libmef/gametypes.scr::new_setting "suddendeath" int 1
+
+	waitthread global/libmef/util.scr::add_logging_settings
+
+	waitthread global/libmef/ft.scr::add_freezetag_settings
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	waitthread global/libmef/spectate.scr::add_spectate_settings
+
+	self.settingsthread = global/libmef/gametypes/tagteam.scr::process_settings
+	
+	thread global/libmef/ft.scr::ft_begin
+end

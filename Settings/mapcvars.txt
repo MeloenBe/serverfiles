@@ -1,0 +1,909 @@
+//----------------------------------------------------------
+//------ list of all cvars for the current map -------------
+//----------------------------------------------------------
+// Please note:
+// Each array can hold a maximum of 255 lines, values above will fail.
+// Please make sure that each cvar and according setting is in quotes: "cvar"
+// The syntax is: "wmode" "2"
+//  "3rdp" 	"0"
+
+
+mapdm1ctf:
+	local.array= makearray
+//dm1 Capture-The-Flag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_ctf_settings"	"pointlimit: 3 returnpress: 10 drophold: 20 friendlyreturn: -1 groundreturn: -1 dropdelay: 5"	
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm1ft:
+	local.array= makearray
+//dm1 freeze-tag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"5"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"1"		 
+	"wnade"			"1"
+	"melt_nade"		"1"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+
+mapdm6ffa:
+	local.array= makearray
+//dm6 Free-for-all
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"50"		 
+	"roundlimit"		"20"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"6"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6tdm:
+	local.array= makearray
+//dm6 Team-Deathmatch
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"50"		 
+	"roundlimit"		"20"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"4"		 
+	"wpistol"		"0"		 
+	"wnade"			"6"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"1"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6dem:
+	local.array= makearray
+//dm6 demolition
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"
+	"g_dem_settings"	"pointlimit: 3 attacker: both secretbases: 1"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"4"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6demswapnorespawn:
+	local.array= makearray
+//dm6 demolition
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"
+	"g_dem_settings"	"pointlimit: 3 attacker: swap secretbases: 1 respawn: 0"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"4"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6demswaprespawn:
+	local.array= makearray
+//dm6 demolition
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"
+	"g_dem_settings"	"pointlimit: 3 attacker: swap secretbases: 1 respawn: 1"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"4"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+
+mapdm6dem247:
+	local.array= makearray
+//dm6 demolition
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		""		 
+	"roundlimit"		""
+	"g_dem_settings"	"pointlimit: 3 attacker: swap secretbases: 1"		 
+	"timelimit"		""		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"4"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"1"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6ft:
+	local.array= makearray
+//dm6 freeze-tag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"5"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"1"		 
+	"wnade"			"1"
+	"melt_nade"		"1"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6ctf:
+	local.array= makearray
+//dm6 Capture-The-Flag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_ctf_settings"	"pointlimit: 3 returnpress: 10 drophold: 20 friendlyreturn: -1 groundreturn: -1 dropdelay: 5"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"1"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6ts:
+	local.array= makearray
+//dm6 trapshooting
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"1"		 
+	"roundlimit"		"1"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"2"		 
+	"wmode"			"23"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+
+mapdm6tb:
+	local.array= makearray
+//dm6 teambash
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"3"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"10"		 
+	"wmode"			"4"		 
+	"wpistol"		"5"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"10"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6ftdem:
+	local.array= makearray
+//dm6 Freeze-tag Demolition
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_ftdem_settings"	"pointlimit: 3 attacker: both secretbases: 1"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"1"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 	 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm6tagteam:
+	local.array= makearray
+//dm6 TagTeam
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"5"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"6"		 
+	"wnade"			"5"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 	 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+
+//*****************************************************************
+
+mapdm6kz:
+	local.array= makearray
+//dm6 Killzone
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"20"		 
+	"roundlimit"		"3"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"4"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"1"
+    	"g_allowjointime"	"10"
+    	"sv_minplayers"		"24"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+
+//*****************************************************************
+
+
+mapdm6domffa:
+	local.array= makearray
+//dm6 Dominator
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"50"		 
+	"roundlimit"		"30"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"30"		 
+	"wmode"			"18"		 
+	"wpistol"		"7"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+	"randomweaponpick"	"0"			 
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+
+//*****************************************************************
+
+mapdm6tugofwar:
+	local.array= makearray
+//dm6 TugOfWar
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"2"		 
+	"roundlimit"		"15"		 
+	"timelimit"		"30"		 
+	"wmode"			"23"		 
+	"wpistol"		"0"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1" 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+	"randomweaponpick"	"0"			 
+    	"g_allowjointime"	"0"
+   	"sv_minplayers"		"4"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+
+//*****************************************************************
+
+
+mapdm7ft:
+	local.array= makearray
+//dm7 freeze-tag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"5"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"1"		 
+	"wnade"			"1"
+	"melt_nade"		"1"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"		 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+		 
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapdm7ctf:
+	local.array= makearray
+//dm7 Capture-The-Flag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_ctf_settings"	"pointlimit: 3 returnpress: 10 drophold: 20 friendlyreturn: -1 groundreturn: -1 dropdelay: 5"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"1"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob1ctf:
+	local.array= makearray
+//objteam1 capture-the-flag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_ctf_settings"	"pointlimit: 3 returnpress: 10 drophold: 20 friendlyreturn: -1 groundreturn: -1 dropdelay: 5"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"1"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+			 
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob1ftobj:
+	local.array= makearray
+//objteam1 Freeze-tag-Objective
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"1"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"1"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    "g_allowjointime"	"0"
+    "sv_minplayers"		"10"
+			 
+//---------------------------------------------------------
+	endarray
+end local.array
+//*****************************************************************
+
+mapob2ffa:
+	local.array= makearray
+//objteam2 free-for-all
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"50"		 
+	"roundlimit"		"20"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"6"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+		 
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob2ctf:
+	local.array= makearray
+//objteam2 capture-the-flag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"5"		 
+	"roundlimit"		"7"		 
+	"g_ctf_settings"	"pointlimit: 3 returnpress: 10 drophold: 20 friendlyreturn: -1 groundreturn: -1 dropdelay: 5"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"1"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"1"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+			 
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob2ftctf:
+	local.array= makearray
+//objteam2 Freeze-tag-capture-the-flag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_ftctf_settings"	"pointlimit: 3 returnpress: 10 drophold: 20 friendlyreturn: -1 groundreturn: -1 dropdelay: 5"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"1"
+	"mefy_radar"		"1"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob2ft:
+	local.array= makearray
+//objteam2 Freeze-tag
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"16"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"1"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+			 
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+
+mapob2obj:
+	local.array= makearray
+//objteam2 objective
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"6"		 
+	"wnade"			"5"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob3bs:
+	local.array= makearray
+//objteam3 beachsoccer
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"1"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"4"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		  
+	"randomweaponpick"	"0"			 
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob3tb:
+	local.array= makearray
+//objteam3 Teambash
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"3"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"10"		 
+	"wmode"			"4"		 
+	"wpistol"		"5"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"10"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob3kz:
+	local.array= makearray
+//objteam3 Killzone
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"20"		 
+	"roundlimit"		"3"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"4"		 
+	"wpistol"		"4"		 
+	"wnade"			"0"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"0"			 
+	"3rdp"			"1"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"1"
+    	"g_allowjointime"	"10"
+    	"sv_minplayers"		"38"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapob4obj:
+	local.array= makearray
+//objteam4 Objective
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"3"		 
+	"roundlimit"		"7"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"6"		 
+	"wnade"			"5"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 	 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************
+
+mapsp62affa:
+	local.array= makearray
+//M6L2A free-for-all
+//-------------------------------------------------------
+//	"cvar"			"setting"
+//-------------------------------------------------------
+	"fraglimit"		"50"		 
+	"roundlimit"		"20"		 
+	"g_mef_settings"	"pointlimit: 3"		 
+	"timelimit"		"20"		 
+	"wmode"			"18"		 
+	"wpistol"		"6"		 
+	"wnade"			"1"
+	"melt_nade"		"0"
+	"mefy_radar"		"0"
+	"mefy_radar_both"	"0"			 
+	"g_teamdamage"		"1"			 
+	"3rdp"			"0"	
+	"sv_snow"		"0"		 
+  	"randomweaponpick"	"0"
+    	"g_allowjointime"	"0"
+    	"sv_minplayers"		"10"
+    
+//---------------------------------------------------------
+	endarray
+end local.array
+
+//*****************************************************************

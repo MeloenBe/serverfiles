@@ -1,0 +1,49 @@
+/*
+	Doorblock Detection
+	v1 : 22 May 2010
+	
+	Base function
+*/
+
+doorBlock: {
+
+	local.player = parm.other
+
+	if!(local.player.blockState)
+	{
+		local.player.blockState = 1
+		local.isBlocking = vector_within local.player.origin self.origin 40
+		local.blockCount = 0
+		while((isalive local.player) && (local.isBlocking) && (local.player.blockState))
+		{
+			local.isBlocking = vector_within local.player.origin self.origin 40
+			wait 0.1
+			local.blockCount++
+			if(local.blockCount > 20)
+			{
+				local.player iprint "You were door blocking"
+				local.player stufftext "+use; +forward; +right"
+				local.isUsing = true
+				local.pause = 0
+				while(local.pause < 10)
+				{
+					local.useStr = "-use"
+					if(local.isUsing)
+					{
+						local.useStr = "+use"
+					}
+					local.isUsing = !local.isUsing
+					
+					local.player stufftext ("-back; -moveleft; -moveright; " + local.useStr)
+					local.pause += 1
+					waitframe
+				}
+				local.player stufftext ("-forward; -right; -use")
+				local.player.blockState = 0
+				end
+			}
+		}
+		local.player.blockState = 0
+	}
+}
+end

@@ -1,0 +1,23 @@
+// Get Settings
+
+getcmd local.cmd:
+
+	if (level.plane_settings == NIL)
+	{
+		waitexec server_planes/plane_settings.txt
+	}
+
+	if (local.cmd == NIL || local.cmd == "")
+	{
+		end NIL
+	}
+
+	for (local.i = 1; local.i <= level.plane_settings.size; local.i++)
+	{
+		if (local.cmd == level.plane_settings[local.i][1])
+		{
+			end level.plane_settings[local.i][2]
+		}
+	}
+
+end

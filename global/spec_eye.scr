@@ -1,0 +1,37 @@
+// edited version of phils spec eye
+
+
+
+main:
+
+	if(level.spec_eye_running == 1)
+	{
+		end
+	}
+	level.spec_eye_running = 1
+
+	if(getcvar(spec_eye) == "1")
+	{
+		thread SPEC_EYE_ON
+	}
+	else
+	{
+		thread SPEC_EYE_OFF
+	}
+end
+
+SPEC_EYE_ON:
+
+         setcvar "g_spectatefollow_forward" "10"
+         setcvar "g_spectatefollow_pitch" "2"
+         setcvar "g_spectatefollow_right" "3"
+         setcvar "g_spectatefollow_up" "15"
+end
+
+SPEC_EYE_OFF:
+
+         setcvar "g_spectatefollow_forward" "-56"
+         setcvar "g_spectatefollow_right" "0"
+         setcvar "g_spectatefollow_pitch" "2"
+         setcvar "g_spectatefollow_up" "24"
+end

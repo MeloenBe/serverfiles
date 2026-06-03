@@ -1,0 +1,14 @@
+// The is the steilhandgranate used for secondary fire & by AIs
+TIKI
+
+$include models/projectiles/steilhandgranate_base.txt
+
+init
+{
+	server
+	{
+		exec Grenade/Trigger.scr
+		speed			700
+		minspeed		100
+	}
+}

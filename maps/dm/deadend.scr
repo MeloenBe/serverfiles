@@ -1,0 +1,62 @@
+// deadend
+// ARCHITECTURE: Cody "TheBuG" O.
+// SCRIPTING: Cody "TheBuG" O.
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "DEAD END"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/sb_deadend.jpg"
+
+exec global/door_locked.scr::lock
+
+	
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	exec global/exploder.scr
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+		
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/deadend.scr
+	exec global/ambient.scr test
+
+	level.script = maps/dm/deadend.scr
+
+
+	//$world farplane 5000
+	//$world farplane_color (.333 .333 .329)
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Deadend"
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-353.13 484.52 -415.88 179.36" "280.72 1183.13 232.13 87.53"  
+end
+
+//-----------------------------------------------------------------------------

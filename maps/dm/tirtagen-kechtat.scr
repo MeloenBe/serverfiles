@@ -1,0 +1,60 @@
+// Tirtagaine-Kechtat gare
+// ARCHITECTURE: Code "Amigos3D" O.
+// SCRIPTING: Code "Amigos3D" O.
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+// Base positions by Grimreaper
+
+main: 
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "   En raison d'une greve  "
+setcvar "g_obj_alliedtext2" "     du personel roulant    "
+setcvar "g_obj_alliedtext3" "  Aucun trains ne roules  "
+setcvar "g_obj_axistext1" "Because of a low register"
+setcvar "g_obj_axistext2" "   of the personel rolling    "
+setcvar "g_obj_axistext3" "   any train does not roll    "
+
+
+setcvar "g_scoreboardpic" "none"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+exec global/exploder.scr
+		
+	level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+level.script = maps/dm/Tirtagen-Kechtat.scr
+exec global/ambient.scr Tirtagen-Kechtat
+	
+	level waittill spawn
+	level.squadmaker_areaname = "in Tirtagen Kechtat"
+
+
+$world farplane_color "0.482941 0.512941 0.542941"
+level.fogplane = 6950
+$world farplane level.fogplane
+
+level.flyplane = 1 
+
+end
+
+setup_bases:
+	// Base positions by Grimreaper
+	waitthread global/libmef/bases.scr::addbasepair "-2124.87 -877.26 200.13 2.09 Garage" "745 25 208.13 -180 NW Passage" 
+end
+
+//-----------------------------------------------------------------------------

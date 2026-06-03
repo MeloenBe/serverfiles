@@ -1,0 +1,56 @@
+main local.movement:
+
+	if(self.plane==NULL || self.plane==NIL)
+	{
+		end
+	}
+
+	switch(local.movement)
+	{
+	case "BACKWARD_WALK":
+		self.seat[0] -= 5		
+	break
+	case "FORWARD_WALK":
+		self.seat[0] += 4		
+	break
+	case "LEFT_WALK":
+		self.seat[1] +=2		
+	break
+	case "RIGHT_WALK":
+		self.seat[1] -=2		
+	break
+	case "BACKWARD_RUN":
+		self.speed -= self.deceleration
+	
+		if(self.speed < self.minspeed)
+		{
+			self.speed =  self.minspeed
+		}
+	break
+	case "FORWARD_RUN":
+		self.speed += self.acceleration
+		if(self.speed > self.maxspeed)
+		{
+			self.speed =  self.maxspeed
+		}
+	break
+	case "LEFT_RUN":
+		if(self.z > -180)
+		{
+			self.z -= 20
+		}
+	break
+	case "RIGHT_RUN":
+		if(self.z < 180)
+		{
+			self.z += 20
+		}
+	break
+	case "LEVEL_OUT":
+		self thread level_out
+	break
+	case "JUMP":
+		self exec server_planes/parachute.scr::parachute
+	break
+	}
+end

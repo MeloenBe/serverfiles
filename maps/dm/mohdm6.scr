@@ -1,0 +1,541 @@
+// STALINGRAD
+// ARCHITECTURE: ZIED, POWZER
+// SCRIPTING: POWZER
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.2 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Stalingrad"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "mohdm6"
+
+// Fix plank getting stuck	
+	local.fix24a = spawn script_model
+  	local.fix24a model "static/50cal_crate.tik"
+	local.fix24a.origin = ( -512 711 512  )
+	local.fix24a.angle = 0
+    local.fix24a solid
+// steps
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 805 485 -140 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 805 485 -92 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 805 485 -44 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 805 485 -4 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 875 485 -140 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 875 485 -92 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 875 485 -44 )
+	local.static.angles = ( 0 90 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 933 475 -140 )
+	local.static.angles = ( 0 180 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 933 475 -92 )
+	local.static.angles = ( 0 180 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+
+	local.static = spawn script_model
+	local.static model "static/indycrate.tik"
+	local.static.origin = ( 933 405 -140 )
+	local.static.angles = ( 0 180 0 )
+	local.static.targetname = "crate_step"
+	local.static solid
+	local.static nodamage
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+			thread setup_randomized_ctf_bases
+			break
+
+		case "ft":
+		case "rbm":
+			waitthread global/libmef/spawn.scr::spawnblock_begin
+			break
+
+		case "dem":
+		case "ftdem":
+			waitthread setup_dem_bases
+			break
+	}
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+removeclass TurretGun
+
+	level waittill prespawn
+	
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	exec global/door_locked.scr::lock
+	level.script = maps/dm/mohdm6.scr
+	exec global/ambient.scr mohdm6
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Stalingrad"
+
+	thread mapfix_stalingrad
+
+/////////////////////
+// ADD DEATH BOXES //
+/////////////////////
+
+thread _trigSet "trig_touch" 0 "kill" 698.46 -1056.88 592.66 1248.87 -369.89 800
+
+//--------------------------------------------------------------------------------
+thread _trigSet "trig_touch" 0 "ciact" 698.46 -1056.88 592.66 1248.87 -369.89 800
+//---------------------------------------------
+
+_trigSet local.type local.wtime local.action \
+	local.x1 local.y1 local.z1 \
+	local.x2 local.y2 local.z2 \
+:
+	thread level.mam_f_utils::debug 0 "_trigSet |" local.type "|" \
+				local.wtime "|" local.action "|" \
+				local.x1 "," local.y1 "," local.z1 "|" \
+				local.x2 "," local.y2 "," local.z2 "| -------"
+
+	switch ( local.type )
+	{
+	  case "trig_touch":
+	  case "trig_use":
+	  case "trig_fire":
+	  case "trig_mg":
+		local.trigObj = spawn trigger_multiple
+		break
+	  default:
+		end
+	}
+
+	local.x1 = float( local.x1 ) ; local.x2 = float( local.x2 )
+	local.y1 = float( local.y1 ) ; local.y2 = float( local.y2 )
+	local.z1 = float( local.z1 ) ; local.z2 = float( local.z2 )
+
+	// Make sure coords are in right order
+	if ( local.x1 > local.x2 )
+	{
+		local.x = local.x1 ; local.x1 = local.x2 ; local.x2 = local.x
+	}
+	if ( local.y1 > local.y2 )
+	{
+		local.y = local.y1 ; local.y1 = local.y2 ; local.y2 = local.y
+	}
+	if ( local.z1 > local.z2 )
+	{
+		local.z = local.z1 ; local.z1 = local.z2 ; local.z2 = local.z
+	}
+
+	local.trigObj.origin = ( local.x1 local.y1 local.z1 )
+	local.trigObj setsize ( 0 0 0 ) ( ( local.x2 local.y2 local.z2 ) - \
+					  ( local.x1 local.y1 local.z1 ) )
+	local.trigObj delay ( float( local.wtime ) )
+	if ( level.mam_debug > 80 )
+		local.trigObj message \
+				( "I'm in brush #" + local.trigObj.entnum )
+	local.trigObj setthread "_trigAction"
+	local.trigObj.ham_type = local.type
+	local.trigObj.ham_action = local.action
+	for ( local.i = 1; local.i <= level.mam_sv_maxclients; local.i++ )
+	{
+		local.trigObj.ham_team[ local.i ] = ""
+		local.trigObj.ham_time[ local.i ] = 0
+	}
+
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+
+end
+
+//----------------------------------------------------------------------------
+
+_trigAction:
+	local.player = parm.other
+
+	if ( ( self.ham_type == "trig_use" ) &&
+	     ( ! local.player.useheld ) )
+		end
+	if ( ( self.ham_type == "trig_fire" ) &&
+	     ( ! local.player.fireheld ) )
+		end
+
+	local.playerId = local.player.entnum + 1
+
+	thread level.mam_f_utils::debug 80 "Trig: Player #" local.playerId \
+						"  brush = " self.entnum \
+						"  action = " self.ham_action
+
+	local.team = self.ham_team[ local.playerId ]
+	local.time = self.ham_time[ local.playerId ]
+
+	if ( ( local.team != "" ) &&
+	     ( local.team != local.player.dmteam ) &&
+	     ( ( level.time - local.time ) < 30.0 ) )
+	{
+		local.tmChange = 1
+	}
+	else
+	{
+		local.tmChange = 0
+		self.ham_team[ local.playerId ] = local.player.dmteam
+		self.ham_time[ local.playerId ] = level.time
+	}
+
+	if ( self.ham_type == "trig_mg" )
+	{
+		if ( local.tmChange == 0 )
+			end
+	}
+
+	switch ( self.ham_action )
+	{
+	  case "hurt1":   local.player hurt 1 ; break
+	  case "hurt5":   local.player hurt 5 ; break
+	  case "hurt10":  local.player hurt 10 ; break
+	  case "hurt25":  local.player hurt 25 ; break
+	  case "hurt50":  local.player hurt 50 ; break
+	  case "die":	  local.player hurt 10000 ; break
+	  case "kill":    local.player kill ; break
+	  case "respawn": local.player respawn ; break
+	  case "weapnext":local.player weapnext ; break
+	  case "weapdrop":local.player weapdrop ; break
+	  case "holster": local.player safeholster 1 ; break
+	  case "stand":	  local.player modheight stand ; break
+	  case "duck":	  local.player modheight duck ; break
+	  case "ciact":	  thread outofbounds local.player ; break
+	  case "warn":	  thread sendwarning local.player ; break
+	  default:	  local.player stufftext self.ham_action ; break
+	}
+end
+
+//-----------------------------------------------------------------------------
+
+outofbounds local.player:
+
+local.string = (getcvar ciact)
+if(local.string == "X" || local.string == "x")
+	local.string = ""
+local.string = (local.string + "k" + local.player.entnum + ";")
+setcvar ciact local.string
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+sendwarning local.player:
+
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+
+//-----------------------------------------------------------------------------
+
+
+setup_dem_bases:
+	level.mef_settings["ticktime"] = 60
+
+	if (level.mef_gametype == "dem")
+	{
+		level.mef_settings["respawn"] = 1
+	}
+
+	waitthread global/libmef/util.scr::read_gametype_settings
+
+	if (level.mef_gametype == "ftdem" || !level.mef_settings["respawn"])
+	{
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+
+		if (level.mef_alliedspawnregion == "se")
+		{
+			local.seteam = "allies"
+			local.nwteam = "axis"
+		} else
+		{
+			local.seteam = "axis"
+			local.nwteam = "allies"
+		}
+	} else
+	{
+		local.seteam = "both"
+		local.nwteam = "both"
+	}
+	
+//      -- Base Locations --
+//                                                  Team         Coordinates          Angle Description
+//                                                  ======       ==================== ===== ===========================================
+	waitthread global/libmef/bases.scr::addbase local.seteam " -898  904  496.13    -90 South Bldg Top Level"
+	waitthread global/libmef/bases.scr::addbase local.seteam "-1164 -872  272.13     45 South Bldg Staircase"
+	waitthread global/libmef/bases.scr::addbase local.seteam " -959  904  256.13    -90 South Bldg Bottom Level"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  379  447  408.13     90 West Bldg Mid Stairs"
+	waitthread global/libmef/bases.scr::addbase local.seteam " -108 -624   32.13     90 East Bldg Bottom Level"
+	waitthread global/libmef/bases.scr::addbase local.seteam " -103 -624  272.13     90 East Bldg Top Level"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  -39  840   32.13    -90 West Bldg First Floor South Side"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  752  467   32.13   -180 West Bldg First Floor North Side Balcony"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  -82  865  272.13    -90 West Bldg Second Floor South Side"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  752  468  272.13   -180 West Bldg Second Floor North Side Balcony"
+	waitthread global/libmef/bases.scr::addbase local.nwteam " -224  585  512.13      0 West Bldg Third Floor South Side"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  928  557  512.13    180 West Bldg Third Floor North Side"
+	waitthread global/libmef/bases.scr::addbase local.nwteam "  339  563 -151.88     90 West Bldg Staircase Bottom"
+	waitthread global/libmef/bases.scr::addbase both         "  673  160 -151.88    -90 Boiler Room"
+	waitthread global/libmef/bases.scr::addbase both         "  223 -129   32.13      0 Locker Room"
+	waitthread global/libmef/bases.scr::addbase both         " 1259 -363  304.13    145 North-East Roof Corner"
+	waitthread global/libmef/bases.scr::addbase both         "  176 -240 -115.00    145 Courtyard North Side"
+	waitthread global/libmef/bases.scr::addbase both         " -784  148 -145.22      0 Courtyard South Side"
+end
+
+
+setup_randomized_ctf_bases:
+	waitthread global/libmef/util.scr::read_gametype_settings
+
+	if (level.mef_gametype == "ftctf" || !level.mef_settings["respawn"])
+	{
+		waitthread setup_nonrespawn_ctf_bases
+		end
+	}
+
+	// lists the possible base locations for the map
+	level.ctf_spots[0]  = waitthread new_ctf_spot "1132 -368 304.13 90" "NR"  // North Roof
+	level.ctf_spots[1]  = waitthread new_ctf_spot "-1164 301 496.13 0"  "S3"  // South Bldg 3rd Floor
+	level.ctf_spots[2]  = waitthread new_ctf_spot "-1164 467 256.13 0"  "S2"  // South Bldg 2nd Floor
+	level.ctf_spots[3]  = waitthread new_ctf_spot "-553 -872 272.13 90" "ED"  // East Bldg Dresser
+	level.ctf_spots[4]  = waitthread new_ctf_spot "-132 -624 272.13 90" "E2"  // East Bldg 2nd Floor
+	level.ctf_spots[5]  = waitthread new_ctf_spot "-107 -624 32.12 90"  "E1"  // East Bldg 1st Floor
+	level.ctf_spots[6]  = waitthread new_ctf_spot "176 656 512.13 180"  "W3S" // West Bldg 3rd Floor South Side
+	level.ctf_spots[7]  = waitthread new_ctf_spot "829 1088 512.13 -90" "W3N" // West Bldg 3rd Floor North Side
+	level.ctf_spots[8]  = waitthread new_ctf_spot "-512 699 272.13 0"   "W2S" // West Bldg 2nd Floor South Side
+	level.ctf_spots[9]  = waitthread new_ctf_spot "829 1088 272.14 -90" "W2N" // West Bldg 2nd Floor North Side
+	level.ctf_spots[10] = waitthread new_ctf_spot "-512 697 32.13 0"    "W1S" // West Bldg 1st Floor South Side
+	level.ctf_spots[11] = waitthread new_ctf_spot "829 1088 32.13 -90"  "W1N" // West Bldg 1st Floor North Side
+	level.ctf_spots[12] = waitthread new_ctf_spot "646 -186 32.13 90"   "B"   // Boiler Room
+
+	for (local.i = 0; local.i < level.ctf_spots.size; local.i++)
+	{
+		level.ctf_spotlu[level.ctf_spots[local.i].abbr] = level.ctf_spots[local.i]
+	}
+
+	// determines which base locations can be selected along with the given base
+	level.ctf_spotcomps["NR"]     = "S3"::"S2"::"ED"::"E2"::"W3S"::"W2S"::"W1S"
+	level.ctf_spotcomps["S3"]     = "E2"::"W3N"::"W2S"::"W2N"::"B"
+	level.ctf_spotcomps["S2"]     = "E2"::"E1"::"W2S"::"W2N"::"W1S"::"W1N"::"B"
+	level.ctf_spotcomps["ED"]     = "W3S"::"W3N"::"W2S"::"W2N"::"W1S"::"W1N"::"B"
+	level.ctf_spotcomps["E2"]     = "W3S"::"W3N"::"W2S"::"W2N"::"W1S"::"W1N"
+	level.ctf_spotcomps["E1"]     = "W1S"::"W1N"::"B"
+	level.ctf_spotcomps["W3S"]    = "W1N"::"B"
+	level.ctf_spotcomps["W3N"]    = "W1S"::"W1N"::"B"
+	level.ctf_spotcomps["W2S"][1] = "B"
+	level.ctf_spotcomps["W2N"][1] = "B"
+	level.ctf_spotcomps["W1S"][1] = "B"
+	level.ctf_spotcomps["W1N"][1] = "B"
+
+	// determines which spawns are disabled for the given base
+	// prevents the opposing team from spawning near a team's base
+	level.ctf_spotspawn["NR"]  = "NR,W3N"
+	level.ctf_spotspawn["S3"]  = "S3,SST"
+	level.ctf_spotspawn["S2"]  = "S3,S2,SSB"
+	level.ctf_spotspawn["ED"]  = "SST,SSB,ES2"
+	level.ctf_spotspawn["E2"]  = "E2,ES2"
+	level.ctf_spotspawn["E1"]  = "E1,E1B,ES1"
+	level.ctf_spotspawn["W3S"] = "S3,W3SB,W3S,W3N"
+	level.ctf_spotspawn["W3N"] = "W3SB,W3S,W3N"
+	level.ctf_spotspawn["W2S"] = "W2SB,W2S,W2N"
+	level.ctf_spotspawn["W2N"] = "W2SB,W2S,W2N"
+	level.ctf_spotspawn["W1S"] = "W1SB,W1S,W1N"
+	level.ctf_spotspawn["W1N"] = "W1SB,W1S,W1N"
+	level.ctf_spotspawn["B"]   = "B,CS"
+
+	local.spotconfigs = waitthread enumerate_spot_configs level.ctf_spots level.ctf_spotcomps
+	local.spotconfig = local.spotconfigs[randomint(local.spotconfigs.size)]
+
+	if (randomint(2) == 0)
+	{
+		local.alliedspot = local.spotconfig[0]
+		local.axisspot = local.spotconfig[1]
+	} else
+	{
+		local.alliedspot = local.spotconfig[1]
+		local.axisspot = local.spotconfig[0]
+	}
+	
+	level.ctf_settings["alliedbase"] = local.alliedspot.pos
+	level.ctf_settings["axisbase"] = local.axisspot.pos
+	
+	level waittill prespawn
+
+	waitthread global/libmef/spawn.scr::close_spawns (waitthread global/libmef/spawn.scr::define_spawnregion "axis" level.ctf_spotspawn[local.alliedspot.abbr])
+	waitthread global/libmef/spawn.scr::close_spawns (waitthread global/libmef/spawn.scr::define_spawnregion "allies" level.ctf_spotspawn[local.axisspot.abbr])
+end
+
+
+new_ctf_spot local.pos local.abbr:
+	local.ent = spawn Listener
+	local.ent.pos = local.pos
+	local.ent.abbr = local.abbr
+end local.ent
+
+
+enumerate_spot_configs local.spots local.spotconfigs:
+	local.result[0] = NIL
+	local.k = 0
+	for (local.i = 0; local.i < local.spots.size; local.i++)
+	{
+		local.spotname = local.spots[local.i].abbr
+		local.spotconfig = local.spotconfigs[local.spotname]
+		for (local.j = 1; local.j < (local.spotconfig.size + 1); local.j++)
+		{
+			local.result[local.k][0] = local.spots[local.i]
+			local.result[local.k][1] = level.ctf_spotlu[local.spotconfig[local.j]]
+			local.k++
+		}
+	}
+end local.result
+
+
+setup_nonrespawn_ctf_bases:
+	waitthread global/libmef/spawn.scr::spawnblock_begin
+	
+	if (level.mef_alliedspawnregion == "se")
+	{
+		local.seteam = "allies"
+		local.nwteam = "axis"
+	} else
+	{
+		local.seteam = "axis"
+		local.nwteam = "allies"
+	}
+
+	waitthread global/libmef/bases.scr::addbase local.seteam "-553 -872 272.13 90" // East Bldg Dresser
+	waitthread global/libmef/bases.scr::addbase local.seteam "-132 -624 272.13 90" // East Bldg 2nd Floor
+	waitthread global/libmef/bases.scr::addbase local.seteam "-107 -624 32.12 90"  // East Bldg 1st Floor
+
+	waitthread global/libmef/bases.scr::addbase local.nwteam "829 1088 512.13 -90" // West Bldg 3rd Floor North Side
+	waitthread global/libmef/bases.scr::addbase local.nwteam "-512 699 272.13 0"   // West Bldg 2nd Floor South Side
+	waitthread global/libmef/bases.scr::addbase local.nwteam "829 1088 272.14 -90" // West Bldg 2nd Floor North Side
+	waitthread global/libmef/bases.scr::addbase local.nwteam "-512 697 32.13 0"    // West Bldg 1st Floor South Side
+	waitthread global/libmef/bases.scr::addbase local.nwteam "829 1088 32.13 -90"  // West Bldg 1st Floor North Side
+end
+
+
+mapfix_stalingrad:
+//dachsprung
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( -771 -187 581 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+
+//Boilerraum
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 696 -733 -100 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 618 -768 -100 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 696 -733 -50 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 618 -768 -50 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 hide
+//MG Nutzen
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 193 -129 240 )
+	local.crate1.angles = ( 0 90 0 )
+local.crate1 solid
+local.crate1 nodamage
+local.crate1 hide
+end

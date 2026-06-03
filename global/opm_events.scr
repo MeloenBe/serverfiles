@@ -1,0 +1,65 @@
+main:
+
+//make sure not running twice
+if (level.opm_events_running == 1)
+{
+	end
+}
+level.opm_events_running = 1
+
+waitframe
+waitframe
+waitframe
+	if (getcvar(g_extgametype) != "dominatorffa" && getcvar("squad") != "1")
+	{
+		local.rand = getcvar(randomweaponpick)
+		if (local.rand == "1")
+		{
+			waitthread global/randomweapon.scr::getnumber
+		}
+ 		event_subscribe "player_spawned" event_player_spawned
+	}
+    	event_subscribe "player_connected" event_player_connected
+
+end
+
+
+
+event_player_connected local.player:
+if (getcvar(consolewelcomemessage) == "1")
+{
+	if(!isBot local.player)
+	{
+		exec global/consolemessages.scr::consolewelcomemessage local.player
+	}
+}
+end
+
+event_player_spawned:
+if(isBot self)
+{
+	if(getcvar(botteam) == "allies")
+	{
+  	  self join_team allies
+	}
+	if(getcvar(botteam) == "axis")
+	{
+ 	   self join_team axis
+	}
+	if (getcvar(wmode) != "4")
+	{
+		self take "models/weapons/colt45.tik"
+		self take "models/weapons/p38.tik"	
+	}
+	
+
+}
+if(self.dmteam == "allies" || self.dmteam == "axis")
+{
+	if (getcvar(spawn_protect) == "1")
+	{
+		exec spawn_protect/spawn_protect.scr
+	}
+	exec global/weapontrade.scr
+}
+end

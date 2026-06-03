@@ -1,0 +1,252 @@
+// Stalingrad 1942
+// ARCHITECTURE: =[THC]= KILLERKILOZ
+// SCRIPTING: =[THC]= KILLERKILOZ
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Stalingrad 1942"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" "By: =[THC]= KillerKiloz"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "none"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+      local.P_nebelwerfer_cannon1 = spawn models/statweapons/P_nebelwerfer.tik
+	local.P_nebelwerfer_cannon1.origin = ( 2835.01 1524.72 768.13 )
+	local.P_nebelwerfer_cannon1.angle = 175
+	local.P_nebelwerfer_cannon1 immune bullet
+	local.P_nebelwerfer_cannon1 immune fast_bullet
+	local.P_nebelwerfer_cannon1 immune bash
+	local.P_nebelwerfer_cannon1 immune mg
+	local.P_nebelwerfer_cannon1 immune explosion
+
+	local.P_nebelwerfer_cannon2 = spawn models/statweapons/P_nebelwerfer.tik
+	local.P_nebelwerfer_cannon2.origin = ( 4695.12 1571.15 768.13 )
+	local.P_nebelwerfer_cannon2.angle = 150
+	local.P_nebelwerfer_cannon2 immune bullet
+	local.P_nebelwerfer_cannon2 immune fast_bullet
+	local.P_nebelwerfer_cannon2 immune bash
+	local.P_nebelwerfer_cannon2 immune mg
+	local.P_nebelwerfer_cannon2 immune explosion
+
+	local.P_granatwerfer_base3 = spawn models/statweapons/P_granatwerfer_base.tik
+	local.P_granatwerfer_base3.origin = ( 1884.07 1147.09 360.13 )
+	local.P_granatwerfer_base3.angle = 125
+	local.P_granatwerfer_base3 immune bullet
+	local.P_granatwerfer_base3 immune fast_bullet
+	local.P_granatwerfer_base3 immune bash
+	local.P_granatwerfer_base3 immune mg
+	local.P_granatwerfer_base3 immune explosion
+
+	local.p_flak881 = spawn models/statweapons/p_flak88.tik
+	local.p_flak881.origin = ( 964.31 1562.56 83.92 )
+	local.p_flak881.angle = 100
+	local.p_flak881 immune bullet
+	local.p_flak881 immune fast_bullet
+	local.p_flak881 immune bash
+	local.p_flak881 immune mg
+	local.p_flak881 immune explosion
+
+	local.p_flak882 = spawn models/statweapons/p_flak88.tik
+	local.p_flak882.origin = ( 2284.37 2943.10 110.13 )
+	local.p_flak882.angle = -100
+	local.p_flak882 immune bullet
+	local.p_flak882 immune fast_bullet
+	local.p_flak882 immune bash
+	local.p_flak882 immune mg
+	local.p_flak882 immune explosion
+
+
+	exec global/exploder.scr
+		
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/MP_Stalingrad1942_DM.scr
+	exec global/ambient.scr obj_team1
+
+//exec global/weather.scr
+//exec global/ambient.scr m5l1b 
+
+
+//$world farplane_color (0.10 0.11 0.15)
+//level.fogplane = 6500
+//$world farplane level.fogplane
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Stalingrad 1942"
+
+	thread random_explode1
+	thread random_explode2
+	thread random_explode3
+	thread random_explode4
+	thread random_explode5
+	thread random_explode6
+	thread random_explode7
+	thread random_explode8
+	thread random_explode9
+	thread random_explode10
+	thread random_explode11
+	thread random_explode12
+
+end
+
+random_explode1:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode1 anim start
+	radiusdamage $random_explode1 256 384
+	goto random_explode4
+end
+
+random_explode2:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode2 anim start
+	radiusdamage $random_explode2 456 584
+	goto random_explode3
+end
+
+random_explode3:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode3 anim start
+	radiusdamage $random_explode3 256 384
+	goto random_explode8
+end
+
+random_explode4:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode4 anim start
+	radiusdamage $random_explode4 456 584
+	goto random_explode2
+end
+
+random_explode5:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode5 anim start
+	radiusdamage $random_explode5 256 384
+	goto random_explode1
+end
+
+random_explode6:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode6 anim start
+	radiusdamage $random_explode6 456 584
+	goto random_explode6
+end
+
+random_explode7:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode7 anim start
+	radiusdamage $random_explode7 256 384
+	goto random_explode5
+end
+
+random_explode8:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode8 anim start
+	radiusdamage $random_explode8 456 584
+	goto random_explode7
+end
+
+random_explode9:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode9 anim start
+	radiusdamage $random_explode8 256 384
+	goto random_explode12
+end
+
+random_explode10:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode10 anim start
+	radiusdamage $random_explode8 456 584
+	goto random_explode11
+end
+
+random_explode11:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode11 anim start
+	radiusdamage $random_explode8 256 384
+	goto random_explode10
+end
+
+random_explode12:
+	
+
+	wait (randomfloat 40 + 70)
+	
+	
+	$random_explode12 anim start
+	radiusdamage $random_explode8 456 584
+	goto random_explode9
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "6710.63 -316.67 239.84 -178.44" "-1892.88 4489.71 247.34 4.14" 
+end
+  
+//-----------------------------------------------------------------------------

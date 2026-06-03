@@ -1,0 +1,107 @@
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	setcvar "g_obj_alliedtext1" "Das Boot" 
+	setcvar "g_obj_alliedtext2" "by RedwolfCFC"
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "textures/mohmenu/objloading/score.tga"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+			
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bomb in non-objective games
+		$flak88_explosive1 remove
+		$flak88_trigger1 remove
+	}
+
+	level waittill prespawn
+
+	exec global/DMprecache.scr
+
+	level.script = maps/obj/dasboot.scr
+	exec global/ambient.scr m4l1
+
+	exec global/door_locked.scr::lock
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1918 3044 256.13 -60 NW: Halftrack" "-2500 81.50 266.13 0 SE: Ammo Crate" m3 indycrate
+	waitthread global/libmef/bases.scr::addbasepair "-88 3507 256.13 -120 SW: GMC Truck" "954 1200 266.13 90 NE: Panzer Tank" gmctruck panzer
+end
+
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+//*** --------------------------------------------
+//*** "Allied Victory"
+//*** --------------------------------------------
+
+allies_win_bomb:
+
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+	
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "Disable the German U-Boat" 
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Protect the German U-Boat"
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	level waittill prespawn
+
+	level waittill spawn
+
+	level.bomb_damage = 200
+	level.bomb_explosion_radius = 640
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 1
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$flak88_explosive1 thread global/libmef/bomb.scr::bomb_thinker
+	
+
+	$flak88_explosive1 thread axis_win_timer
+	thread allies_win_bomb
+end

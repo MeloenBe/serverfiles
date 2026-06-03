@@ -1,0 +1,3 @@
+main local.player:
+local.player addkills 1
+end

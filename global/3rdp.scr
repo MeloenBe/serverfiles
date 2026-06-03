@@ -1,0 +1,54 @@
+main:
+
+if(level.3rdp_running == 1)
+{
+end
+}
+level.3rdp_running = 1
+
+local.3rdpcounting = 1
+local.counting3rdp = 15
+while(1)
+{
+wait 5
+	for(local.i=1;local.i<=$player.size;local.i++)
+	{			  
+		local.player = $player[local.i]
+		if(!isBot local.player)
+		{
+			if (getcvar("3rdp") == "1")
+			{
+				setcvar "cheats" "1"
+				//setcvar "thereisnomonkey" "1"
+				local.player.scale = 0.85
+				wait .5
+				local.player stufftext ("cg_3rd_person 1")
+				local.player stufftext ("cg_cameraverticaldisplacement -18")
+				if (local.3rdpcounting == 1)
+				{
+				  	if ( local.counting3rdp == 6)
+					{
+						iprintln "if you quit before 3rdp is off:"
+						iprintln "delete cg_cameraverticaldisplacement"
+						iprintln "in your unnamedsoldier.cfg"
+						iprintln "if you don't use OpenMohaa"
+						local.counting3rdp = 0
+					}
+					local.counting3rdp ++
+				}
+
+			}
+			if (getcvar("3rdp") == "0")
+			{
+				setcvar "cheats" "0"
+				//setcvar "thereisnomonkey" "0"
+				local.player scale 1.0
+				wait .5
+				local.player stufftext ("cg_3rd_person 0")
+				local.player stufftext ("cg_cameraverticaldisplacement -2")
+			}
+		}
+	}
+	wait 5
+}
+end

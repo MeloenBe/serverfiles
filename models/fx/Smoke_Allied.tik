@@ -1,0 +1,87 @@
+TIKI
+setup
+{
+	scale 1.0
+	path models/fx/dummy
+	skelmodel dummy2.skd
+}
+
+init
+{
+
+server  
+	{
+		classname Explosion
+//		ghost
+//		svflags +sendonce
+		rendereffects +dontdraw
+		constantdamage
+		damageeveryframe
+		notsolid
+		radiusdamage 1.5
+		radius 200
+		meansofdeath lava
+		life 7
+		rotatex 44
+		rotatez 44
+		rotatey 44
+
+	}
+
+
+	// spawned on client, so no server section
+	client
+	{
+/*
+		cache vsssource.spr
+
+		originemitter cloud
+		(
+			model vsssource.spr
+			color 0 1 0
+			alpha .05
+			radius 200
+			spritegridlighting
+			scalemin 3
+			scalemax 4
+			scalerate .25
+			life 1
+		)
+
+		originemitter cloud
+		(
+			model vsssource.spr
+			color 0 1 0
+			alpha .5
+			fadein 0.25
+			fadedelay 1
+			spawnrate 15
+			life 2 .5
+			circle
+			radialvelocity 0 150 170
+			radius 35
+			friction 1.5
+			spritegridlighting
+			scalemin 2
+			scalemax 3
+			scalerate .25
+			life 7
+		)
+*/
+	}
+}
+
+animations
+{
+	idle dummy2.skc
+	{
+		server    
+		{
+			// make the explosion effect
+//			entry explosioneffect grenade
+			first explosioneffect grenade
+
+//			last stopanimating
+		}
+	}
+}

@@ -1,0 +1,58 @@
+// tunisian_sh
+// ARCHITECTURE: Havoc
+// SCRIPTING: Havoc 
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" ""  
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "tunisian_sh" 
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+level.script = maps/dm/tunisian_sh.scr 
+exec global/ambient.scr tunisian_sh
+exec global/door_locked.scr::lock
+
+
+$world farplane_color "0.752941 0.52941 0.3241"
+level.fogplane = 7500 
+$world farplane level.fogplane 
+level waittill spawn
+
+	level.squadmaker_areaname = "in Tunisian"
+
+end
+   
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-4272.87 2091.76 32.13 0.81" "1062.35 -348.87 92.13 90.53" 
+end
+  
+//------------------------------------------------------------------------------------

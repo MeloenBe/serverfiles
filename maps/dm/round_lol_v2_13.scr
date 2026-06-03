@@ -1,0 +1,70 @@
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "LOL V2"
+setcvar "g_obj_alliedtext2" "by Badkarma"
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+ 
+setcvar "g_scoreboardpic" ""
+        
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	exec global/exploder.scr
+		
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+        //***Flyby Planes
+	exec global/bomber.scr
+	//thread flyby
+
+	level.script = maps/dm/round_lol_v2_13.scr
+	exec global/ambient.scr m5l1b
+
+	exec global/door_locked.scr::lock
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Round lol"
+	
+	thread flyby
+	
+end		// this marks the end of the main thread. All threads below this do not execute
+		// until called.
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-90 -4558 -7.88 120 Sherman Tank" "-897 2818 -383.88 -150 Panzer Tank" shermantank panzer
+end
+
+
+flyby:
+
+	//***random flyby of plane
+	wait 1.0
+	thread global/bomber.scr::bomb 4
+	thread global/bomber.scr::bomb 5
+	thread global/bomber.scr::bomb 6
+	thread global/bomber.scr::bomb 7
+	wait (randomint(180) + 60)
+	
+goto flyby
+end

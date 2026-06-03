@@ -1,0 +1,2460 @@
+// Dry Docks objective
+// (beautiful) map by S.C.
+// script by jv_map 
+// it's a big one innit? ;)
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	// set scoreboard messages
+	setcvar "g_obj_alliedtext1" "The Dry Docks"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "S.C."
+	setcvar "g_obj_axistext2" "jv_map"
+	setcvar "g_obj_axistext3" ""
+	
+	setcvar "g_scoreboardpic" "textures/loading/Dry_Docks"
+
+	level.mef_defaultgametype = "ft"
+	level.mef_modernwarfare = 1
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread global/libmef/bases.scr::addbasepair "-530 4862 256.13 180 Dock" "-942 -3987 464.13 0 Dumpster"
+			waitthread global/libmef/bases.scr::addbasepair "-3428 3871 264.13 90 Dry Dock" "1743 -3933 456.13 0 Tire Shop"
+			waitthread global/libmef/bases.scr::addbasepair "-1217 2111 256.13 90 Engine" "1763 -856 256.13 90 Generators"
+			waitthread global/libmef/bases.scr::addbasepair "335 2671 408.13 0 Radio" "-677 -2810 448.13 135 Trailer"
+			break
+
+		case "obj":
+			thread objectivethread
+			break
+	}
+
+	level.numblocks = 10
+
+	if (level.mef_gametype != "obj")
+	{
+		waitthread bombs_init
+		waitthread remove_obstacles
+		waitthread dm_spawns
+	}
+
+	waitthread sounds
+
+	level waittill prespawn
+
+	soundtrack music/dock.mus //music/miami.mus
+	//forcemusic aux1 // soft ambience
+	exec global/DMprecache.scr
+
+	level waittill spawn
+	
+	exec global/mw/anticheat.scr
+	
+	$seagull thread seagulls	
+end
+
+dm_spawns:
+	waitthread spawngroup_enable allies 1 // train station
+	waitthread spawngroup_enable allies 2 // hangar
+	waitthread spawngroup_enable allies 3 // outside hangar
+	waitthread spawngroup_enable allies 4 // boat
+	waitthread spawngroup_enable allies 5 // middle crates
+	waitthread spawngroup_enable allies 6 // containers
+
+	waitthread spawngroup_disable axis 1 // hangar
+	waitthread spawngroup_disable axis 2 // dock & middle crates
+	waitthread spawngroup_enable axis 3  // generators
+	waitthread spawngroup_disable axis 4 // containers
+	waitthread spawngroup_enable axis 6  // between containers (se)
+	waitthread spawngroup_enable axis 7  // train wreck (ne)
+	waitthread spawngroup_enable axis 8  // tire shop (center)
+	waitthread spawngroup_enable axis 9  // junction (s)
+	waitthread spawngroup_enable axis 10 // under bridge (e)
+	waitthread spawngroup_enable axis 11 // drydocks & co (sw)
+end
+
+remove_obstacles:
+	waitthread remove_obstacle 2
+	waitthread remove_obstacle 3
+	waitthread remove_obstacle 4
+	waitthread remove_obstacle 5
+	waitthread remove_obstacle 8
+	waitthread remove_obstacle 9
+	waitthread remove_obstacle 10
+end
+
+remove_obstacle local.num:
+	local.block = $("block" + local.num)
+
+	for(local.i = 1; local.i <= $("block" + local.num + "_broken").size; local.i++)
+	{
+		local.broken = $("block" + local.num + "_broken")[local.i]
+		local.broken show
+		if(local.broken.notsolid != 1)
+			local.broken solid
+	}
+
+	local.block remove
+end
+
+
+objectivethread:
+	level.trainoffset = 1152 // north / south
+	
+	// test: comment out the aux train (too many trains, too low fps)
+	// aux train length >= 2880
+	//level.auxtrainoffset = 2848
+
+	waitthread stackspawns axis 6
+
+	level waittill prespawn
+
+	level waittill spawn
+
+	level.dmrespawning = 1
+	
+	//$seasoundent alwaysdraw
+	//$seasoundent loopsound amb_sea
+	
+	//$stationsoundent alwaysdraw
+	//$stationsoundent loopsound amb_station
+	
+	//$citysoundent alwaysdraw
+	//$citysoundent loopsound amb_city
+	
+	$forkliftshaft.angles -= (10 0 0)
+	
+	$nuke bind $traincar
+	
+	//$nukeobject scale (0.85 * $nukeobject.scale)
+	$nukeobject notsolid
+	
+	$nukeobject thread nukebind $nuke
+	$nukeclippy glue $nukeobject
+	
+	waitthread bombs_init
+	waitthread van_init
+	waitthread spawns_init
+	waitthread train_init level.trainoffset // move the train away its compiling position
+	
+	level.dmroundlimit = 15
+	level.clockside = axis
+	
+	if(getcvar mw_debug != "1")
+	{
+		waitthread global/libmef/util.scr::waittill_roundstart
+	}
+		
+	local.start = level.time
+	
+	level.nukerider = $nuke
+	thread nukexplode
+	
+	thread setobjcvars "(   ) Bring nuke to van" "with fork lift truck" "" "Defend the nuke" "" "" 5.0
+	thread objective allies "Gain control over the nuke. Use the fork lift truck to transport it to the docks." 5.0
+	
+	thread spawns_start
+	
+	//thread auxtrain_remove // temp!
+	waitframe
+	
+	//thread train "auxtrain" 2848 240 level.auxtrainoffset 0.6 (randomfloat 10)
+	
+	waitthread train "train" 2220 160 level.trainoffset 1.0 0
+	
+	$nuke unbind $traincar
+	//$nukeobject.bindorigin glue $nuke
+	
+	// get rid of the trains to save fps
+	thread train_remove
+	//thread auxtrain_remove
+	
+	thread loadnukeintovan
+	
+	$forklift waitthread forklift
+	
+	level.forkdone = 1
+	
+	waitthread setobjcvars "( x ) Bring nuke to van" "with fork lift truck" "(   ) Blow the obstacles" "Keep the road" "blocks intact" ""
+	waitthread objective allies "The road ahead is barricaded. Use your explosives to clear a way out of the city."
+	waitthread objective axis "Defend the road blocks so the nuke stays in the city."
+	
+	waitthread spawns_vanstart
+	
+	level.nukerider = $armorvan
+	$armorvan thread armorvan
+	
+	wait 2.0
+	
+	thread spawns_vandrive
+	
+	while(level.block_clear[7] != 1 && level.block_clear[10] != 1)
+		waitframe
+		
+	waitthread setobjcvars "( x ) Bring nuke to van" "with fork lift truck" "( x ) Blow the obstacles" "Keep the road" "blocks intact" ""
+end
+
+nukebind local.nuke:
+	local.offset = self.origin - local.nuke.origin
+	local.cfwd = local.offset * local.nuke.forwardvector
+	local.clf  = local.offset * local.nuke.leftvector
+	local.cup  = local.offset * local.nuke.upvector
+	
+	local.anglesoffset = self.angles - local.nuke.angles
+	
+	local.nuke.framevel = (0 0 0)
+	local.nuke thread calcspeed
+	
+	while(self && local.nuke)
+	{
+		self.origin = local.nuke.origin + 0.0 * local.nuke.framevel + local.cfwd * local.nuke.forwardvector + local.clf * local.nuke.leftvector + local.cup * local.nuke.upvector
+		self.angles = (0 (local.nuke.angles[1] + local.anglesoffset[1]) local.nuke.angles[0])
+		waitframe
+	}
+end
+
+calcspeed:
+	local.last = self.origin
+	while(self)
+	{
+		self.framevel = self.origin - local.last
+		local.last = self.origin
+		waitframe
+	}	
+end
+
+spawngroup_disable local.team local.num:
+	local.group = $(local.team + "spawn" + local.num)
+	for(local.i = 1; local.i <= local.group.size; local.i++)
+	{
+		local.spawn = local.group[local.i]
+		local.spawn disablespawn	
+	}
+	println "disabled spawngroup " local.team " #" local.num " (" local.i " spawns)."
+end
+
+spawngroup_enable local.team local.num:
+	local.group = $(local.team + "spawn" + local.num)
+	for(local.i = 1; local.i <= local.group.size; local.i++)
+	{
+		local.spawn = local.group[local.i]
+		local.spawn enablespawn	
+	}
+	println "enabled spawngroup " local.team " #" local.num " (" local.i " spawns)."
+end
+
+spawns_init:
+	// allies
+	for(local.i = 2; local.i <= 6; local.i++)
+	{
+		waitthread spawngroup_disable allies local.i
+	}
+	
+	// axis
+	for(local.i = 1; local.i <= 11; local.i++)
+	{
+		waitthread spawngroup_disable axis local.i
+	}
+end
+
+spawns_start:
+	wait 10
+	
+	// allow spawning in the hangar
+	waitthread spawngroup_enable axis 1
+	
+	wait 10
+	
+	// no more spawning on the station when the train has arrived
+	waitthread spawngroup_enable allies 2
+	waitthread spawngroup_enable allies 3
+	waitthread spawngroup_disable allies 1
+
+	wait 10
+
+	// no more spawning in the hangar
+	waitthread spawngroup_enable axis 2
+	waitthread spawngroup_disable axis 1
+end
+
+spawns_vanstart:
+	// start spawning on the boat
+	waitthread spawngroup_enable allies 4
+	// stop spawning near the railway station
+	waitthread spawngroup_disable allies 2
+	
+	// start spawning near the generators
+	waitthread spawngroup_enable axis 3
+	// also start spawning near the containers
+	waitthread spawngroup_enable axis 4
+	// stop spawning right near the road block
+	waitthread spawngroup_disable axis 2
+end
+
+spawns_vandrive:	
+	while(level.vancurrentblock < 2)
+	{
+		waitframe	
+	}
+	
+	// start spawning up the junction
+	waitthread spawngroup_enable axis 9
+	// stop spawning near the generators
+	waitthread spawngroup_disable axis 3
+	
+	while (level.vancurrentblock < 3)
+	{
+		waitframe	
+	}
+	
+	// stop spawning near the containers
+	waitthread spawngroup_disable axis 4
+	
+	while (level.vancurrentblock < 4)
+	{
+		waitframe	
+	}
+	
+	// start spawning in the shelters and near the containers
+	waitthread spawngroup_enable allies 6
+	// stop spawning near the boat
+	waitthread spawngroup_disable allies 3
+	waitthread spawngroup_disable allies 4
+	
+	// start spawning round the corner
+	waitthread spawngroup_enable axis 6
+	waitthread spawngroup_enable axis 7
+	waitthread spawngroup_enable axis 8
+	waitthread spawngroup_enable axis 10
+	// stop spawning right near the junction
+	waitthread spawngroup_disable axis 9
+	
+	// enough for now... rest of the spawn control will be handled by the armorvan thread :)
+end
+
+spawns_drive_right:
+	// stop spawning right behind the trailers
+	waitthread spawngroup_disable axis 6
+	
+	while (level.vancurrentblock < 6)
+		waitframe
+		
+	// stop spawning right around the corner
+	waitthread spawngroup_disable axis 8
+end
+
+spawns_drive_left:
+	// stop spawning right around the corner
+	waitthread spawngroup_disable axis 8
+	waitthread spawngroup_disable axis 7
+	waitthread spawngroup_disable axis 6
+	
+	while (level.vancurrentblock < 9)
+		waitframe
+		
+	// start spawning at drydocks co
+	waitthread spawngroup_enable axis 11
+end
+
+stackspawns local.team local.num:	
+	// simply spawns a number of spawnpositions to be used later
+	local.classnamestr = "info_player_" + local.team
+	for(local.i = 1; local.i <= local.num; local.i++)
+	{
+		local.spawn = spawn local.classnamestr
+		local.spawn disablespawn
+		local.spawns[local.i] = local.spawn
+	}
+	level.spawnstack[axis] = local.spawns
+end
+
+getstackedspawn local.team:
+	// returns a spawn from the stacked spawns list
+	local.spawnstack = level.spawnstack[local.team]
+	for(local.i = 1; local.i <= local.spawnstack.size; local.i++)
+	{
+		local.spawn	= local.spawnstack[local.i]
+		if(local.spawn.inuse != 1)
+		{
+			local.spawn.inuse = 1
+			local.spawn enablespawn
+			println "Got " local.team " spawn #" local.i " from stack"
+			end local.spawn
+		}
+	}
+	println "ERROR: no more " local.team " spawns left in stack!"
+end
+
+releasestackspawn local.spawn:
+	local.spawn disablespawn
+	local.spawn.inuse = 0
+end
+
+debugrespawn:
+	while(1)
+	{
+		if ($player.useheld)
+		{
+			$player respawn
+			wait 0.5
+		}
+		waitframe
+	}
+end
+
+bombs_init:
+	for(local.j = 2; local.j <= level.numblocks; local.j++)
+	{
+		for(local.i = 1; local.i <= $("block" + local.j + "_bomb").size; local.i++)
+		{
+			local.b = $("block" + local.j + "_bomb")[local.i]
+			local.b.pulsemodel = "items/pulse_explosive.tik"
+			local.b.bombmodel = "items/explosive.tik"
+			local.b.model = local.b.pulsemodel
+			local.b hide
+		}
+		
+		for(local.i = 1; local.i <= $("block" + local.j + "_broken").size; local.i++)
+		{
+			$("block" + local.j + "_broken")[local.i] hide
+			$("block" + local.j + "_broken")[local.i] notsolid
+		}
+		
+		for(local.i = 1; local.i <= $("block" + local.j + "_chunk").size; local.i++)
+		{
+			$("block" + local.j + "_chunk")[local.i] hide
+			$("block" + local.j + "_chunk")[local.i] notsolid
+		}
+	}
+end
+
+van_init:
+	$armorvan nodamage
+
+	local.leftdoor = $vandoorleft
+	local.leftdoor notsolid
+	local.leftdoor hide
+	//local.leftdoor.angles -= (0 90 0)
+	local.leftdoor.origin += (0 2 0)
+	
+	local.rightdoor = $vandoorright
+	local.rightdoor notsolid
+	local.rightdoor hide
+	//local.rightdoor.angles += (0 90 0)
+	local.rightdoor.origin += (0 2 0)
+end
+
+nukexplode:
+	local.start = level.time
+	while(1)
+	{
+		local.timetogo = level.dmroundlimit * 60.0 - level.time + local.start
+		if(local.timetogo > 60.0 && local.timetogo <= (5.0 * 60.0) && local.message_done[1] != 1)
+		{
+			iprintlnbold_noloc (int ((local.timetogo + 5)/ 60.0)) " Minutes remaining until the nuke explodes!"
+			local.message_done[1] = 1
+		}
+		else if(local.timetogo <= 60.0 && local.message_done[2] != 1)
+		{
+			iprintlnbold_noloc "Just 1 minute remaining!"
+			local.message_done[2] = 1
+			
+			// sirene
+			local.soundfx = spawn fx/dummy.tik
+			local.soundfx alwaysdraw
+			local.soundfx loopsound alarm_siren
+		}
+		else if(local.timetogo <= 15.0 && local.message_done[3] != 1)
+		{
+			iprintlnbold_noloc "15 seconds..."
+			local.message_done[3] = 1
+		}
+		else if(local.timetogo <= 1.0)
+		{
+			thread nukeblow
+			break
+		}
+		
+		if(local.timetogo > 60.0)
+			wait 10.0
+		else
+			wait 0.5
+			
+		//println "timetogo: " local.timetogo
+	}
+end
+
+nukeblow:
+	local.fx = spawn fx/hallfire2.tik origin level.nukerider.origin
+	local.fx alwaysdraw
+	local.fx anim start
+	local.fx playsound nukexplode levelwide
+	
+	radiusdamage level.nukerider.origin 15000 5000 1
+	
+	local.em = spawn emitters/mortar_higgins.tik origin level.nukerider.origin scale 20.0
+	local.em alwaysdraw
+	local.em commanddelay 0.5 anim start
+	
+	fadesound 4.0
+	
+	wait 0.5
+	
+	level.nukerider hide
+	
+	$world farplane_color (0 0 0)
+	$world farplane 2000
+	
+	fadeout 0.5 1.0 1.0 1.0 1.0
+	
+	wait 1.0
+	
+	fadein 0.5 1.0 1.0 1.0 0.5
+	
+	wait 0.5
+	
+	fadeout 2.0 0.0 0.0 0.0 1.0
+	
+	wait 1.0
+	
+	thread killall
+	
+	wait 1.0
+	
+	teamwin axis // should not be needed, but anyway :)
+end
+
+killall:
+	wait 0.5
+	while(1)
+	{
+		for(local.i = 1; local.i <= $player.size; local.i++)
+		{
+			local.p = $player[local.i]
+			if(isAlive local.p && local.p.dmteam != spectator)
+			{
+				local.p damage $world 15000 $world (0 0 0) (0 0 0) (0 0 0) 0 0 5 0	
+			}
+		}
+		waitframe
+	}
+end
+
+seagulls:
+	// seagull definition
+	local.seagullpart[1] = spawn listener
+	local.seagullpart[1].aclassname = script_object
+	local.seagullpart[1].aorigin = $seagull.origin
+	local.seagullpart[1].amodel = $seagull.brushmodel
+	local.seagullpart[1].awingleftid = 2
+	local.seagullpart[1].awingrightid = 3
+	
+	local.seagullpart[2] = spawn listener
+	local.seagullpart[2].aclassname = script_object
+	local.seagullpart[2].aorigin = $seagull_wingleft.origin
+	local.seagullpart[2].amodel = $seagull_wingleft.brushmodel
+	
+	local.seagullpart[3] = spawn listener
+	local.seagullpart[3].aclassname = script_object
+	local.seagullpart[3].aorigin = $seagull_wingright.origin
+	local.seagullpart[3].amodel = $seagull_wingright.brushmodel
+
+	$seagull remove
+	$seagull_wingleft remove
+	$seagull_wingright remove
+	
+	for(local.i = 1; local.i <= $seagull_path.size; local.i++)
+	{
+		thread seagull_launcher $seagull_path[local.i] local.seagullpart
+	}
+end
+
+seagull_spawn local.seagullpart:
+	for(local.i = 1; local.i <= local.seagullpart.size; local.i++)
+	{
+		local.obj = local.seagullpart[local.i]
+		local.ent[local.i] = spawn local.obj.aclassname origin local.obj.aorigin model local.obj.amodel
+		local.ent[local.i] notsolid
+	}
+	local.seagull = local.ent[1]
+	local.seagull.wingleft = local.ent[local.seagullpart[1].awingleftid]
+	local.seagull.wingright = local.ent[local.seagullpart[1].awingrightid]
+	local.seagull.ents = local.ent
+end local.seagull
+
+seagull_remove:
+	for(local.i = 1; local.i <= self.ents.size; local.i++)
+		self.ents[local.i] commanddelay 0.05 remove
+end
+
+seagull_launcher local.path local.seagullpart:
+	while(1)
+	{
+		local.ran = randomfloat (60 * ((randomint 2) + 1))
+		wait (2 + local.ran)
+		waitthread seagull_launch local.path local.seagullpart
+	}
+end
+
+seagull_launch local.path local.seagullpart:
+	// create seagull
+	local.seagull = waitthread seagull_spawn local.seagullpart
+
+	local.seagull thread setflaptime
+	
+	local.seagull.wingleft bind local.seagull
+	local.seagull.wingright bind local.seagull
+	
+	waitframe
+	
+	local.seagull.wingleft thread flapleft local.seagull
+	local.seagull.wingright thread flapright local.seagull
+	
+	local.seagull.origin = local.path.origin
+	
+	waitframe
+	
+	local.seagull followpath local.path
+	local.seagull waitmove
+	
+	local.seagull waitthread seagull_remove
+end
+
+flapleft local.bird:
+	while(self)
+	{
+		self rotateZupto 20
+		self time local.bird.flaptime
+		self waitmove
+		if(self)
+		{
+			self rotateZdownto -10
+			self time local.bird.flaptime
+			self waitmove
+		}
+	}
+end
+
+flapright local.bird:
+	while(self)
+	{
+		self rotateZdownto -20
+		self time local.bird.flaptime
+		self waitmove
+		if(self)
+		{
+			self rotateZupto 10
+			self time local.bird.flaptime
+			self waitmove
+		}
+	}
+end
+
+setflaptime:
+	while(self)
+	{
+		local.rollangle = abs (waitthread getanglediff self.angles[2] 0)
+		//println "rollangle: " local.rollangle
+		self.flaptime = 0.15 + 0.01 * local.rollangle
+		waitframe
+	}
+end
+
+train_init local.offset:
+	local.name = train
+
+	local.traincar = $(local.name + "car")
+	local.trainspawn = $(local.name + "spawn")
+
+	for(local.i = 1; local.i <= local.trainspawn.size; local.i++)
+	{
+		local.org = local.trainspawn[local.i]
+		local.org bind local.traincar
+		//iprintln "spawned info_player_axis"
+		local.spawn = waitthread getstackedspawn axis
+		local.spawn.angle = local.org.angle
+		local.spawn thread glue local.org 0.05 // was 0.5
+		local.spawn disablespawn
+		local.traincar.spawnents[local.i] = local.spawn
+	}
+	
+	local.trainobject = $(local.name + "object")
+	for(local.i = 1; local.i <= local.trainobject.size; local.i++)
+		local.trainobject[local.i] bind local.traincar
+	local.traincar.trainobject = local.trainobject
+	
+	local.traincardoor = $(local.name + "cardoor")
+	for(local.i = 1; local.i <= local.traincardoor.size; local.i++)
+	{
+		local.door = local.traincardoor[local.i]
+		local.door bind local.traincar
+		if(local.door.target != "")
+		{
+			for(local.j = 1; local.j <= $(local.door.target).size; local.j++)
+			{
+				local.door.sfx[local.j] = $(local.door.target)[local.j]
+				local.door.sfx[local.j] bind local.door	
+			}
+			println "door #" local.i " has " local.j " sfx beams"
+		}
+	}
+	local.traincar.traincardoor = local.traincardoor
+	
+	local.traintrigger = $(local.name + "trigger")
+	local.traintrigger bind local.traincar
+	local.traincar.traintrigger = local.traintrigger
+	
+	local.traincar time 0.05
+	local.traincar moveSouth local.offset
+	local.traincar move
+end
+
+train local.name local.distance local.speed local.offset local.doordistmod local.delay:
+	local.traincar = $(local.name + "car")
+	local.traincar dmg 1000 // test
+	local.traincar setmeansofdeath vehicle
+	
+	//for(local.i = 1; local.i <= $axisspawn1.size; local.i++)
+	//	$axisspawn1[local.i] disablespawn
+	
+	//local.spawn enablespawn
+	
+	local.trainspawnents = local.traincar.spawnents
+	local.trainobject = local.traincar.trainobject
+	local.traincardoor = local.traincar.traincardoor
+	
+	thread trainspawn local.trainspawnents local.traincar
+	
+	//local.distance = 2220 // 2208
+	local.distdone = 0
+	local.distleft = local.distance
+	//local.speed = 160
+	
+	local.lastbrakesoundtime = level.time
+	while(local.distleft > 2)
+	{
+		/*
+		if(randomint 2 == 1)
+			local.smoke = local.smoke1
+		else
+			local.smoke = local.smoke2
+			
+		local.smoke anim start
+		local.smoke commanddelay 0.5 anim stop
+		*/
+		
+		local.trainsound = waitthread gettrainsound local.speed
+		local.traincar loopsound local.trainsound
+		
+		local.distleft = local.distance - local.distdone
+		local.dodist = (local.distleft * 0.125)
+		local.traincar moveNorth local.dodist
+		local.traincar speed local.speed
+		//iprintln "speed: " local.speed
+		
+		if(level.time - local.lastbrakesoundtime >= 5.0)
+		{
+			if(randomint 4 == 1)
+			{
+				local.traincar playsound train_brake
+				local.lastbrakesoundtime = level.time
+			}
+		}
+			
+		local.traincar waitmove
+		local.speed = local.speed * 0.95
+		local.distdone += local.dodist
+	}
+	local.traincar.stopped = 1
+	local.traincar moveNorth local.distleft
+	local.traincar speed local.speed
+	//iprintln "speed: " local.speed
+	local.traincar waitmove
+	
+	local.delay = 5 - (level.time - local.lastbrakesoundtime)
+	/*
+	if(local.delay > 0)
+		local.traincar commanddelay local.delay playsound train_brake
+	else
+		local.traincar playsound train_brake
+	*/
+		
+	local.traincar stoploopsound local.trainsound
+	
+	// set the train parts for removal later
+	local.traincar.parts = local.trainobject::local.traincardoor
+	
+	for(local.i = 1; local.i <= local.traincardoor.size; local.i++)
+	{
+		local.door = local.traincardoor[local.i]
+		local.door thread open local.doordistmod local.traincar
+	}
+end
+
+gettrainsound local.speed:
+	local.n = int (10 - local.speed / 16)
+	if(local.n >= 0)
+		local.s = train_p + local.n
+	else
+		local.s = train_p0
+	//iprintln "playing " local.s
+end local.s
+
+trainspawn local.spawnents local.traincar:
+	wait 1.5
+
+	for(local.i = 1; local.i <= local.spawnents.size; local.i++)
+		local.spawnents[local.i] enablespawn
+	
+	// test! respawn all axis
+	for(local.i = 1; local.i <= $player.size; local.i++)
+	{
+		local.p = $player[local.i]
+		if(isAlive local.p && local.p.dmteam == axis)
+			local.p respawn	
+	}
+	
+	while (local.traincar.stopped != 1)
+		waitframe
+	
+	// release spawn ents, give em back to stack :)	
+	for(local.i = 1; local.i <= local.spawnents.size; local.i++)
+		waitthread releasestackspawn local.spawnents[local.i]
+end
+
+open local.distmod local.traincar:
+	wait (randomfloat 2)
+	self unbind local.traincar
+	
+	self playsound train_door
+	
+	local.movedist = ((80 + (randomfloat 40)) * local.distmod)
+	if(self.reverse == 1)
+		self moveNorth local.movedist
+	else
+		self moveSouth local.movedist
+	self speed (80 + (randomfloat 40))
+	self.movedist = local.movedist
+	self.moving = 1
+	if(self.sfx != NIL)
+		thread traincardoorsfx local.traincar
+		
+	self waitmove
+	self.moving = 0
+end
+
+traincardoorsfx local.traincar:
+	for(local.i = 1; local.i <= self.sfx.size; local.i++)
+	{
+		thread traincardoor_dosfx self.sfx[local.i] local.traincar
+	}
+end
+
+traincardoor_dosfx local.sfx local.traincar:
+	while(self.moving)
+	{
+		if !(local.sfx cansee self)
+		{
+			local.sfx hide
+			local.sfx remove
+			end
+		}
+		waitframe
+	}
+end
+
+train_remove:
+	// first make sure the nuke is out
+	while (level.nukeoutoftrain != 1)
+		wait 2.0
+		
+	//wait (randomfloat 120)
+		
+	thread train_doremove "train"
+end
+
+auxtrain_remove:
+	thread train_doremove "auxtrain"
+end
+
+traintrigger:
+	while(self)
+	{
+		self waittill trigger
+		self.triggered = 1
+		waitframe
+	}
+end
+
+train_doremove local.name:
+	wait 30
+	//wait (randomfloat 120)
+	
+	// make sure no one is in the train
+	local.trigger = $(local.name + "trigger")
+	local.trigger thread traintrigger
+	local.triggerthread = parm.previousthread
+	while(1)
+	{
+		local.trigger.triggered = 0
+		wait 1.0
+		if (local.trigger.triggered == 0)
+		{
+			// do not allow players to hop in when the doors are closing
+			local.trigger solid
+			local.trigger nottriggerable
+			if(local.triggerthread)
+				local.triggerthread delete
+			break
+		}
+	}
+	
+	// close the doors
+	local.traincar = $(local.name + "car")
+	local.traincardoor = $(local.name + "cardoor")
+	for(local.i = 1; local.i <= local.traincardoor.size; local.i++)
+	{
+		local.door = local.traincardoor[local.i]
+		local.door thread traindoorclose local.traincar
+	}
+	
+	wait 6
+	
+	// drive off
+	local.speed = 10
+	local.dist = 0
+	local.maxdist = 3000
+	while(local.dist <= local.maxdist)
+	{
+		local.traincar moveSouth local.maxdist
+		local.traincar speed local.speed
+		local.traincar move
+		
+		local.trainsound = waitthread gettrainsound local.speed
+		local.traincar loopsound local.trainsound
+		
+		wait 1.0
+		local.speed += 10
+	}
+	
+	// remove all of the train
+	for(local.i = 1; local.i <= local.traincar.parts.size; local.i++)
+	{
+		local.trainpart = local.traincar.parts[local.i]
+		for(local.j = 1; local.j <= local.trainpart.size; local.j++)
+			local.trainpart[local.j] commanddelay 0.05 hide
+	}
+	waitframe
+	local.traincar remove
+end
+
+traindoorclose local.traincar:
+	self playsound train_door
+
+	local.movedist = self.movedist
+	if(self.reverse == 1)
+		self moveSouth local.movedist
+	else
+		self moveNorth local.movedist
+	self speed (80 + (randomfloat 40))
+	self waitmove
+	//self.movedist = local.movedist
+	self bind local.traincar
+end
+
+glue local.other local.delay:
+	while(self && local.other)
+	{
+		self.origin = local.other.origin
+		if(local.delay)
+			wait local.delay
+		else
+			waitframe
+	}
+end
+
+forklift:
+	for(local.i = 1; local.i <= $forkliftwheel.size; local.i++)
+	{
+		$forkliftwheel[local.i] bind $forklift
+		$forkliftwheel[local.i] thread rotate $forklift
+	}
+	
+	//$forkliftclip bind self
+	
+	$forkliftrearwheel.org = spawn script_origin origin $forkliftrearwheel.origin
+	$forkliftrearwheel.org bind $forklift
+	$forkliftrearwheel thread rearrotate $forklift
+	
+	$forkliftfork.org = spawn script_origin origin $forkliftfork.origin
+	$forkliftfork.org rotateX 1 // hack :|
+	$forkliftfork.org bind $forkliftshaft
+	
+	$forkliftfork thread forkglue $forkliftfork.org $forkliftshaft
+	
+	$forklift thread forklift_blocked
+	
+	// test!!
+	//$forklift dmg 1000
+	
+	$forkliftdriverpos bind $forklift
+	self.dpos = $forkliftdriverpos
+	
+	//$forkliftshaft.angles -= (10 0 0)
+	
+	$forkliftshaft bind $forklift
+	//$forkliftrearwheelaxle bind $forkliftrearwheel.org
+	local.trigger = $forklifttrigger
+	self.trigger = local.trigger
+	local.trigger.rotatedbbox = 1 // doesn't work :(
+	local.trigger bind $forklift
+	local.trigger thread forklifttrigger local
+
+	wait 0.5
+
+	local.maxspeed = 180 //200 // 120
+	local.maxturnspeed = 80
+	local.maxturnrate = 2.5
+
+	self.speed = 0
+	self.turning = 0
+	
+	thread forklift_sound
+	
+	for(local.i = 1; (1);local.i++)
+	{
+		local.dest = $("forkliftpath" + local.i)
+		
+		if !(local.dest)
+			break
+		
+		//$forklift rotatedownto (vector_toangles (local.dest.origin - self.origin))
+		//$forklift time local.rotatetime
+		//$forklift waitmove
+		
+		if(local.dest.speed == NIL)
+			local.targetspeed = local.maxspeed
+		else
+			local.targetspeed = local.dest.speed
+		
+		while(1)
+		{			
+			if(local.trigger.triggered)
+			{
+				// turn towards destination
+				local.targetangle = (vector_toangles (local.dest.origin - self.origin))[1]
+				local.anglediff = waitthread getanglediff self.angles[1] local.targetangle
+				//iprintln "anglediff: " local.anglediff " targetangle: " local.targetangle " currangle: " self.angles[1]
+				
+				local.turning = 1
+				
+				local.turnrate = local.maxturnrate * (0.5 * self.turning + 0.5)
+				
+				if(local.anglediff > local.turnrate)
+					self.angles += (0 1 0) * local.turnrate 
+				else if(local.anglediff < -local.turnrate)
+					self.angles -= (0 1 0) * local.turnrate
+				else
+				{
+					local.turning = 0
+					local.angles = self.angles
+					local.angles[1] = local.targetangle
+					self.angles = local.angles
+					//iprintlnbold "forcing angle " self.angles[1] " (=" local.targetangle ")"
+				}
+				self.turning = local.turning
+				// move forward
+				self moveForward 20
+				if(local.turning)
+				{
+					if(local.targetspeed > local.maxturnspeed)
+						local.mod_targetspeed = local.maxturnspeed
+					else
+						local.mod_targetspeed = local.targetspeed		
+				}
+				else
+					local.mod_targetspeed = local.targetspeed
+			}
+			else
+				local.mod_targetspeed = 0
+			
+			if !(local.trigger.triggered)
+				self.speed = 0
+			else
+			{
+				local.speeddiff = local.mod_targetspeed - self.speed
+				if(local.speeddiff > 1)
+					self.speed++
+				else if(local.speeddiff < 1)
+					self.speed--
+				else
+					self.speed = local.mod_targetspeed
+			}
+			
+			//iprintln "speed is " self.speed
+			
+			self speed self.speed
+			self move
+			waitframe
+			
+			local.dist = vector_length (self.origin - local.dest.origin)
+			if(local.dist <= 32)
+			{
+				local.angles = self.angles
+				local.angles[1] = local.targetangle
+				self.angles = local.angles
+				break
+			}
+		}
+			
+		/*
+		$forklift waitthread smoothstart local.speed
+		$forklift moveto local.dest
+		$forklift speed local.speed
+		$forklift waitmove
+		
+		$forklift waitthread smoothstop local.speed
+		*/
+		
+		if(local.dest.action != NIL)
+		{
+			self waitthread forkaction local.dest.action $("forkliftpath" + (local.i + 1))
+		}
+	}
+	self stop
+	self.done = 1
+	//iprintlnbold_noloc "time taken is: " level.time
+end
+
+forklift_blocked:
+	while(self.done != 1)
+	{
+		self waittill block
+		//iprintln_noloc "Forklift blocked by " parm.other "(" parm.other.classname ")"
+		
+		//if(parm.other.classname != Player)
+		thread forklift_blocked_resolve parm.other
+		
+		waitframe
+	}
+end
+
+forklift_blocked_resolve local.blocker:
+	//println "making entity " local.blocker.entnum " (" local.blocker.classname ") non-solid because it is blocking the forklift!"
+	//local.blocker notsolid
+	//wait 1.0
+	//local.blocker solid
+	
+	// push the blocker away from the forklift
+	println "pushing entity " local.blocker.entnum " (" local.blocker.classname ") away from the forklift"
+	local.vec = vector_normalize (local.blocker.origin - self.origin)
+	local.vec[2] = 0
+	local.blocker.origin += 5 * local.vec
+end
+
+forklift_sound:
+	local.minspeed = 5
+
+	while(self.done != 1)
+	{
+		while(abs self.speed < local.minspeed && self.done != 1)
+			waitframe
+		
+		if(self.done != 1)
+		{
+			// start engine
+			self playsound fl_start
+			
+			wait 0.20
+			
+			local.time = 0.20
+			while(abs self.speed > local.minspeed && local.time <= 1.5)
+			{
+				waitframe
+				local.time += 0.05	
+			}
+			
+			if(local.time >= 1.5)
+			{
+				local.lastsound = NIL
+				while(abs self.speed > local.minspeed && self.done != 1)
+				{
+					local.sound = waitthread forklift_getsound (self.speed + 1)
+					if(local.sound != local.lastsound)
+					{
+						self loopsound local.sound
+						//iprintln "fl sound " local.sound " speed: " self.speed
+						local.lastsound = local.sound	
+					}
+					waitframe
+				}
+			}
+			self playsound fl_stop
+			wait 0.20
+			self stoploopsound fl_drive
+			waitframe
+		}
+	}
+end
+
+forklift_getsound local.speed:
+	local.n = int (local.speed / 10)
+		
+	local.s = "fl_drive_p" + local.n
+end local.s
+
+forklifttrigger local.parentthread:
+	// debug!
+	//self.triggered = 1
+	//self.triggerer = $player
+	
+	local.maxtriggerdist = 20.0
+	local.maxtsqdist = local.maxtriggerdist * local.maxtriggerdist
+	
+	self.triggered = 0
+	self.triggerer = NULL
+	while(local.parentthread)
+	{
+		self waittill trigger
+		local.t = parm.other
+		
+		// the triggerer actually has to be within a few units from dpos
+		// this to simulate the rotatedbbox (which isn't working)
+		
+		//iprintln "forklift trigger " parm.other " " parm.other.classname
+		
+		if(local.t.dmteam == allies && waitthread checksqdist local.t.origin $forklift.dpos.origin local.maxtsqdist)
+		{
+			self.triggered = 1
+			self.triggerer = local.t
+			local.t stufftext "cg_nopredict 1"
+			local.t.nopredict = 1
+			
+			local.s_vel = (0 0 0)
+			local.endpos = $forklift.dpos.origin
+			while(local.t != NIL && isAlive local.t && waitthread checksqdist local.t.origin $forklift.dpos.origin local.maxtsqdist)
+			{
+				local.startpos = local.endpos
+				waitframe
+				local.endpos = $forklift.dpos.origin
+				local.s_vel = local.endpos - local.startpos
+				local.s_vel_perp = (local.s_vel * $forklift.leftvector) * $forklift.leftvector
+				local.t.origin += local.s_vel_perp
+			}
+			
+			local.t stufftext "cg_nopredict 0"
+			local.t.nopredict = 0
+			self.triggered = 0
+			self.triggerer = NULL
+		}
+		waitframe
+	}
+end
+
+forkglue local.originsupplier local.anglessupplier:
+	while(1)
+	{
+		self.origin = local.originsupplier.origin
+		self.angles = local.anglessupplier.angles
+		waitframe
+	}
+end
+
+rotate local.car:
+	local.wheelradius = 16.0
+	local.pi = 3.1415926535897932384626433832795 // :)
+	
+	// wheelarm: 	40
+	// rear radius: 10
+	// rear arm: 	106
+	
+	while(1)
+	{
+		local.speed = local.car.velocity * local.car.forwardvector
+	
+		// angular velocity should be chosen so that the lower part of the wheel doesn't move relative to the ground
+		// hence radius_wheel x angular_velocity = velocity_car where angular velocity is in radians
+		// so:
+		
+		local.ang_vel_rad = local.speed / local.wheelradius
+		local.ang_vel_deg = local.ang_vel_rad / local.pi * 180.0
+	
+		self rotateX local.ang_vel_deg
+		waitframe
+	}
+end
+
+rearrotate local.car:
+	local.wheelradius = 10.0
+	local.pi = 3.1415926535897932384626433832795 // :)
+	
+	// wheelarm: 	40
+	// rear radius: 10
+	// rear arm: 	106
+	
+	self.org.script_velocity = (0 0 0)
+	
+	while(1)
+	{
+		//println "velocity: " self.org.script_velocity
+		
+		local.start = self.org.origin
+		
+		local.vec = self.org.script_velocity
+		
+		local.dotvec = local.vec * $forklift.forwardvector
+		if(local.dotvec < 0)
+		{
+			//iprintln "reverse!"
+			
+			local.vec = -1.0 * local.vec
+			local.multiplier = -1
+		}
+		else
+		{
+			//iprintln "fwd"
+			local.multiplier = 1
+		}
+		
+		local.dir = (vector_toangles local.vec)[1]
+		
+		local.anglediff = waitthread getanglediff self.angles[1] local.dir
+		
+		//iprintln_noloc "PRE self angle: " self.angles[1] " targetangle: " local.dir " anglediff: " local.anglediff " velocity: " self.org.script_velocity
+		
+		if(local.anglediff > 90)
+		{
+			local.dir -= 180
+			local.anglediff = waitthread getanglediff self.angles[1] local.dir
+		}
+		else if(local.anglediff < -90)
+		{
+			local.dir += 180
+			local.anglediff = waitthread getanglediff self.angles[1] local.dir
+		}
+		
+		//iprintln_noloc "AFT self angle: " self.angles[1] " targetangle: " local.dir " anglediff: " local.anglediff " velocity: " self.org.script_velocity
+		
+		local.angles = self.angles
+		local.angles[1] += 0.25 * local.anglediff
+		self.angles = local.angles
+		
+		// test
+		local.tmp_angles = $forkliftrearwheelaxle.angles
+		local.tmp_angles[1] = local.angles[1]
+		$forkliftrearwheelaxle.angles = local.tmp_angles
+		local.tmp_org = $forkliftrearwheelaxle.origin
+		local.tmp_org[0] = self.org.origin[0]
+		local.tmp_org[1] = self.org.origin[1]
+		$forkliftrearwheelaxle.origin = local.tmp_org
+		
+		self.origin = self.org.origin
+		local.speed = local.multiplier * (vector_length self.org.script_velocity)
+	
+		// angular velocity should be chosen so that the lower part of the wheel doesn't move relative to the ground
+		// hence radius_wheel x angular_velocity = velocity_car where angular velocity is in radians
+		// so:
+		
+		local.ang_vel_rad = local.speed / local.wheelradius
+		local.ang_vel_deg = local.ang_vel_rad / local.pi * 180.0
+	
+		self rotateX local.ang_vel_deg
+		waitframe
+		local.ds = self.org.origin - local.start
+		self.org.script_velocity = local.ds * 20.0
+	}
+end
+
+smoothstop local.maxspeed:
+	local.speed = local.maxspeed
+	while(local.speed > 1.0)
+	{
+		local.speed = local.speed * 0.8
+		self moveForward 1000
+		self speed local.speed
+		self move
+		waitframe
+		self stop
+	}
+	self.speed = 0
+end
+
+smoothstart local.maxspeed:
+	local.speed = 0
+	while(local.speed < 0.99 * local.maxspeed)
+	{
+		local.speed+=2
+		self moveForward 1000
+		self speed local.speed
+		self move
+		waitframe
+		self stop
+	}
+end
+
+forkaction local.action local.nextnode:
+	switch(local.action)
+	{
+		liftnuke:
+			waitthread fork_action_liftnuke
+			break
+		lowerfork:
+			waitthread fork_action_lowerfork //local.nextnode
+			break	
+	}
+end
+
+fork_action_lowerfork:// local.nextnode:
+	//wait 0.5
+	
+	//$forklift rotateupto (vector_toangles (local.nextnode.origin - self.origin))
+	//$forklift time 1
+	//$forklift waitmove
+
+	//wait 0.5
+	
+	waitthread smoothstop self.speed
+	
+	$forkliftshaft unbind $forklift
+	
+	for(local.i = 1; local.i <= 10; local.i++)
+	{
+		$forkliftshaft.angles += (1 0 0)
+		waitframe
+	}
+	
+	wait 0.1
+	
+	$forkliftfork playsound fl_start
+	
+	$forkliftfork.org unbind $forkliftshaft
+	$forkliftfork.org moveDown 25.9
+	$forkliftfork.org speed 30
+	$forkliftfork.org waitmove
+	
+	$forkliftfork.org bind $forkliftshaft
+	$forkliftshaft bind $forklift
+	
+	wait 0.1
+end
+
+fork_action_liftnuke:
+	waitthread smoothstop self.speed
+
+	wait 1
+	
+	$forkliftshaft unbind $forklift
+	
+	waitframe
+	
+	$nuke glue $forkliftfork
+	//$nukeobject.bindorigin glue $nuke
+	
+	waitframe
+	
+	$forkliftfork playsound fl_start
+	
+	$forkliftfork.org unbind $forkliftshaft
+	$forkliftfork.org moveUp 25.9
+	$forkliftfork.org speed 30
+	$forkliftfork.org waitmove
+	$forkliftfork.org rotateX 1 // hack :|
+	
+	wait 0.1
+	
+	$forkliftfork.org bind $forkliftshaft
+	$forkliftshaft bind $forklift
+	
+	wait 0.1
+	
+	// tilt back
+	$forkliftshaft unbind $forklift
+	
+	for(local.i = 1; local.i <= 10; local.i++)
+	{
+		$forkliftshaft.angles -= (1 0 0)
+		waitframe
+	}
+	
+	$forkliftshaft bind $forklift
+	
+	wait 0.1
+	
+	self stop
+	
+	self time 2
+	
+	while(self.trigger.triggered != 1)
+		waitframe
+	
+	self playsound fl_start
+	
+	// drive backwards
+	local.speed = 0
+	local.time = 0
+	while(local.time <= 2.0)
+	{
+		local.speed+=2
+		self moveBackward 10
+		self speed local.speed
+		self move
+		waitframe
+		local.time += 0.05
+	}
+	
+	self playsound fl_stop
+	
+	// bremsen
+	while(local.speed > 4)
+	{
+		local.speed-=2
+		self moveBackward 2
+		self speed local.speed
+		self waitmove
+	}
+	
+	self.speed = 0
+	self stop
+	
+	level.nukeoutoftrain = 1
+end
+
+loadnukeintovan:
+	// prespawn the cam
+	local.cam = spawn func_camera origin $campath.origin
+	//local.cam watch $armorvan
+	local.cam lookat $camlook
+
+	wait 10.0
+
+	while(1)
+	{
+		local.t = $forklift.trigger.triggerer
+		if (isAlive local.t && local.t isTouching $vanloadtrigger)
+		{
+			break	
+		}
+		waitframe
+	}
+	
+	// bind the triggerer to the fork lift tight so he doesn't escape :)
+	local.t notsolid
+	local.t glue $forklift.dpos
+	local.t hide
+
+	local.cam follow $campath //$armorvan
+	local.cam speed 0.3
+	letterbox 1.0
+	cuecamera local.cam
+	freezeplayer
+	
+	//$nuke commanddelay 1.0 remove
+	$nukeobject commanddelay 1.0 remove
+	$nukeclippy remove
+	
+	while(level.forkdone != 1)
+	{
+		local.cam lookat $camlook
+		waitframe
+	}
+	
+	local.secs = 0
+	while(local.secs < 5.0)
+	{
+		local.cam lookat $camlook
+		waitframe
+		local.secs += 0.05
+	}
+	
+	clearletterbox 1.0
+	cueplayer
+	releaseplayer
+	
+	local.t solid
+	local.t unglue
+	local.t show
+end
+
+getanglediff local.organgle local.targetangle:
+	local.diffa = local.targetangle - local.organgle
+
+	if(abs local.organgle < 180)
+		local.organgletocenter = local.organgle * -1.0
+	else
+	{
+		if(local.organgle > 0)
+			local.organgletocenter = 360 - local.organgle
+		else
+			local.organgletocenter = (360 + local.organgle) * -1.0
+	}
+
+	if(abs local.targetangle < 180)
+		local.targetanglefromcenter = local.targetangle
+	else
+	{
+		if(local.targetangle > 0)
+			local.targetanglefromcenter = (360 - local.targetangle) * -1.0
+		else
+			local.targetanglefromcenter = 360 + local.targetangle
+	}
+	local.diffb = local.organgletocenter + local.targetanglefromcenter
+
+	if(abs local.diffa <= abs local.diffb)
+		local.diff = local.diffa
+	else
+		local.diff = local.diffb
+end local.diff
+
+block_disable local.num:
+	level.block_disabled[local.num] = 1
+	
+	if(level.block_ticking[local.num] != 1 && level.block_clear[local.num] != 1)
+	{
+		local.bombs = $("block" + local.num + "_bomb")
+		for(local.i = 1; local.i <= local.bombs.size; local.i++)
+			local.bombs[local.i] remove
+		
+		local.trigger = $("block" + local.num + "_trigger")
+		local.trigger remove
+	}
+end
+
+block_bomb local.num:
+	local.trigger = $("block" + local.num + "_trigger")
+	local.bombs = $("block" + local.num + "_bomb")
+	local.block =  $("block" + local.num)
+	local.soundent = local.bombs[1]
+	
+	for(local.i = 1; local.i <= local.bombs.size; local.i++)
+		local.bombs[local.i] show
+	
+	while(level.block_disabled[local.num] != 1)
+	{	
+		level.block_ticking[local.num] = 0
+
+		while(level.block_disabled[local.num] != 1)
+		{
+			local.trigger waittill trigger
+			
+			if(parm.other.dmteam == allies)
+			{
+				local.t = parm.other
+				local.time = 0.0
+				local.t stopwatch 2.0
+				while(level.block_disabled[local.num] != 1 && local.time <= 2.0 && isAlive local.t && local.t.useheld == 1 && (local.t waitthread checkvectorsee local.trigger.origin 0.6 128))
+				{
+					waitframe
+					local.time += 0.05	
+				}
+				local.t stopwatch 0.0
+				if(local.time >= 2.0)
+					break
+			}	
+			waitframe
+		}
+		
+		if(level.block_disabled[local.num] == 1)
+		{
+			break
+		}
+		
+		level.block_ticking[local.num] = 1
+		local.planter = parm.other
+		
+		for(local.i = 1; local.i <= local.bombs.size; local.i++)
+			local.bombs[local.i] model local.bombs[local.i].bombmodel
+		
+		local.planter playsound dfr_objective_o
+		//local.planter stopwatch 15
+		
+		iprintlnbold_noloc "A Bomb has been planted!"
+		
+		local.defused = 0
+		//local.soundent loopsound blockbombtick
+		
+		thread bombsound local
+		
+		// defuse time
+		thread defuse local
+		local.defthread = parm.previousthread
+		
+		local.time = 0
+		while(local.time <= 15 && local.defused != 1)
+		{
+			waitframe
+			local.time+= 0.05
+		}
+		
+		if(local.defthread)
+			local.defthread.terminate = 1
+		
+		//local.soundent stoploopsound blockbombtick
+		
+		if(local.defused != 1)
+		{
+			// boom!
+			local.bombs[1] playsound big_explosion
+			//local.bombs[1] light 1 0.5 0.5 128 // test
+			
+			radiusdamage (local.bombs[1].origin + (0 0 80)) 400 300
+							
+			for(local.i = 1; local.i <= local.bombs.size; local.i++)
+			{
+				local.bombs[local.i] hide
+				local.bombs[local.i] notsolid
+				local.bombs[local.i] commanddelay 2 remove
+			}
+			
+			local.trigger remove
+			
+			if($("block" + local.num).explosiontype == "fly")
+			{
+				local.block.rotatedbbox = 1
+				
+				local.fx = spawn effectentity model emitters/explosion_tank.tik origin local.bombs[1].origin
+				local.fx anim start
+				local.fx commanddelay 2 remove
+			
+				thread block_fly local.block
+				
+				wait 1.0
+			}
+			else
+			{
+				local.superfx = spawn mw_fx/concreteboom.tik origin local.bombs[1].origin
+				local.superfx anim start
+				local.superfx commanddelay 10 remove
+				
+				if($("block" + local.num + "_broken")[1].vanextradelay == 1)
+				{
+					local.fx = spawn effectentity model emitters/explosion_tank.tik origin local.bombs[1].origin
+					local.fx anim start
+					local.fx commanddelay 2 remove
+				}
+				else
+				{
+					local.fx = spawn emitters/explosion_bombwall.tik origin local.bombs[local.bombs.size].origin
+					local.fx anim start
+					local.fx commanddelay 2 remove
+				}
+				
+				local.block remove
+				thread block_explode local.num
+				
+				wait 1.5
+				
+				if($("block" + local.num + "_broken")[1].vanextradelay == 1)
+					wait 4
+			}
+			
+			level.block_clear[local.num] = 1
+			break
+		}
+		else
+		{
+		//	local.planter stopwatch 0
+			iprintlnbold_noloc "A Bomb has been disarmed!"
+		}
+	}
+end
+
+bombsound local.pt:
+	local.pt.soundent loopsound	dockbombtick //blockbombtick
+	while(local.pt.time <= 10.0 && local.pt.defused != 1)
+		waitframe
+	
+	local.pt.soundent stoploopsound dockbombtick //blockbombtick
+	
+	if(local.pt.defused != 1)
+	{
+		local.pt.soundent loopsound final_countdown //blockbombfasttick
+		
+		while(local.pt.time <= 15.0 && local.pt.defused != 1)
+			waitframe
+			
+		local.pt.soundent stoploopsound final_countdown //blockbombfasttick
+	}
+end
+
+block_fly local.block:
+	local.block notsolid
+
+	local.speedmult = 3.5
+	
+	local.block physics_on
+	local.block gravity 0.5
+	local.block physics_velocity ((local.block.target.origin - local.block.origin) * local.speedmult)
+	
+	local.avel = -60
+	local.touches = 0
+	while(local.touches <= 6)
+	{
+		local.block rotateY local.avel
+		local.block waittill touch
+		if(parm.other != $world)
+		{
+			parm.other damage local.block 500 local.block (0 0 0) (0 0 0) (0 0 0) 0 1 explosion -1	
+		}
+		local.avel = local.avel * 0.75
+		local.touches++
+	}
+	local.block rotateY 0
+	local.block stop
+	
+	wait 0.25
+	
+	local.block physics_off
+end
+
+block_explode local.num:
+	for(local.i = 1; local.i <= $("block" + local.num + "_broken").size; local.i++)
+	{
+		local.broken = $("block" + local.num + "_broken")[local.i]
+		local.broken show
+		if(local.broken.notsolid != 1)
+			local.broken solid
+	}
+	
+	local.chunks = $("block" + local.num + "_chunk")
+	//local.delay = 0
+	for(local.i = 1; local.i <= local.chunks.size; local.i++)
+	{
+		local.chunk = local.chunks[local.i]
+		local.chunk notsolid
+		local.chunk show
+		local.chunk thread block_chunkfly //local.delay
+		//local.delay += 0.1
+	}
+end
+
+block_chunkfly local.delay:
+	//wait local.delay
+
+	if(self.pause)
+		wait 0.25
+
+	local.fx = spawn mw_fx/concjibs.tik
+	local.fx glue self
+	local.fx anim start
+
+	//self show
+	//self notsolid
+	self physics_on 1
+	
+	self thread block_chunkrotation
+	self thread block_chunkcollision
+	
+	self gravity 0.5
+	self physics_velocity ((self.target.origin - self.origin) * 2.0)
+	self playsound chunkbig
+	
+	if(self.longfly == 1)
+		wait 4
+		
+	wait 3
+	
+	while(self.collided != 1)
+		waitframe
+	
+	// sink into ground
+	self.sinking = 1
+	
+	self physics_off
+	self movedown 100
+	self speed 40
+	self thread delayremove 10
+	local.fx thread delayremove 10
+	self waitmove
+	self remove
+	local.fx remove
+end
+
+delayremove local.secs:
+	wait local.secs
+	if(self)	
+		self remove
+end
+
+block_chunkcollision:	
+	while(self && self.sinking != 1)
+	{
+		self waittill touch
+		//println "chunk touched: " parm.other.classname
+		if(parm.other != $world && parm.other != $armorvan)
+			parm.other damage self 500 self (0 0 0) (0 0 0) (0 0 0) 0 1 explosion -1
+		self playsound chunksmall
+		self.collided = 1
+		wait 0.5
+	}
+end
+
+block_chunkrotation:
+	for(local.i = 1; local.i <= 3; local.i++)
+		local.avel[local.i] = (randomfloat 2 - 1) * 400.0
+	
+	local.min = 5
+	
+	while(self.collided != 1)
+	{
+		self rotateX local.avel[1]
+		self rotateY local.avel[2]
+		self rotateZ local.avel[3]
+		if(abs local.avel[1] <= local.min && abs local.avel[2] <= local.min && abs local.avel[3] <= local.min)
+			break
+			
+		waitframe
+		
+		for(local.i = 1; local.i <= 3; local.i++)
+			local.avel[local.i] = local.avel[local.i] * 0.95
+	}
+	self rotateX 0
+	self rotateY 0
+	self rotateZ 0
+end
+
+defuse local.mainthread:
+	while(local.terminate != 1)
+	{
+		local.mainthread.trigger waittill trigger
+		//iprintln "def trigger"
+		if(local.terminate != 1)
+		{
+			if(parm.other.dmteam == axis)
+			{
+				// start defuse
+				local.defuser = parm.other
+				local.defuser stopwatch 2
+				//iprintln "starting defuse"
+				local.time = 0
+				while(local.terminate != 1 && local.time <= 2.0 && isAlive local.defuser && local.defuser.useheld == 1 && (local.defuser waitthread checkvectorsee local.mainthread.trigger.origin 0.6 128))
+				{
+					waitframe
+					local.time += 0.05	
+				}
+				local.defuser stopwatch 0
+				if(local.time >= 2.0)
+				{
+					//iprintln "defuse success"
+					local.defuser playsound den_diffused_d
+					local.mainthread.defused = 1
+					for(local.i = 1; local.i <= local.mainthread.bombs.size; local.i++)
+					{
+						local.bomb =  local.mainthread.bombs[local.i]
+						local.bomb model local.bomb.pulsemodel
+					}
+				}
+				//else
+				//	iprintln "defuse failed"
+			}
+		}
+	}
+end
+
+checkvectorsee local.dest local.mindot local.maxdist:
+	local.vec = local.dest - self.origin
+	local.dist = vector_length local.vec
+	if(local.dist < local.maxdist)
+	{
+		local.nvec = local.vec * (1.0 / local.dist)
+		local.dotvec = self.forwardvector * local.nvec
+		if(local.dotvec > local.mindot)
+			end 1
+	}
+end 0
+
+vanglue local.van:
+	while(1)
+	{
+		self.origin = local.van.origin + local.van.velocity * 0.05
+		self.angles = local.van.angles
+		waitframe	
+	}
+end
+
+vanclosedoor:
+	// rotate back to (0 0 0)
+	
+	if(self.angles[1] == 90)
+	{
+		for(local.yaw = 90; local.yaw >= 0; local.yaw-=9)
+		{
+			self.angles = (0 local.yaw 0)
+			waitframe
+		}
+	}
+	else
+	{
+		for(local.yaw = 270; local.yaw <= 360; local.yaw+=9)
+		{
+			self.angles = (0 local.yaw 0)
+			waitframe
+		}
+	}	
+	self remove
+end
+
+armorvan:
+	level.vancurrentblock = 0
+
+	 //origin (self.origin + (0 0 32)) angles (0 90 0)
+	//self.smoke1 attach self tire_spew_back_right 1
+	//self.smoke2 = spawn mw_fx/tiresmoke.tik //origin (self.origin + (0 0 32)) angles (0 90 0)
+	//self.smoke2 attach self tire_spew_back_left 1
+
+	// close doors
+	$vandoorleft waitthread vanclosedoor
+	$vandoorright waitthread vanclosedoor
+
+	for(local.i = 1; local.i <= $vanlite_brake.size; local.i++)
+	{
+		local.thing = spawn script_model model "fx/dummy.tik"
+		local.thing notsolid
+		local.thing thread vanglue self
+		local.light = spawn script_model model "mw_fx/redflare.tik" origin $vanlite_brake[local.i].origin
+		local.light notsolid
+		local.light hide
+		local.light rotateX 1 // hack :|
+		local.light light 1 0 0 16
+		local.light lightOff
+		local.light bind local.thing
+		self.brakelites[local.i] = local.light
+	}
+	
+	for(local.i = 1; local.i <= $vanlite_reverse.size; local.i++)
+	{
+		//local.thing = spawn script_model model "fx/dummy.tik"
+		//local.thing notsolid
+		//local.thing thread vanglue self
+		local.light = spawn script_model model "mw_fx/whiteflare.tik" origin $vanlite_reverse[local.i].origin
+		local.light notsolid
+		local.light hide
+		local.light rotateX 1 // hack :|
+		local.light light 1 1 1 16
+		local.light lightOff
+		local.light bind local.thing
+		self.reverselites[local.i] = local.light
+	}
+	
+	self.smoke1 = spawn mw_fx/tiresmoke.tik origin $vansmokespot.origin
+	self.smoke1 bind local.thing
+	
+	self.maxspeed = 300
+	self vehiclespeed self.maxspeed
+	self turnrate 50
+	self skidding 0 // test
+	self steerinplace 0 // test
+	self vehicleroll -30 30 0.5 // test
+	self setsoundparameters 0 0.30 self.maxspeed 1
+	
+	//thread vanspeed
+	$vandrivetrigger nottriggerable
+	$vandrivetrigger.rotatedbbox = 1
+	$vandrivetrigger notsolid
+	$vandrivetrigger bind local.thing
+	thread vanstopforallies $vandrivetrigger
+	thread block_bomb 2
+
+	self.stopped = 1
+	
+	// initial ride up to t-juncion
+	thread vandoblocks 1 4
+	
+	while(level.block_clear[4] != 1)
+		waitframe
+	
+	level.vancurrentblock = 4
+	
+	// now activate bombs 5 and 8
+	thread block_bomb 5
+	thread block_bomb 8
+	
+	while(1)
+	{
+		if (level.block_clear[5] == 1)
+		{
+			// disable planting of bomb #8
+			waitthread block_disable 8
+			local.path = 1
+			break
+		}
+		else if(level.block_clear[8] == 1)
+		{
+			// disable planting of bomb #5
+			waitthread block_disable 5
+			local.path = 2
+			break
+		}
+		waitframe
+	}
+	
+	while(self.driving)
+		waitframe
+		
+	if(local.path == 1)
+	{
+		thread spawns_drive_right
+		thread block_bomb 6
+		waitthread vandoblocks 5 7
+	}
+	else
+	{
+		thread spawns_drive_left
+		thread block_bomb 9
+		waitthread vandoblocks 8 10
+	}
+	
+	teamwin allies
+end
+
+vandoblocks local.begin local.end:
+	for(local.i = local.begin; local.i <= local.end; local.i++)
+	{
+		level.vancurrentblock = local.i
+		
+		local.newblocknum = local.i + 2
+		if(local.newblocknum <= local.end)
+			thread block_bomb (local.i + 2)
+		
+		if($("vanpath" + local.i))
+		{
+			local.path = $("vanpath" + local.i)
+			
+			if(self.stopped)
+			{
+				self.smoke1 commanddelay 0.5 anim start
+				//self.smoke2 commanddelay 0.5 anim start
+				self.smoke1 commanddelay 1.5 anim stop
+				//self.smoke2 commanddelay 1.5 anim stop
+			}
+			self.driving = 1
+			self.drivespeed = self.maxspeed
+			self drive local.path self.maxspeed 20 64 200 //120
+			
+			thread vancheckblocked local.path $("vanpath" + (local.i - 1))
+			local.blockedthread = parm.previousthread
+			
+			while(1)
+			{
+				self waittill drive
+				if(local.blockedthread.safemode != 1)
+					break
+			}
+			
+			local.blockedthread.terminate = 1
+			
+			if(local.i == local.end || level.block_clear[(local.i + 1)] != 1)
+			{
+				self.stopped = 1
+				self.driving = 0
+				self waitthread brakelightson
+				self stop
+				
+				if !(local.path.nofullstop)
+				{
+					wait 0.50			
+					self fullstop
+				}
+				
+				wait 0.10
+				self waitthread brakelightsoff
+				
+				if($("vanpath" + local.i + "_idle"))
+				{
+					//self stop
+					
+					wait 0.4
+					
+					local.path = $("vanpath" + local.i + "_idle")
+					
+					if(local.path.reverse)
+					{
+						self waitthread revlightson
+						local.speed = -0.1 * self.maxspeed
+						local.accel = 5
+					}
+					else
+					{
+						self.driving = 1
+						local.speed = self.maxspeed
+						local.accel = 20
+					}
+						
+					//local.smoke1 anim start
+					//local.smoke2 anim start
+					//local.smoke1 commanddelay 1 anim stop
+					//local.smoke2 commanddelay 1 anim stop
+					self.drivespeed = local.speed
+					self drive local.path local.speed local.accel 64 200 //120	 
+					self waittill drive
+					self.driving = 0
+					self waitthread brakelightson
+					self waitthread revlightsoff
+					self stop
+					wait 0.50
+					self fullstop
+					wait 0.10
+					self waitthread brakelightsoff
+				}
+				
+				if(local.i < local.end)
+				{
+					while(level.block_clear[(local.i + 1)] != 1)
+						wait 0.5
+				}
+			}
+			else
+				self.stopped = 0
+		}
+		else if (local.i + 1 <= local.end)
+		{
+			while(level.block_clear[(local.i + 1)] != 1)
+				wait 0.5
+		}
+	}
+end
+
+vancheckblocked local.path: // local.prevpath:
+	while(local.terminate != 1)
+	{
+		local.start = self.origin
+		wait 0.50
+		local.velocity = (self.origin - local.start) * 2.0
+		if(local.velocity * self.forwardvector < 0.01)
+		{
+			println "fan is blocked, doing failsafe"
+			local.safemode = 1
+			
+			self fullstop
+			
+			wait 1.0
+			
+			// drive on
+			self drive local.path self.maxspeed 64 200
+			local.safemode = 0
+			
+			wait 0.20
+		}
+	}	
+end
+
+vanstopforallies local.trig:
+	while(1)
+	{
+		while(self.driving == 1)
+		{
+			for(local.i = 1; local.i <= $player.size; local.i++)
+			{
+				local.p = $player[local.i]
+				// not completely bug free
+				if(isAlive local.p && local.p.dmteam[1] == l && local.p isTouching local.trig)
+				{
+					local.slowspeed = 5
+					
+					//self modifydrive local.slowspeed 64 200 //120
+					//iprintln_noloc "modifydrive: " local.slowspeed
+					//iprintln_noloc "toot toot"
+					self playsound van_toot
+					local.stupidguy = local.p
+					while(local.stupidguy != NIL && isAlive local.stupidguy && local.stupidguy.dmteam == allies && local.stupidguy isTouching local.trig)
+						waitframe
+						
+					/*
+					if(self.driving)
+					{
+						self modifydrive self.drivespeed 64 200 //120
+						//iprintln_noloc "modifydrive: " self.drivespeed
+					}
+					*/
+				}
+			}
+			waitframe
+		}
+		waitframe
+	}
+end
+
+revlightson:
+	for(local.i = 1; local.i <= self.reverselites.size; local.i++)
+	{
+		self.reverselites[local.i] lightOn
+		self.reverselites[local.i] show
+	}
+end
+
+revlightsoff:
+	for(local.i = 1; local.i <= self.reverselites.size; local.i++)
+	{
+		self.reverselites[local.i] lightOff
+		self.reverselites[local.i] hide
+	}
+end
+
+
+brakelightson:
+	for(local.i = 1; local.i <= self.brakelites.size; local.i++)
+	{
+		self.brakelites[local.i] lightOn
+		self.brakelites[local.i] show
+	}
+end
+
+brakelightsoff:
+	for(local.i = 1; local.i <= self.brakelites.size; local.i++)
+	{
+		self.brakelites[local.i] lightOff
+		self.brakelites[local.i] hide
+	}
+end
+
+vanspeed:
+	while(1)
+	{
+		local.startyaw = self.angles[1]
+		waitframe
+		local.ang_vel = (local.startyaw - self.angles[1]) * 20.0
+		println "ang vel: " local.ang_vel
+		self vehiclespeed (self.maxspeed / (1 + 0.05 * (abs local.ang_vel)))
+	}
+end
+
+setobjcvars local.allied1 local.allied2 local.allied3 local.axis1 local.axis2 local.axis3 local.delay:
+	if(local.delay != NIL)
+		wait local.delay
+
+	// set scoreboard messages
+	setcvar "g_obj_alliedtext1" local.allied1
+	setcvar "g_obj_alliedtext2" local.allied2
+	setcvar "g_obj_alliedtext3" local.allied3
+	setcvar "g_obj_axistext1" local.axis1
+	setcvar "g_obj_axistext2" local.axis2
+	setcvar "g_obj_axistext3" local.axis3
+end
+
+objective local.team local.long local.delay:
+	if(local.delay != NIL)
+		wait local.delay
+
+	// broadcast the new objective to all team members
+	for(local.i = 1; local.i <= $player.size; local.i++)
+	{
+		local.p = $player[local.i]
+		if(local.p.dmteam == local.team)
+		{
+			local.p iprint "A new objective has been added!" 1
+			local.p commanddelay 1.0 iprint local.long
+		}
+	}
+end
+
+checksqdist local.vec1 local.vec2 local.maxsqdist:
+	// returns true when distance between vec1 and vec2
+	// is smaller than the square root of maxsqdist
+	
+	local.vec = local.vec2 - local.vec1
+	local.sqdist = local.vec * local.vec
+end (local.sqdist < local.maxsqdist)
+
+/*
+stopwatchadd local.secs:
+	if(self.stopwatcharraynum == NIL)
+	{
+		self.stopwatcharraynum = 1
+		thread stopwatchhandler
+		self.stopwatchhandler = parm.previousthread
+	}
+	else
+	{
+		self.stopwatcharraynum++
+		if !(self.stopwatchhandler)
+		{
+			thread stopwatchhandler
+			self.stopwatchhandler = parm.previousthread
+		}
+	}
+	
+	local.sw = spawn listener
+	local.sw.starttime = level.time
+	local.sw.duration = local.secs
+	
+	self.stopwatcharray[self.stopwatcharraynum] = local.sw
+end
+
+stopwatchhandler:
+	waitframe
+	
+	for(local.i = 1; local.i <= self.stopwatchhandlerarraynum; local.i++)
+	{
+		local.sw = self.stopwatcharray[local.i]
+		local.ticks = (local.sw.starttime + local.sw.duration - level.time)
+		self stopwatch local.ticks
+		while(
+		wait local.ticks
+	}
+end
+*/
+sounds:
+	local.master = spawn ScriptMaster
+
+	local.master aliascache jeep_snd_idle sound/vehicle/veh_jeep_idle.wav soundparms 0.5 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_run sound/vehicle/veh_jeep_move.wav soundparms 0.8 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	//local.master aliascache jeep_snd_revup sound/vehicle/veh_jeep_start.wav soundparms 1.2 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_revup sound/vehicle/veh_track_revup.wav soundparms 0.1 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_revdown sound/vehicle/veh_jeep_revdown.wav soundparms 1.0 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_shift1 sound/vehicle/veh_jeep_shiftin.wav soundparms 1.0 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_shift2 sound/vehicle/veh_jeep_shiftout.wav soundparms 1.0 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_on sound/vehicle/veh_jeep_start.wav soundparms 1.0 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_start sound/vehicle/veh_jeep_on.wav soundparms 1.0 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_off sound/vehicle/veh_jeep_off.wav soundparms 1.5 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_stop sound/vehicle/veh_jeep_off.wav soundparms 1.5 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_snd_doorclose sound/mechanics/DoorJeepClose_02.wav soundparms 1.2 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_tread_snd_dirt sound/vehicle/veh_tread_grass.wav soundparms 0.28 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_tread_snd_stone sound/vehicle/veh_tread_grass.wav soundparms 0.28 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_tread_snd_grass sound/vehicle/veh_tread_grass.wav soundparms 0.28 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_tread_snd_wood sound/vehicle/veh_tread_grass.wav soundparms 0.28 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_tread_snd_mud sound/vehicle/veh_tread_grass.wav soundparms 2.8 0.0 1.0 0.0 800 4000 auto loaded maps "obj dm"
+	local.master aliascache jeep_vehicle_crash sound/null.wav soundparms 0.7 0.4 1.0 0.5 100 1600 auto loaded maps "obj dm"
+	
+	local.master aliascache van_toot sound/modernwarfare/vehicle/horn.wav soundparms 4.2 0.0 1.0 0.0 800 4000 item loaded maps "obj dm"
+	
+	local.master aliascache fl_start sound/modernwarfare/vehicle/forklift_start.wav soundparms 2.0 0.0 0.85 0.0 800 4000 item loaded maps "obj dm"
+	local.master aliascache fl_stop sound/modernwarfare/vehicle/forklift_stop.wav soundparms 2.5 0.0 0.85 0.0 800 4000 item loaded maps "obj dm"
+	
+	local.i = 0
+	for(local.pitch = 0.9; local.pitch <= 1.3; local.pitch += 0.02; local.i++)
+		local.master aliascache ("fl_drive_p" + local.i) sound/modernwarfare/vehicle/forklift_drive.wav soundparms 1.5 0.0 local.pitch 0.0 800 4000 auto loaded maps "obj dm"
+	
+	local.i = 0
+	for(local.pitch = 1.25; local.pitch >= 0.25; local.pitch -= 0.1; local.i++)
+		local.master aliascache ("train_p" + local.i) sound/modernwarfare/vehicle/train.wav soundparms 3.0 0.0 local.pitch 0.0 1200 8000 item loaded maps "obj dm"
+	
+	local.master aliascache train_brake sound/modernwarfare/vehicle/train_brake.wav soundparms 0.8 0.0 0.5 0.0 800 4000 weapon loaded maps "obj dm"
+	local.master aliascache train_door sound/mechanics/DoorRailcarOpen_01.wav soundparms 1.0 0.0 1.0 0.0 160 1600 item loaded maps "obj dm"
+	
+	local.master aliascache chunkbig1 sound/weapons/explo/Explo_StoneMed1.wav soundparms 0.6 0.4 1.0 0.4 2000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunkbig2 sound/weapons/explo/Explo_StoneMed2.wav soundparms 0.6 0.4 1.0 0.4 2000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunkbig3 sound/weapons/explo/Explo_StoneMed1.wav soundparms 0.6 0.4 1.0 0.4 2000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunksmall4 sound/mechanics/Obj_BreakStoneSml_01.wav soundparms 0.6 0.4 1.0 0.4 1000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunksmall5 sound/mechanics/Obj_BreakStoneSml_02.wav soundparms 0.6 0.4 1.0 0.4 1000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunksmall6 sound/mechanics/Obj_BreakStoneSml_03.wav soundparms 0.6 0.4 1.0 0.4 1000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunksmall7 sound/mechanics/Obj_BreakStoneSml_04.wav soundparms 0.6 0.4 1.0 0.4 1000 8000 auto loaded maps "obj dm"
+	local.master aliascache chunksmall8 sound/mechanics/Obj_BreakStoneSml_01.wav soundparms 0.6 0.4 1.0 0.4 1000 8000 auto loaded maps "obj dm"
+	
+	local.master alias nukexplode sound/weapons/explo/Explo_Hallway1.wav soundparms 2.0 0.5 0.7 0.6 20000 100000 weapon streamed maps "obj dm"
+	local.master alias alarm_siren sound/mechanics/Mec_Alarm_10.wav soundparms 4.0 0.0 1.0 0.0 80000 120000 item streamed maps "obj dm "
+	
+	//local.master aliascache blockbombtick sound/items/Item_Timer_01.wav soundparms 1.0 0.0 1.0 0.0 10000 10000 local loaded maps "obj dm "
+	local.master aliascache dockbombtick sound/modernwarfare/fasttick.wav soundparms 1.0 0.0 1.0 0.0 10000 10000 local loaded maps "obj dm "
+	
+	/*
+	local.master aliascache amb_sea sound/modernwarfare/ambience/dock.mp3 soundparms 70.0 0.0 1.0 0.0 3500 7000 item loaded maps "obj dm "
+	local.master aliascache amb_station sound/modernwarfare/ambience/miami.mp3 soundparms 70.0 0.0 1.0 0.0 3500 7000 item loaded maps "obj dm "
+	local.master aliascache amb_city sound/modernwarfare/ambience/miami.mp3 soundparms 70.0 0.0 1.0 0.0 3500 7000 item loaded maps "obj dm "
+	*/
+end

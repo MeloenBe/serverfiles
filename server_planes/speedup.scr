@@ -1,0 +1,21 @@
+main local.speed local.player:
+
+	if ( !(isAlive local.player) || local.player == NIL || local.player == NULL)
+		end	
+
+	local.speed = waitexec global/strings.scr::split_line local.speed 1 "-"
+
+	self.speed = int local.speed[1][1]
+	local.player thread speedup local.speed[1][2] 
+end
+
+speedup local.speed:
+
+	local.speed = int local.speed
+
+	while(self.speed < local.speed && isAlive self && self != NULL)
+	{
+		self.speed += self.acceleration
+		waitframe
+	}
+end

@@ -1,0 +1,55 @@
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "ALLIES:Investigate" 
+setcvar "g_obj_alliedtext2" "Axis activity near"
+setcvar "g_obj_alliedtext3" "Temple of Anubis"
+setcvar "g_obj_axistext1" "AXIS:..If it wasnt"
+setcvar "g_obj_axistext2" "for those pesky"
+setcvar "g_obj_axistext3" "Allies...."
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/anubis1.tga" 
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+$world farplane_color "0.452941 0.452941 0.452941"
+level.fogplane = 9000 
+$world farplane level.fogplane
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+level.script = maps/dm/anubis.scr
+exec global/ambient.scr mohdm7
+exec global/door_locked.scr::lock
+
+
+ 
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Anubis"
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-3266.96 422.47 -199.88 103.24" "2125.10 1254.13 -1083.22 83.70" 
+end
+
+//-----------------------------------------------------------------------------

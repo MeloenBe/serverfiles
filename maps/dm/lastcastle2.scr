@@ -1,0 +1,309 @@
+// The Last Castle - DM, TDM, RBM
+// Version 2
+// Created By Mark Heard - Obersturmfuhrer Reichsmann
+// July 2002
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "The Last Castle"
+setcvar "g_obj_alliedtext2" "Created by:"
+setcvar "g_obj_alliedtext3" "Obersturmfuhrer Reichsmann"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "lastcastle2"
+
+exec global/exploder.scr
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+//----------------------------------------------------------------
+// PRESPAWN
+//----------------------------------------------------------------
+
+level waittill prespawn
+
+exec global/DMprecache.scr
+exec global/bomber.scr
+exec global/crate.scr::item_crate
+exec global/crate.scr::explosive_crate
+exec global/ambient.scr lastcastle2
+
+level.script = maps/dm/lastcastle2.scr
+
+//----------------------------------------------------------------
+// SPAWN
+//----------------------------------------------------------------
+
+level waittill spawn
+
+
+	level.squadmaker_areaname = "in Last Castle"
+
+fadein 2 0 0 0 1
+
+level.armorydoorpos = 0
+
+thread alarm_setup
+thread armory_switch1
+thread armory_switch2
+thread radioroom_switch
+
+$speaker1 loopsound credits1
+
+thread airstrike
+
+end
+
+//-----------------------------------------------------------------
+
+airstrike:
+
+$radio_airstrike_trigger waittill trigger
+
+$speaker2 playsound fail_artillery
+iprintlnbold_noloc "The Allies have called in air support!"
+
+	local.radio = spawn script_model
+	local.radio model "miscobj/radio_military.tik"
+	local.radio.origin = $radio_airstrike.origin
+        local.radio.angles = $radio_airstrike.angles
+	local.radio.targetname = radio_airstrike_used
+	$radio_airstrike remove
+	$radio_airstrike_trigger remove
+
+wait 5
+thread air_attack
+
+end
+
+//----------------------------------------------------------------
+
+air_attack:
+
+exec global/bomber.scr::bomb 10
+exec global/bomber.scr::bomb 11
+exec global/bomber.scr::bomb 12
+exec global/bomber.scr::bomb 15
+wait 1
+exec global/bomber.scr::bomb 13
+exec global/bomber.scr::bomb 14
+exec global/bomber.scr::bomb 16
+wait (randomfloat(10) + 15)
+
+goto air_attack
+
+end
+
+//-----------------------------------------------------------------
+
+radioroom_switch:
+
+$radio_room_trigger waittill trigger
+
+$radio_room_switch playsound door_metal_locked_clue
+$radio_room_switch anim turn
+
+goto radioroom_switch
+
+end
+
+//----------------------------------------------------------------
+
+armory_switch1:
+
+//armorydoorpos can be 0=door closed, 1=door in motion, 2=door open
+$armorydoor_trigger1 waittill trigger
+
+while (level.armorydoorpos == 1)
+	{
+	wait .1
+	}
+
+if (level.armorydoorpos == 0)
+	{
+	level.armorydoorpos = 1
+	$armorydoor_switch1 anim on
+	$armorydoor_switch2 anim on
+	$armorydoor_switch1 playsound door_metal_locked_clue
+	$armorydoor_switch2 playsound door_metal_locked_clue
+	trigger $armorydoor_trigger3
+	level.armorydoorpos = 2
+	goto armory_switch1
+	}
+
+if (level.armorydoorpos == 2)
+	{
+	level.armorydoorpos = 1
+	$armorydoor_switch1 anim off
+	$armorydoor_switch2 anim off
+	$armorydoor_switch1 playsound door_metal_locked_clue
+	$armorydoor_switch2 playsound door_metal_locked_clue
+	trigger $armorydoor_trigger3
+	level.armorydoorpos = 0
+	goto armory_switch1
+	}
+
+println "Failed level.armorydoorpos check on armory_switch1! level.armorydoorpos=" level.armorydoorpos
+
+end
+
+//----------------------------------------------------------------
+
+armory_switch2:
+
+//armorydoorpos can be 0=door closed, 1=door in motion, 2=door open
+$armorydoor_trigger2 waittill trigger
+
+while (level.armorydoorpos == 1)
+	{
+	wait .1
+	}
+
+if (level.armorydoorpos == 0)
+	{
+	level.armorydoorpos = 1
+	$armorydoor_switch2 anim on
+	$armorydoor_switch1 anim on
+	$armorydoor_switch2 playsound door_metal_locked_clue
+	$armorydoor_switch1 playsound door_metal_locked_clue
+	trigger $armorydoor_trigger3
+	level.armorydoorpos = 2
+	goto armory_switch2
+	}
+
+if (level.armorydoorpos == 2)
+	{
+	level.armorydoorpos = 1
+	$armorydoor_switch2 anim off
+	$armorydoor_switch1 anim off
+	$armorydoor_switch2 playsound door_metal_locked_clue
+	$armorydoor_switch1 playsound door_metal_locked_clue
+	trigger $armorydoor_trigger3
+	level.armorydoorpos = 0
+	goto armory_switch2
+	}
+
+println "Failed level.armorydoorpos check on armory_switch2! level.armorydoorpos=" level.armorydoorpos
+
+end
+
+//----------------------------------------------------------------
+
+perimeterbreached:
+	//called by BSP
+	 local.player = parm.other
+	 if ( (local.player.dmteam != "allies") || (level.perimeter_breached == 1) )
+		{
+		end
+		}
+	 iprintlnbold_noloc "The Allies have reached the radio room!"
+	 level.perimeter_breached = 1 
+end
+
+//----------------------------------------------------------------
+
+alarm_setup:
+
+level.alarm = 0
+$alarm_switch anim turnoff
+
+goto alarm_wait
+
+//----------------------------------------------------------------
+
+alarm_wait:
+
+$alarm_trigger waittill trigger
+
+if (level.alarm == 0)
+{
+	$alarm_switch anim turnon
+	$alarm_trigger playsound alarm_switch
+	iprintlnbold_noloc "The Alarm has been activated!"
+	level.alarm = 1
+	thread alarm_sound_loop
+	goto alarm_wait
+}
+else
+if (level.alarm == 1)
+{
+	$alarm_switch anim turnoff
+	$alarm_trigger playsound alarm_switch
+	iprintlnbold_noloc "Someone finally turned of that damn bell!"
+	level.alarm = 0
+	goto alarm_wait
+}
+else
+println "There is a problem with the alarm! Alarm system terminated!"
+iprintlnbold_noloc "There is a problem with the alarm! Alarm system terminated!"
+end
+
+//----------------------------------------------------------------
+
+alarm_sound_loop:
+
+$alarm_bell1 loopsound alarmbell
+$alarm_bell2 loopsound alarmbell
+$alarm_bell3 loopsound alarmbell
+$alarm_bell4 loopsound alarmbell
+$alarm_bell5 loopsound alarmbell
+$alarm_bell6 loopsound alarmbell
+$alarm_bell7 loopsound alarmbell
+$alarm_bell8 loopsound alarmbell
+$alarm_bell9 loopsound alarmbell
+$alarm_bell10 loopsound alarmbell
+$alarm_bell11 loopsound alarmbell
+$alarm_bell12 loopsound alarmbell
+$alarm_bell13 loopsound alarmbell
+$alarm_bell14 loopsound alarmbell
+$alarm_bell15 loopsound alarmbell
+$alarm_bell16 loopsound alarmbell
+$alarm_bell17 loopsound alarmbell
+
+while (level.alarm == 1)
+{
+	wait .1
+}
+
+$alarm_bell1 stoploopsound
+$alarm_bell2 stoploopsound
+$alarm_bell3 stoploopsound
+$alarm_bell4 stoploopsound
+$alarm_bell5 stoploopsound
+$alarm_bell6 stoploopsound
+$alarm_bell7 stoploopsound
+$alarm_bell8 stoploopsound
+$alarm_bell9 stoploopsound
+$alarm_bell10 stoploopsound
+$alarm_bell11 stoploopsound
+$alarm_bell12 stoploopsound
+$alarm_bell13 stoploopsound
+$alarm_bell14 stoploopsound
+$alarm_bell15 stoploopsound
+$alarm_bell16 stoploopsound
+$alarm_bell17 stoploopsound
+
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-1816.87 -1098.36 1040.13 0.17" "1581.53 1928.87 1041.31 -91.53" 
+end
+     
+//---------------------------------------------------------------------------------------

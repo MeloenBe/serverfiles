@@ -1,0 +1,46 @@
+// DryDocks (sunset)
+// map by S.C. + additions by jv_map
+// script by jv_map :)
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	// set scoreboard messages
+	setcvar "g_obj_alliedtext1" "The Dry Docks"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "S.C."
+	setcvar "g_obj_axistext2" "jv_map"
+	setcvar "g_obj_axistext3" ""
+	
+	setcvar "g_scoreboardpic" "textures/loading/Dry_Docks_Sunset"
+	
+	level.mef_modernwarfare = 1
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread global/libmef/bases.scr::addbasepair "-1328 -2639 256.13 0 Dry Dock" "2337 -3352 324.13 90 Crates"
+			waitthread global/libmef/bases.scr::addbasepair "1871 -1423 408.13 0 Radio" "500 -3748 256.13 90 Containers"
+			waitthread global/libmef/bases.scr::addbasepair "1005 756 256.13 180 Dock" "991 -3886 256.13 0 Garage"
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+	
+	exec global/DMprecache.scr
+	
+	soundtrack music/dock.mus
+	
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Dock"
+		
+	exec global/mw/anticheat.scr
+end

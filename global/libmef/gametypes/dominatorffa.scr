@@ -1,0 +1,316 @@
+/*
+Dominator by Meloen[BE] 
+get less weapons when you get more kills
+*/
+main:
+
+	level.mef_gametypes["dominatorffa"] = global/libmef/gametypes/dominatorffa.scr::init_gametype
+end
+
+	init_gametype:
+	self.gametypestring = "Dominator FFA"
+	self.basegametype = 1
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread dominatorffa_begin
+	end
+
+
+dominatorffa_begin:
+
+if (level.dominatorffa_running == 1)
+{
+end
+}
+level.dominatorffa_running = 1
+
+level waittill prespawn
+
+setcvar "g_obj_alliedtext1" "Dominator"
+setcvar "g_obj_alliedtext2" "The more kills you've got,"
+setcvar "g_obj_alliedtext3" "the harder it gets"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" "mod by: Meloen[BE]"
+setcvar "g_obj_axistext3" ""
+
+event_subscribe "player_spawned" event_player_spawned
+
+level waittill spawn
+thread dominator_set_info
+end
+
+dominator_set_info:
+local.fraglimit = int(getcvar(fraglimit))
+if (local.fraglimit < 10)
+{
+	setcvar "fraglimit" "10"
+	local.fraglimit = 10
+}
+level.dominator_rocket = int(local.fraglimit * 10 / 100)	// Amount of kills when player loses Rocket
+level.dominator_shotgun = int(local.fraglimit * 20 / 100)	// Amount of kills when player loses Shotgun
+level.dominator_mg = int(local.fraglimit * 35 / 100)	// Amount of kills when player loses MG
+level.dominator_smg = int(local.fraglimit * 50 / 100)		// Amount of kills when player loses SMG
+level.dominator_sniper = int(local.fraglimit * 70 / 100)	// Amount of kills when player loses Sniper
+level.dominator_rifle = int(local.fraglimit * 80 / 100)	// Amount of kills when player loses rifle
+level.dominator_gunammo = int(local.fraglimit * 95 / 100)	// Amount of kills when player loses gun ammo
+level.dominator_grenade = int(local.fraglimit * 85 / 100)      // Amount of kills when player loses Grenade(s)
+if (level.dominator_gunammo == int(local.fraglimit))
+{
+	level.dominator_gunammo = int(local.fraglimit - 1)
+}
+end
+
+
+event_player_spawned:
+if(self.dmteam == "allies" || self.dmteam == "axis")
+{
+	if (getcvar(spawn_protect) == "1")
+	{
+		exec spawn_protect/spawn_protect.scr
+	}
+}
+	if(self.dmteam == "allies")
+        {
+		self takeall
+		thread remove_weapon_allies
+        }
+  	if(self.dmteam == "axis")
+        {
+		self takeall
+		thread remove_weapon_axis
+        }
+end
+
+
+remove_weapon_allies:
+wait 0.6
+local.player = self
+
+local.player.bashsettings = 1
+
+waitframe
+
+local.player takeall
+local.player give "models/weapons/colt45.tik"
+local.player give "models/weapons/kar98.tik"
+local.player give "models/weapons/springfield.tik"
+local.player give "models/weapons/thompsonsmg.tik"
+local.player give "models/weapons/bar.tik"
+local.player give "models/weapons/bazooka.tik"
+local.player give "models/weapons/shotgun.tik"
+local.player give "models/weapons/m2frag_grenade.tik"
+local.player use "models/weapons/bazooka.tik"
+
+local.player.dominator_use_shotgun = 0
+local.player.dominator_use_mg = 0
+local.player.dominator_use_smg = 0
+local.player.dominator_use_sniper = 0
+local.player.dominator_use_rifle = 0
+local.player.dominator_use_pistol = 0
+local.player.dominator_use_bashgun = 0
+
+wait 0.5
+//local.player.checked = 0
+
+while( (local.player.dmteam != "spectator") && (isAlive(local.player)) )
+{
+        local.player_kills = local.player getkills
+        local.player.kills = local.player getkills
+
+        if(local.player_kills >= level.dominator_rocket)
+        {
+	local.player take "models/weapons/bazooka.tik"
+		if (local.player.dominator_use_shotgun != 1)
+		{
+			local.player use "models/weapons/shotgun.tik"
+			local.player.dominator_use_shotgun = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_shotgun)
+        {
+	local.player take "models/weapons/shotgun.tik"
+		if (local.player.dominator_use_mg != 1)
+		{
+			local.player use "models/weapons/bar.tik"
+			local.player.dominator_use_mg = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_mg)
+        {
+	local.player take "models/weapons/bar.tik"
+		if (local.player.dominator_use_smg != 1)
+		{
+			local.player use "models/weapons/thompsonsmg.tik"
+			local.player.dominator_use_smg = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_smg)
+        {
+	local.player take "models/weapons/thompsonsmg.tik"
+		if (local.player.dominator_use_sniper != 1)
+		{
+			local.player use "models/weapons/springfield.tik"
+			local.player.dominator_use_sniper = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_sniper)
+        {
+	local.player take "models/weapons/springfield.tik"
+		if (local.player.dominator_use_rifle != 1)
+		{
+			local.player use "models/weapons/kar98.tik"
+			local.player.dominator_use_rifle = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_rifle)
+        {
+	local.player take "models/weapons/kar98.tik"
+		if (local.player.dominator_use_pistol != 1)
+		{
+			local.player use "models/weapons/colt45.tik"
+			local.player.dominator_use_pistol = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_gunammo)
+        {
+	local.player take "models/weapons/colt45.tik"
+	local.player give "models/weapons/silencedpistol.tik"
+		if (local.player.dominator_use_bashgun != 1)
+		{
+			local.player use "models/weapons/silencedpistol.tik"
+			local.player.dominator_use_bashgun = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_grenade)
+        {
+	local.player take "models/weapons/m2frag_grenade.tik"
+        }
+
+	if(isBot local.player)
+	{
+	        if(local.player_kills < level.dominator_rifle)
+		{
+			local.player take "models/weapons/colt45.tik"	
+		}
+	}
+
+	wait 0.6
+}
+end
+
+
+remove_weapon_axis:
+wait 0.6
+local.player = self
+
+local.player.bashsettings = 1
+
+waitframe
+
+local.player takeall
+local.player give "models/weapons/p38.tik"
+local.player give "models/weapons/kar98.tik"
+local.player give "models/weapons/kar98sniper.tik"
+local.player give "models/weapons/mp40.tik"
+local.player give "models/weapons/mp44.tik"
+local.player give "models/weapons/panzerschreck.tik"
+local.player give "models/weapons/shotgun.tik"
+local.player give "models/weapons/steilhandgranate.tik"
+local.player use "models/weapons/panzerschreck.tik"
+
+local.player.dominator_use_shotgun = 0
+local.player.dominator_use_mg = 0
+local.player.dominator_use_smg = 0
+local.player.dominator_use_sniper = 0
+local.player.dominator_use_rifle = 0
+local.player.dominator_use_pistol = 0
+local.player.dominator_use_bashgun = 0
+
+wait 0.5
+//local.player.checked = 0
+
+while( (local.player.dmteam != "spectator") && (isAlive(local.player)) )
+{
+        local.player_kills = local.player getkills
+        local.player.kills = local.player getkills
+
+        if(local.player_kills >= level.dominator_rocket)
+        {
+	local.player take "models/weapons/panzerschreck.tik"
+		if (local.player.dominator_use_shotgun != 1)
+		{
+			local.player use "models/weapons/shotgun.tik"
+			local.player.dominator_use_shotgun = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_shotgun)
+        {
+	local.player take "models/weapons/shotgun.tik"
+		if (local.player.dominator_use_mg != 1)
+		{
+			local.player use "models/weapons/mp44.tik"
+			local.player.dominator_use_mg = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_mg)
+        {
+	local.player take "models/weapons/mp44.tik"
+		if (local.player.dominator_use_smg != 1)
+		{
+			local.player use "models/weapons/mp40.tik"
+			local.player.dominator_use_smg = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_smg)
+        {
+	local.player take "models/weapons/mp40.tik"
+		if (local.player.dominator_use_sniper != 1)
+		{
+			local.player use "models/weapons/kar98sniper.tik"
+			local.player.dominator_use_sniper = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_sniper)
+        {
+	local.player take "models/weapons/kar98sniper.tik"
+		if (local.player.dominator_use_rifle != 1)
+		{
+			local.player use "models/weapons/kar98.tik"
+			local.player.dominator_use_rifle = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_rifle)
+        {
+	local.player take "models/weapons/kar98.tik"
+		if (local.player.dominator_use_pistol != 1)
+		{
+			local.player use "models/weapons/p38.tik"
+			local.player.dominator_use_pistol = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_gunammo)
+        {
+	local.player take "models/weapons/p38.tik"
+	local.player give "models/weapons/silencedpistol.tik"
+		if (local.player.dominator_use_bashgun != 1)
+		{
+			local.player use "models/weapons/silencedpistol.tik"
+			local.player.dominator_use_bashgun = 1
+		}
+        }
+        if(local.player_kills >= level.dominator_grenade)
+        {
+	local.player take "models/weapons/steilhandgranate.tik"
+        }
+
+	if(isBot local.player)
+	{
+	        if(local.player_kills < level.dominator_rifle)
+		{
+			local.player take "models/weapons/p38.tik"
+		}
+	}
+
+	wait 0.6
+}
+end

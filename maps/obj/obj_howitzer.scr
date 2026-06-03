@@ -1,0 +1,106 @@
+// HOWITZER
+// ARCHITECTURE: Pvt.Army
+// SCRIPTING: Pvt.Army
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+
+
+setcvar "g_obj_alliedtext1" "Howitzer" 
+setcvar "g_obj_alliedtext2" "by Pvt.Army"
+setcvar "g_obj_alliedtext3" "www.dirty-dozen.me.uk" 
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "none"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bomb in non-objective games
+		$howitzer_bomb remove
+		$howitzer_trigger remove
+	}
+
+
+level waittill prespawn
+
+
+exec global/DMprecache.scr
+level.script = maps/obj/obj_howitzer.scr
+exec global/ambient.scr obj_team1
+thread global/exploder.scr::main // Initialize the exploder subsystem
+
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-256 6680 208.13 -90 West Bldg" "-245 2615 168.13 90 East Bldg"
+end
+
+
+// Axis victory test
+
+axis_win_bomb:
+while(level.targets_destroyed < level.targets_to_destroy) // While undestroyed objectives left
+waitframe // chill out
+waitthread global/libmef/util.scr::do_teamwin axis // No objectives left axis win
+end // end axis victory test
+
+// allies victory test
+
+allies_win_timer:
+level waittill allieswin // At the end allies win
+end // end allies victory test
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "Stop the Axis" 
+	setcvar "g_obj_alliedtext2" "from destroying"
+	setcvar "g_obj_alliedtext3" "the Howitzer" 
+
+	setcvar "g_obj_axistext1" "Destroy the"
+	setcvar "g_obj_axistext2" "allies Howitzer"
+	setcvar "g_obj_axistext3" "www.dirty-dozen.me.uk"
+
+	level waittill prespawn
+	
+	level waittill spawn
+	
+	level.defusing_team = "allies" // Allies like the bombs unplanted
+	level.planting_team = "axis" // Axis will try to plant the bombs
+	level.targets_to_destroy = 1 // Number of targets in this map
+	level.bomb_damage = 200 // Default damage of the bomb
+	level.bomb_explosion_radius = 2048 // Default radius of bomb blast
+
+
+	// Set the parameters for round based match
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = allies // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$howitzer_bomb thread global/libmef/bomb.scr::bomb_thinker
+	thread axis_win_bomb
+	$howitzer_bomb thread allies_win_timer
+end

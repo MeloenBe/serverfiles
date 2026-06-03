@@ -1,0 +1,155 @@
+// V3
+// ARCHITECTURE: Steve Doré (Tabarnacos)  steve_dore@hotmail.com
+// MAPPING: Eric Tremblay (Josef3D)
+// SCRIPTING: Richard Tremblay (Cyberitch)
+ 
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+	setcvar "g_obj_alliedtext1" "V3 Rocket Lab" 
+	setcvar "g_obj_alliedtext2" "by Tabarnacos,"
+	setcvar "g_obj_alliedtext3" "Josef3D, and"
+	setcvar "g_obj_axistext1" "Cyberitch"
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "dm_v3lab_ico"
+
+	level.mef_norbmthread = 1
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "rbm":
+			thread roundbasedthread
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	level waittill prespawn
+
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/dm_v3lab.scr
+
+
+	exec global/ambient.scr obj_team2
+	exec global/door_locked.scr::lock
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in V3 Lab"
+
+	thread door_preparation
+
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "698 1127 -1100 -90 Power Panel" "575 -2692 -559.88 180 BMW Bike" powerpanel bmwbike
+end
+
+
+roundbasedthread:
+      setcvar "g_obj_alliedtext1" "Allied objectif :"
+      setcvar "g_obj_alliedtext2" "Escape the V3 base and" 
+	setcvar "g_obj_alliedtext3" "kill the axis reinforcement"
+	setcvar "g_obj_axistext1" "Axis objectif :"
+      setcvar "g_obj_axistext2" "Search and destroy"
+	setcvar "g_obj_axistext3" "the allied commando"
+
+	// Can specify different scoreboard messages for round based games here.
+
+	level waitTill prespawn
+
+	level waittill spawn
+
+	// set the parameters for this round based match
+	level.dmrespawning = 0 // 1 or 0
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+end
+
+
+//*** --------------------------------------------
+//*** Door function
+//*** --------------------------------------------
+door_preparation:
+  $leftdoor moveto $waypoint_leftclose
+  $rightdoor moveto $waypoint_rightclose
+  $leftdoor time 2
+  $rightdoor time 2
+
+  local.doorpos = 0
+
+  goto door_standby 
+
+  door_standby:
+    $door_button waittill trigger
+
+    if (parm.other.mef_spectator)
+    {
+    	waitframe
+    	goto door_standby
+    }
+
+    if (local.doorpos == 0)
+    { 
+      $door_button playsound grenade_bounce_hard3 
+      goto door_moving
+    } 
+    else if (local.doorpos == 1)
+    { 
+      $door_button playsound grenade_bounce_hard3 
+      goto door_moving
+    } 
+
+  door_moving:
+    $leftdoor moveto $waypoint_leftopen
+    $rightdoor moveto $waypoint_rightopen
+    $leftdoor move
+    $rightdoor waitmove
+    $leftdoor time .5
+    $rightdoor time .5
+    $leftdoor moveto $waypoint_leftmiddle
+    $rightdoor moveto $waypoint_rightmiddle
+    $leftdoor move
+    $rightdoor waitmove
+    $leftdoor moveto $waypoint_leftopen
+    $rightdoor moveto $waypoint_rightopen
+    $leftdoor move
+    $rightdoor waitmove
+    $leftdoor moveto $waypoint_leftmiddle
+    $rightdoor moveto $waypoint_rightmiddle
+    $leftdoor move
+    $rightdoor waitmove
+    $leftdoor moveto $waypoint_leftopen
+    $rightdoor moveto $waypoint_rightopen
+    $leftdoor move
+    $rightdoor waitmove
+    $leftdoor time 2
+    $rightdoor time 2
+    $leftdoor moveto $waypoint_leftclose
+    $rightdoor moveto $waypoint_rightclose
+    $leftdoor move
+    $rightdoor waitmove
+    $rightdoor playsound snd_bodyfall_metal4
+
+    local.doorpos = 0
+
+    goto door_standby
+
+end
+
+// Merci a Team|Patriots pour les tests.
+// Merci a [Fr*Qc] pour les tests et le serveur.
+// Merci a Casque Bleu pour les bursh Area :).
+// Thanks to  http://www.clan-wod.com for is awesome tutorial.

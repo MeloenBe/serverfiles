@@ -1,0 +1,208 @@
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "LOL V2"
+setcvar "g_obj_alliedtext2" "by Badkarma"
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+ 
+setcvar "g_scoreboardpic" ""
+        
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in non-objective games
+		$bomb remove
+		$trigger2 remove
+		$bomb2 remove
+		$triggerbomb2 remove
+	}
+
+	exec global/exploder.scr
+		
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+        //***Flyby Planes
+	exec global/bomber.scr
+	//thread flyby
+
+	level.script = maps/obj/objlol_v2_13.scr
+	exec global/ambient.scr m5l1b
+
+	exec global/door_locked.scr::lock
+
+	level waittill spawn
+
+	thread flyby
+	
+end		// this marks the end of the main thread. All threads below this do not execute
+		// until called.
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-90 -4558 -7.88 120 Sherman Tank" "-897 2818 -383.88 -150 Panzer Tank" shermantank panzer
+end
+
+
+explode_my_bomb:
+	iprintlnbold_noloc "Bomb has been set , 10 seconds to detonation"
+	wait 2
+	iprintlnbold_noloc "8"
+	wait 2
+	iprintlnbold_noloc "6"
+	wait 2
+	iprintlnbold_noloc "4"
+	wait 1
+	iprintlnbold_noloc "3"
+	wait 1
+	iprintlnbold_noloc "2"
+	wait 1
+	iprintlnbold_noloc "1"
+	wait 1
+	exec global/exploder.scr::explode 1
+	iprintlnbold_noloc " The bomb will go off again, but no swapping of models"
+end
+
+
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+//*** --------------------------------------------
+//*** "Allied Victory"
+//*** --------------------------------------------
+
+allies_win_bomb:
+
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+	
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+
+//*** --------------------------------------------
+//*** "Bomb 1 Exploded"
+//*** --------------------------------------------
+
+bomb1_exploded local.bomb1:
+
+	while (local.bomb1.exploded != 1)
+
+		wait .1
+
+		iprintlnbold_noloc "That's the Flak88 Destroyed, OK!!!!"
+
+		//$spawn_axis2 disablespawn
+		//$spawn_axis3 enablespawn
+
+end
+
+
+//*** --------------------------------------------
+//*** "Bomb 2 Exploded"
+//*** --------------------------------------------
+
+bomb2_exploded local.bomb2:
+
+	while (local.bomb2.exploded != 1)
+
+		wait .1	
+
+		iprintlnbold_noloc "That's the V2 Rocket Destroyed, OK!!!"
+
+		//$spawn_axis2 disablespawn
+		//$spawn_axis4 enablespawn
+
+end
+
+flyby:
+
+	//***random flyby of plane
+	wait 1.0
+	thread global/bomber.scr::bomb 4
+	thread global/bomber.scr::bomb 5
+	thread global/bomber.scr::bomb 6
+	thread global/bomber.scr::bomb 7
+	wait (randomint(180) + 60)
+	
+goto flyby
+end
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "Destroy The Flak88"
+	setcvar "g_obj_alliedtext2" "and the V2"
+	setcvar "g_obj_alliedtext3" "Rocket"
+	setcvar "g_obj_axistext1" "Defend"
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	level waittill prespawn
+	
+	level waittill spawn
+
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2		// change this to the number of objectives
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 6 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+		  
+	$bomb.trigger_name = $trigger2						//trigger name that is used for the bomb
+	$bomb.target.target = $trigger2						//Thing to blow up with the bomb
+	$bomb.target.destroyed_model = "models/statweapons/flak88_d.tik"	//destroyed model of thing to blow up
+	$bomb.explosion_fx = "models/emitters/explosion_mine.tik"		//explosion FX
+	$bomb.explosion_sound = "sound/weapons/explo/explo_metalmed1.wav"	//explosion sound
+
+	$bomb2.trigger_name = $triggerbomb2
+	$bomb2.target.target = $triggerbomb2
+	//$bomb2.target.destroyed_model = "models/statweapons/flak88_d.tik"
+	$bomb2.explosion_fx = "models/emitters/explosion_mine.tik"
+	$bomb2.explosion_sound = "sound/weapons/explo/explo_metalmed1.wav"
+	
+	
+	$bomb thread global/libmef/bomb.scr::bomb_thinker  
+	$bomb2 thread global/libmef/bomb.scr::bomb_thinker 
+
+        // prefix a $ to access targetnames of objects 
+	
+
+	$bomb thread axis_win_timer
+	thread allies_win_bomb
+
+	thread bomb1_exploded $bomb
+	thread bomb2_exploded $bomb2
+end

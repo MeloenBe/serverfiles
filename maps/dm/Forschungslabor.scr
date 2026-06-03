@@ -1,0 +1,57 @@
+// "Forschungslabor"
+// ARCHITECTURE: Tommy "DeathPool" Pikul
+// SCRIPTING: Tommy "DeathPool" Pikul
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+	setcvar "g_obj_alliedtext1" "Forschungslabor" 
+	setcvar "g_obj_alliedtext2" "" 
+	setcvar "g_obj_alliedtext3" "" 
+
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" " "
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "Forschungslabor"
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waittill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+
+	level.script = maps/obj/Forschungslabor.scr
+	exec global/ambient.scr Forschungslabor
+
+	$world farplane_color (96 96 96)
+	level.fogplane=6000
+	$world farplane level.fogplane
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Forschungslabor"
+
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "4239.13 2439.18 115.11 -3.02" "6735.51 -4408.88 106.13 89.42" 
+end
+
+//---------------------------------------------------------------------

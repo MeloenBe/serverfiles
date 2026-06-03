@@ -1,0 +1,83 @@
+// 50% .VWZ's code
+
+main:
+
+
+if(getcvar("wnade") == "4")
+{
+    thread grenadeTrackerLoop
+}
+
+end
+
+grenadeTrackerLoop:
+{
+    while(1) {
+        local.projectileCount = $projectile.size
+        for(local.i = 1; local.i <= local.projectileCount; local.i++) {
+            local.proj = $projectile[local.i]
+            waitframe
+            local.modelPath = local.proj.model
+            if(local.modelPath != "models/projectiles/m2fgrenade.tik" && 
+               local.modelPath != "models/projectiles/m2fgrenade_primary.tik") {
+if(local.modelPath != "models/projectiles/steilhandgranate.tik" && local.modelPath != "models/projectiles/steilhandgranate_primary.tik"){
+                continue
+		}
+            }
+            
+            if(local.proj.grenadeTracked) {continue}
+
+            local.proj.grenadeTracked = true
+            thread trackGrenade local.proj local.modelPath
+        }
+        waitframe
+    }
+}
+end
+
+trackGrenade local.grenade local.grentype:
+{
+	local.grenowner = local.grenade.owner
+	
+    local.lastPos = local.grenade.origin
+    while(local.grenade != NIL && local.grenade != NULL) {
+//        conprintf("TRACKING: Pos: " + local.grenade.origin + " Vel: " + local.grenade.velocity + "\n")
+        local.lastPos = local.grenade.origin
+/*
+        // Remove when it stops?
+        if(vector_length(local.grenade.velocity) < 1) {
+           conprintf("GRENADE STOPPED, REMOVING AT: " + local.grenade.origin + "\n")
+            local.grenade remove
+            break
+        }
+*/
+        waitframe
+    }
+    level.lastGrenadePos = local.lastPos
+//conprintf("GEP: " + level.lastGrenadePos + "\n")
+	thread make_gas level.lastGrenadePos local.grentype
+}
+end
+
+make_gas local.grenposition local.typegren:
+	cache models/emitters/inferno.tik
+
+	local.ball = spawn script_model "model" "emitters/inferno.tik" "targetname" "lights"
+	$lights.origin = local.grenposition
+	$lights notsolid
+	$lights show
+//	$lights setsize ( -1 -1 -1 ) ( 1 1 1 )
+if (local.typegren == "models/projectiles/m2fgrenade.tik" || local.typegren == "models/projectiles/m2fgrenade_primary.tik")
+{
+
+	$lights light 0 1 0 400
+
+}
+if (local.typegren == "models/projectiles/steilhandgranate.tik" || local.typegren == "models/projectiles/steilhandgranate_primary.tik")
+{
+	$lights light 1 0 0 400
+
+}
+	wait 7
+	$lights delete
+end

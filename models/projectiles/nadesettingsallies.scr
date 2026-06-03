@@ -1,0 +1,62 @@
+main:
+
+{
+local.wnade = getcvar(wnade)
+		if (local.wnade == "6")
+		{
+			{
+				self life "14"
+				self dmlife "13"
+				self hitdamage "800"
+				self health "1"
+				self meansofdeath "thrownobject"
+				self impactmarkshader "snowonwall"
+				self impactmarkradius "10"
+				self impactmarkorientation "random"
+				self explosionmodel "models/fx/snowball.tik"
+				self explodeontouch
+				cache "models/fx/snowball.tik"
+			}
+		}
+		else
+		{
+			{
+				self bouncetouch
+				self bouncesound "grenade_bounce_soft"
+				self bouncesound_metal "grenade_bounce_metal"
+				self bouncesound_hard "grenade_bounce_hard"
+				self bouncesound_water "grenade_bounce_water"
+				self smashthroughglass "64"
+				self avelocity "random 90 random 90 60"
+				cache "blastmark.spr"
+			}
+
+			if(local.wnade == "4")
+			{
+				{
+				self explosionmodel "models/fx/smoke_allied.tik"
+				cache "models/fx/smoke_allied.tik"
+				exec Grenade/follow_projectile.scr
+				}
+			}
+			else
+			{
+				{
+				self explosionmodel "models/fx/M2FGrenadeExplosion.tik"
+				cache "models/fx/M2FGrenadeExplosion.tik"
+				}
+			}
+		}
+
+
+			{
+				self impactmarkradius "10"
+				self explodeontouch
+				self impactmarkorientation "random"	
+
+			}
+
+   		wait 3
+}
+
+end

@@ -1,0 +1,2294 @@
+////////////////////////////
+// Merry Christmas!
+// And a Happy New Year!
+// 2009 will kick ass!!
+//
+// Season Greetings from Sor :)
+////////////////////////////
+//
+// vars:
+// -----
+// level.AIR_Xmas = settings
+// level.AIR_Xmas_light = lights
+// level.AIR_Xmas_beam = funcbeams (ribbons)
+// level.AIR_tree = Christmas Tree
+//
+// local.settingname: To be able to spawn more trees using the level. objects; 
+// you can give each tree different settings by making:
+// 	1. A copy of the settings file and rename it to something
+//	2. Changing the string in the first [ ] box of each setting to a new name
+//	3. Inserting that filepath and new name when execing this script
+//
+//
+main:
+	if (level.xmas_tree_running == 1)
+	{
+		end
+	}
+	level.xmas_tree_running = 1
+
+	level waittill spawn
+
+	if (getcvar("xmas_tree") == "1")
+	{
+		thread check_map
+	}
+end
+
+check_map:
+
+local.mapname = getcvar ("mapname")
+if (local.mapname == "obj/obj_team2")
+{
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		thread xmas_tree ( 2300 1276 -740 ) ( 0 0 0 ) xmas/xmas_options.txt default
+	}
+}
+end
+
+xmas_tree local.origin local.angles local.file local.settingname:
+
+	// Check if player has spawned enough trees
+	// This helps prevent "no free edicts" errors
+	if (level.total_trees == NIL)
+	{
+		level.total_trees = 0
+	}
+	if (level.total_trees == 5)
+	{
+		println "[Christmas::Tree]: You can't spawn more than 5 trees; to prevent crashes."
+		end 
+	}
+
+	if (local.origin == NIL)
+	{
+		println "[AIR Xmas::Tree]: Invalid origin!"
+	}
+	if (local.angles == NIL)
+	{
+		local.angles = ( 0 0 0 )
+	}
+
+	if (local.file != NIL)
+	{
+		if (local.settingname == NIL)
+		{
+			println "[AIR Xmas::Tree]: Invalid settings name!"
+			end
+		}
+
+		local.test = waitthread settings_test local.file
+		if (local.test == NIL)
+		{
+			println "[AIR Xmas::Tree]: Invalid settings file!"
+			end
+		}
+	}
+
+	if (local.file == NIL )
+	{
+		local.file = xmas/xmas_options.txt
+		local.settingname = "default"
+	}
+
+	// The get_xmas_settings script is expecting an array; So
+	// I'll make a temporary array before defining the real one 
+	// to the tree, below.
+	local.files[1] = local.file
+	local.files[2] = local.settingname
+
+	local.model = waitthread get_xmas_settings "tree_model" local.files
+	local.scale = waitthread get_xmas_settings "tree_scale" local.files
+	local.name = waitthread get_xmas_settings "tree_name" local.files
+
+	// The name is important for the spawning sequence
+	// and the animations
+	if (local.name == NIL || local.name == "")
+	{
+		println "[AIR Xmas::Tree]: Invalid tree name!!"
+		end
+	}
+	// Check to see if the name of the tree has been
+	// used already. End script if so.
+	local.invalid = waitthread check_name local.name
+	if (local.invalid == 1)
+	{
+		println "[AIR Xmas::Tree]: The tree name has already been used by another tree!!"
+		end
+	}
+
+	if (level.AIR_tree == NIL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_tree.size + 1
+	}
+
+	// spawn tree
+	level.AIR_tree[local.i] = spawn script_model 
+	level.AIR_tree[local.i] model local.model
+	level.AIR_tree[local.i].origin = local.origin
+	level.AIR_tree[local.i].angles = local.angles
+	level.AIR_tree[local.i] notsolid
+	level.AIR_tree[local.i] scale local.scale
+
+	level.AIR_tree[local.i].file[1] = local.file
+	level.AIR_tree[local.i].file[2] = local.settingname
+	level.AIR_tree[local.i].name = local.name
+	level.AIR_tree[local.i].nr = local.i
+
+	local.file = level.AIR_tree[local.i].file
+
+	println "[AIR Xmas::Tree]: Tree " local.name " spawned!"	
+
+	////////////////////////////////////////////////////////
+	// Measurements and dimensions 				//
+	////////////////////////////////////////////////////////
+	// Defaults for tree_winter_midpine.tik:			//
+	//									//
+	// default_height = 440.00					//
+	// default_basewidth = 120.00					//
+	// default_topwidth = 20.00					//
+	// default_baseheight = 140.00				//
+	//									//
+	////////////////////////////////////////////////////////
+
+	local.default_height = waitthread get_xmas_settings "tree_height" local.file
+	local.default_basewidth = waitthread get_xmas_settings "tree_baseheight" local.file
+	local.default_topwidth = waitthread get_xmas_settings "tree_topwidth" local.file
+	local.default_baseheight = waitthread get_xmas_settings "tree_basewidth" local.file
+
+	// If scale is adjusted, redefine measurements...
+	if (level.AIR_tree[local.i].scale != 1)
+	{
+		// get new scale application value
+		local.scale_app = ( 1.0 / level.AIR_tree[local.i].scale )
+
+		// get new measurements
+		level.AIR_tree[local.i].height = ( local.default_height / local.scale_app )
+		level.AIR_tree[local.i].baseheight = ( local.default_baseheight / local.scale_app )
+		level.AIR_tree[local.i].topwidth = ( local.default_topwidth / local.scale_app )
+		level.AIR_tree[local.i].basewidth = ( local.default_basewidth / local.scale_app )
+	}
+	else
+	{
+		level.AIR_tree[local.i].height = local.default_height
+		level.AIR_tree[local.i].baseheight = local.default_baseheight
+		level.AIR_tree[local.i].topwidth = local.default_topwidth
+		level.AIR_tree[local.i].basewidth = local.default_basewidth
+	}
+
+	local.angel = waitthread get_xmas_settings "tree_angel" local.file
+	local.light = waitthread get_xmas_settings "tree_light" local.file
+
+	if (local.angel == 1)
+	{
+		local.angel_model = waitthread get_xmas_settings "tree_angelmodel" local.file
+		local.angel_distance = waitthread get_xmas_settings "tree_angeldistance" local.file
+
+		if (level.AIR_tree[local.i].scale != 1 )
+		{
+			// get new scale application value
+			local.scale_app = ( 1.0 / level.AIR_tree[local.i].scale )
+			level.AIR_tree[local.i].angel_dist = ( local.angel_distance / local.scale_app )
+		}
+		else 
+		{
+			level.AIR_tree[local.i].angel_dist = local.angel_distance
+		}
+
+		local.tree_angel = spawn script_model
+		local.tree_angel model local.angel_model
+		local.tree_angel.origin = level.AIR_tree[local.i].origin + ( 0 0 (level.AIR_tree[local.i].height + level.AIR_tree[local.i].angel_dist) )
+		local.tree_angel.angles = level.AIR_tree[local.i].angles 
+		local.tree_angel notsolid
+		local.tree_angel scale ( level.AIR_tree[local.i].scale / 2 )
+
+		level.AIR_tree[local.i].angel = local.tree_angel
+
+
+		local.angel_sparks = spawn trigger_multiple "spawnflags" "128"
+		local.angel_sparks.origin = local.tree_angel.origin - ( 0 0 30 )
+		local.angel_sparks light 1.0 1.0 1.0 100
+		local.angel_sparks setsize ( -10 -10 -100 ) ( 10 10 100 )
+		local.angel_sparks setthread angel_sparks
+
+		level.AIR_tree[local.i].angel_trig = local.angel_sparks
+
+		println "[AIR Xmas::Tree]: Treetop Angel for Tree: " local.name " spawned!"
+	}
+	if (local.light == 1)
+	{
+		local.light_distance = waitthread get_xmas_settings "tree_lightdistance" local.file
+
+		if (level.AIR_tree[local.i].scale != 1 )
+		{
+			// get new scale application value
+			local.scale_app = ( 1.0 / level.AIR_tree[local.i].scale )
+			level.AIR_tree[local.i].light_dist = ( local.light_distance / local.scale_app )
+		}
+		else 
+		{
+			level.AIR_tree[local.i].light_dist = local.light_distance
+		}		
+		local.tree_light = spawn script_model
+		local.tree_light model "static/corona_reg.tik"
+		local.tree_light.origin = level.AIR_tree[local.i].origin + ( 0 0 (level.AIR_tree[local.i].height + level.AIR_tree[local.i].light_dist) )
+		local.tree_light.angles = level.AIR_tree[local.i].angles
+		local.tree_light notsolid
+		local.tree_light scale ( level.AIR_tree[local.i].scale * 3 )
+
+		level.AIR_tree[local.i].toplight = local.tree_light
+
+		println "[AIR Xmas::Tree]: Treetop Light for Tree: " local.name " spawned!"
+	}
+
+	thread spawn_decorations level.AIR_tree[local.i]
+
+end
+
+
+//=============================================================================================
+// TREE DECORATIONS
+// -----------------
+// This thread spawns all the christmas lights and ribbons with the settings chosen 
+// by the player.
+// 
+// You can retrieve your tree with the "get_tree" thread in this file like so:
+//
+//	local.tree = waitthread xmas/xmas.scr::get_tree "your_tree_name"
+//
+// Then you can adjust some settings from the xmas_options.txt file (copy&past the level. setting)
+// in your mapscript and run this decorations-spawning script again! I only recommend this if 
+// you wish to spawn another ribbon, not to spawn more lights!!
+//
+//=============================================================================================
+spawn_decorations local.tree:
+
+	local.file = local.tree.file
+	local.tag = local.tree.name
+
+	//////////////////////////
+	// Get user settings
+	//////////////////////////
+
+	// Get spawning options
+	local.loops = waitthread get_xmas_settings "winds" local.file
+	local.degrees_away = waitthread get_xmas_settings "degrees_apart" local.file
+	local.clockwise = waitthread get_xmas_settings "clockwise" local.file
+
+	// Get colour/pattern options
+	local.link = waitthread get_xmas_settings "link" local.file
+	if (local.link == "1" || local.link == 1)
+	{
+		local.link_colour = waitthread get_xmas_settings "link_colour" local.file
+		local.link_segments = waitthread get_xmas_settings "link_segments" local.file
+	}
+
+	local.colour_scale = waitthread get_xmas_settings "colour_scale" local.file
+	local.colour = waitthread get_xmas_settings "colour" local.file
+	if (local.colour[1][1] == "pattern")
+	{
+		local.pattern = waitthread get_xmas_settings "colour_pattern" local.file
+	}
+
+	/////////////////////////////////
+	// Cheers, Elgan and jv!!
+	// ty helping with this script
+	/////////////////////////////////
+
+	// Get PI
+	exec xmas/maths.scr
+
+	local.height = local.tree.baseheight
+	local.gain_height = ( local.tree.height - local.height ) / local.loops
+	local.number_of_lights = ( 360 / local.degrees_away )
+	local.gain_height = (local.gain_height / local.number_of_lights)
+
+	local.loops = 360 * local.loops
+	local.baseheight = local.height
+		
+	local.start = 0
+	local.end = local.loops
+	local.add = local.degrees_away
+
+	//////////////////////////////////////////////////////////
+	// Count the amount of lights that will be spawned!
+	// If too many, break off the spawn.
+	//
+	// + 1 because I'm more accurate than MoHAA's engine;
+	// local.loops has been multiplied by 360 earlier
+	//
+	local.amount_lights = ( local.loops / local.degrees_away ) + 1
+	local.amount_lights = int(local.amount_lights)
+	if ( local.amount_lights >= 115 )
+	{
+		println ("[Christmas::Tree]: Dangerous amount of lights (= " + local.amount_lights + ") that will be spawned!!")
+		println "[Christmas::Tree]: Free Edict cap could be breached; terminating sequence."
+		waitthread kill_tree local.tree
+		end
+	}
+
+	local.amount = 0
+	for (local.i = local.start; local.i <= local.end; local.i += local.add)
+	{
+		// most parts modified from elg's script	
+		local.radius = waitthread get_diameter local.tree local.height
+		local.location = local.tree.origin 
+		if (local.clockwise == "1" || local.clockwise == 1)
+		{
+			local.radian = (( -local.i * level.PI) / 180 )
+		}
+		else
+		{
+			local.radian = ((local.i * level.PI) / 180 )
+		}
+
+		local.cos = ( waitthread xmas/maths.scr::cos local.radian * local.radius )
+		local.sin = ( waitthread xmas/maths.scr::sin local.radian * local.radius )
+
+		local.location = local.location + ( local.sin local.cos local.height )
+
+		local.height += local.gain_height
+
+		if (local.pattern != NIL && local.colour[1][1] == "pattern")
+		{
+			local.info = waitthread pattern local.pattern local.location local.colour_scale local.colour[1][2] local.tag local.lastcolour
+		}
+		else if (local.colour[1][1] == "ribbon")
+		{
+			if (local.link == "1" || local.link == 1)
+			{
+				local.info = waitthread ribbon local.location local.tag
+			}
+		}
+		else
+		{
+			local.info = waitthread spawn_handler local.colour local.location local.colour_scale local.tag local.lastcolour 
+		}
+		
+		if (local.info == NIL)
+		{
+			waitthread kill_tree local.tree
+			end
+		}
+
+		local.lastcolour = local.info[1]
+		local.corona[local.amount] = local.info[2]
+
+		if (local.link == "1" || local.link == 1)
+		{
+			if (local.amount > 0)
+			{
+				local.previous = local.amount - 1
+				local.ribbon = waitthread linkem local.corona[local.previous] local.corona[local.amount] local.link_colour local.link_segments local.tag
+			}
+		}
+
+		local.amount++
+	}
+
+	level.total_trees++
+	println "[AIR Xmas::Decorations]: All decorations for Tree: " local.tag " spawned!"
+
+	// Then go to the last thread: the animations :)
+	// might need to pass more vars
+	if (local.colour[1][1] == "ribbon")
+	{
+		waitthread del_help local.tag
+	}
+	else
+	{
+		thread tree_animations local.tree
+	}
+	
+end
+
+//===============================================================
+// GET DIAMETER
+// -------------
+// by Elg. I don't know what he's doing here :) 
+// 
+//===============================================================
+get_diameter local.tree local.height:
+
+	local.result = (local.tree.basewidth -  (local.tree.basewidth - local.tree.topwidth) / (local.tree.height - local.tree.baseheight) * (local.height - local.tree.baseheight) )
+
+end local.result
+
+
+//===============================================================
+// TREE ANIMATIONS
+// ---------------
+// This thread handles the animations a user has inserted in 
+// his options .txt file! It automatically shuts down if
+// he didn't insert anything at all.
+//
+//===============================================================
+tree_animations local.tree:
+
+	local.file = local.tree.file
+	local.tag = local.tree.name
+	
+	while(local.tree != NIL && local.tree != NULL)
+	{
+		local.anims = waitthread get_xmas_settings "anim_sequence" local.file
+
+		if (local.anims.size < 1 || local.anims[1][1] == "idle")
+			end
+		
+		for (local.i = 1; local.i <= local.anims.size; local.i++)
+		{
+			// Activate -  threadname    	-    time between anims  -  time blinked/time anim takes - 	Colour   	-  	 tag
+			//------------------------------------------------------------------------------------------------------------------
+			if (local.anims[local.i].size == 3 && local.tree.anim_pause != 1)
+			{
+			waitthread local.anims[local.i][1] local.anims[local.i][2] local.anims[local.i][3] NIL local.tag
+			}
+			else if (local.anims[local.i].size > 3 && local.tree.anim_pause != 1)
+			{
+			waitthread local.anims[local.i][1] local.anims[local.i][2] local.anims[local.i][3] local.anims[local.i][4] local.tag
+			}	
+		}
+
+		if (local.tree.anim_pause != 1)
+			wait 0.5
+		else
+			wait 4
+	}
+
+end
+
+//=========================================================================================
+// SPAWN HANDLER - Handles the spawning of the Christmas lights
+// ------------------------------------------------------------
+// This handles individual colours; the Random(-one) colour setting; the Random-all colour 
+// setting and the difference colour settings
+//
+// local.colour: The array containing the colour preferences or random settings
+//	- local.colour[1][1]: Colour preference
+//	- local.colour[1][2]: Brightness setting
+//
+// local.origin: Location where the new light should spawn
+// local.scale: User-set scale
+// local.tag: Tag for the light so we can retrieve them later on
+// local.lastcolour: Holds the setting of what the colour of the previous light was
+//
+//=========================================================================================
+spawn_handler local.colour local.origin local.scale local.tag local.lastcolour:
+
+	if (local.colour[1][1] == "random")
+	{
+		if (local.lastcolour == NIL)
+		{
+			// get all colours
+			local.random_colour = waitthread all_colours
+			// pick one of them
+			local.picky = randomint ((local.random_colour.size) + 1)
+			if (local.picky == 0)
+			{
+				local.picky++
+			}
+			local.chosen_colour = local.random_colour[local.picky][1]
+		
+			// Set the colour to be spawn 
+			local.lastcolour = local.chosen_colour
+			// Spawn the colour light
+			if (local.colour[1].size == 1)
+				local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag NIL
+			else
+				local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag local.colour[1][2]
+			
+			end (local.lastcolour::local.xmas_light)
+		}
+		else 
+		{
+			// This makes sure the last colour used always stays the same
+			// because the player wanted the tree's lights in 1 random colour
+			local.chosen_colour = local.lastcolour
+			if (local.colour[1].size == 1)
+				local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag NIL
+			else
+				local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag local.colour[1][2]
+
+			end (local.chosen_colour::local.xmas_light)
+		}
+	}
+	else if (local.colour[1][1] == "different")
+	{
+		// get all colours
+		local.random_colour = waitthread all_colours
+
+		for (local.o = 0; local.o < 1; local.o = local.o)
+		{
+			// pick one of them
+			local.picky = randomint ((local.random_colour.size) + 1)
+			if (local.picky == 0)
+			{
+				local.picky++
+			}
+			local.chosen_colour = local.random_colour[local.picky][1]
+
+			if (local.chosen_colour != local.lastcolour)
+			{
+				local.o = 1
+
+				// Spawn the light
+				if (local.colour[1].size == 1)
+					local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag NIL
+				else
+					local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag local.colour[1][2]
+
+				local.lastcolour = local.chosen_colour
+				end (local.lastcolour::local.xmas_light)
+			}
+		}
+	}
+	else if (local.colour[1][1] == "random_all")
+	{
+		// get all colours
+		local.random_colour = waitthread all_colours
+
+		// pick one of them
+		local.picky = randomint ((local.random_colour.size) + 1)
+		if (local.picky == 0)
+		{
+				local.picky++
+		}
+		local.chosen_colour = local.random_colour[local.picky][1]
+		if (local.colour[1].size == 1)
+			local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag NIL
+		else
+			local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag local.colour[1][2]
+
+		end (local.chosen_colour::local.xmas_light)
+	}
+	else 
+	{
+		if (local.colour[1].size == 1)
+			local.xmas_light = waitthread local.colour[1][1] local.origin local.scale local.tag NIL
+		else
+			local.xmas_light = waitthread local.colour[1][1] local.origin local.scale local.tag local.colour[1][2]
+
+		local.lastcolour = local.colour[1][1]
+		end (local.lastcolour::local.xmas_light)
+	}
+
+end NIL
+
+//=========================================================================================
+// SPAWN PATTERN
+// -------------
+// This script spawns the lights according to the pattern the user has defined.
+// 
+// local.pattern: Array with the colour pattern in order
+// local.origin: Location for the light to be spawned
+// local.scale: Scale of the light
+// local.tag: Name for the light so we can retrieve it later
+// local.lastcolour: Last Colour in the pattern that has been spawned
+//
+//=========================================================================================
+pattern local.pattern local.origin local.scale local.bright local.tag local.lastcolour:
+
+	if (local.lastcolour == NIL)
+	{
+		local.chosen_colour = local.pattern[1][1]
+		local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag local.bright
+		local.lastcolour = 1
+
+		end (local.lastcolour::local.xmas_light)
+	}
+	else
+	{
+		// Pick next colour in line
+		local.n = local.lastcolour + 1
+		if (local.pattern.size < local.n)
+		{
+			local.n = 1
+		}
+		// If this doesn't exist, start back at 1
+		//if (local.pattern[local.n][1] == NIL)
+		//{
+		//	local.n = 1
+		//}
+
+		local.chosen_colour = local.pattern[local.n][1]
+		local.xmas_light = waitthread local.chosen_colour local.origin local.scale local.tag local.bright
+		local.lastcolour = local.n
+
+		end (local.lastcolour::local.xmas_light)
+	}
+
+end NIL
+
+//===============================================================
+// LINK 2 LIGHTS (RIBBON)
+// ----------------------
+// 
+// local.prev_corona = Starting corona for the beam
+// local.current_corona = Ending corona for the beam
+// local.colour = Beam colour ( R G B )
+// local.segments = Number of segments for the beam
+// local.tag = Name for the beam so we can find it back
+//
+//===============================================================
+linkem local.prev_corona local.current_corona local.colour local.segments local.tag:
+
+	if (level.AIR_Xmas_beam[local.tag] == NIL || level.AIR_Xmas_beam[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_beam[local.tag].size + 1
+	}
+
+	// check some settings
+	if(local.segments == NIL)
+	{
+		local.segments = 1
+	}
+	if(local.colour == NIL)
+	{
+		local.colour = ( 1 1 1 )
+	}
+
+	//red corona resolvement (spawns 2)
+	if(local.prev_corona.size > 1)
+	{
+		local.prev_corona = local.prev_corona[1]
+	}
+
+	if(local.current_corona.size > 1)
+	{
+		local.current_corona = local.current_corona[1]
+	}
+
+	level.AIR_Xmas_beam[local.tag][local.i] = spawn funcbeam
+	level.AIR_Xmas_beam[local.tag][local.i].origin = local.prev_corona.origin
+	level.AIR_Xmas_beam[local.tag][local.i] endpoint local.current_corona.origin
+	level.AIR_Xmas_beam[local.tag][local.i] color local.colour
+	level.AIR_Xmas_beam[local.tag][local.i] numsegments local.segments
+	level.AIR_Xmas_beam[local.tag][local.i] activate 
+
+end level.AIR_Xmas_beam[local.tag][local.i]
+
+
+//===============================================================
+// SPAWN RIBBON
+// ------------
+// If players only want a ribbon; then this threads helps the 
+// funcbeam, which makes the ribbon, guide its way to the
+// correct shape (= a spiral).
+// 
+// local.origin: Location for the light to be spawned
+// local.tag: Name for the light so we can retrieve it later
+//
+// These helper entities will be deleted later.
+//
+//===============================================================
+ribbon local.origin local.tag:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_origin 
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i].helper = 1
+
+	local.lastcolour = NIL
+
+end (local.lastcolour::level.AIR_Xmas_light[local.tag][local.i])
+
+
+//===============================================================
+// COLOUR ARRAY
+// ------------
+// This returns all available colours 
+// in an array to the scripts who need it!
+//
+// USAGE: local.colours = waitthread xmas/xmas.scr::all_colours
+//
+//===============================================================
+all_colours:
+
+	local.colours = makeArray
+
+	//corona's
+	"red_corona"
+	"white_corona"
+	"orange_corona"
+
+	//lights with lensflare
+	"red_light"
+	"yellow_light"
+	"green_light"
+	"blue_light"
+	"white_light"
+	"orange_light"
+	"purple_light"
+	
+	endArray
+
+end local.colours
+
+
+// **************************************************************************************************	//
+//																	//
+//					SETTINGS, CHECK AND CONTROL SCRIPTS							//
+//					___________________________________							//
+//																	//
+//	These scripts retrieve settings, check for invalids, delete entities, retrieves info...		//
+//																	//
+// **************************************************************************************************	//
+
+//===============================================================
+// Get Xmas Settings
+// -----------------
+//
+// This script is used to get the most recent settings used
+// for this Christmas script.
+//
+// local.cmd = ( String ) setting to retrieve (if it exists)
+// local.file = path of the settings .txt file
+//		    -> NO STRING!
+//
+//===============================================================
+get_xmas_settings local.cmd local.file:
+
+	if (local.cmd == NIL || local.cmd == "")
+		end NIL
+
+	// Filepath
+	if (local.file[1] == NIL)
+		end NIL	
+
+	// Settings name
+	if (local.file[2] == NIL)
+		end NIL
+
+	local.setting = local.file[2]
+	local.filepath = local.file[1]
+
+	if (level.AIR_Xmas == NIL)
+	{
+		local.test = waitthread settings_test local.filepath
+		if (local.test == NIL)
+		{
+			println "[AIR Xmas::Tree]: Invalid settings file!"
+			end NIL
+		}
+		waitthread local.filepath::tree_settings
+		waitthread local.filepath::colour_settings
+		waitthread local.filepath::lights_settings
+		waitthread local.filepath::animation_sequences
+		waitthread local.filepath::colour_pattern
+	}
+
+	
+
+	if (level.AIR_Xmas[local.setting][local.cmd] == NIL)
+	{
+		println "[AIR Xmas::Get_Settings]: Setting/Command does not exist!"
+		end NIL
+	}
+
+	end level.AIR_Xmas[local.setting][local.cmd]
+
+end
+
+//===============================================================
+// Check For Settings File
+// -----------------------
+// This performs a sequence which checks for a response
+// from the settings file in question.
+//
+// The only valid response is "alive"; if you change this
+// in your settings file, this script will no longer work!
+//
+// local.settings_file = path of your settings .txt (if it exist)
+//				 -> NO STRING!
+//
+//===============================================================
+settings_test local.settings_file:
+
+	if (local.settings_file == NIL)
+		end NIL
+
+	local.checking_if_script_isalive = waitthread local.settings_file::imAlive
+
+	if (local.checking_if_script_isalive == NIL)
+	{
+		end NIL
+	}
+	// if valid
+	else if (local.checking_if_script_isalive == "alive")
+	{
+		end local.checking_if_script_isalive
+	}
+	else
+	{
+		end NIL
+	}
+
+end NIL
+
+//===================================================================
+// DELETE TREE
+// -----------
+// PURPOSE: If a fatal error has occured, the script takes no
+//		chances and removes everything it had made so far!
+//
+// local.tree: ( entity ) The tree entity with all attached vars
+//
+// Version without light & ribbon deletions
+//
+//===================================================================
+kill_tree local.tree:
+
+	println "[AIR Xmas::Fatal Error]: Cutting down tree..."
+
+	// Kill Angel and blow toplight
+	local.tree.angel remove
+	local.tree.toplight remove
+	local.tree.angel_trig remove
+	waitframe
+	
+	// Clean all vars:
+	local.tree.file = NIL
+	local.tree.name = NIL
+	local.tree.nr = NIL
+	
+	local.tree.height = NIL
+	local.tree.baseheight = NIL
+	local.tree.topwidth = NIL
+	local.tree.basewidth = NIL
+
+	// Cut down tree
+	local.tree delete
+	waitframe
+
+	if (local.tree == NULL || local.tree == NIL)
+	{
+		println "[AIR Xmas::Fatal Error]: TIMBER!!"
+	}
+
+	level.total_trees--
+
+end
+
+//===============================================================
+// DELETE HELPER ENTITIES
+// ----------------------
+// If the user only wanted a ribbon, then this deletes
+// all the helper script_origins which helps form the ribbon.
+//
+// local.tag = ( String ) the name of your tree
+//
+//===============================================================
+del_help local.tag:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL)
+		end
+
+	for (local.i = 1; local.i <= level.AIR_Xmas_light[local.tag].size; local.i++)
+	{
+		if (level.AIR_Xmas_light[local.tag][local.i].helper == 1)
+		{
+			level.AIR_Xmas_light[local.tag][local.i].tag = NIL
+			level.AIR_Xmas_light[local.tag][local.i] delete
+			println ("entity " + local.i + " deleted")
+		}
+	}
+
+	level.AIR_Xmas_light = NIL
+
+end
+
+//===============================================================
+// TREE NAME CHECK
+// ----------------
+// This checks if the Tree Name inserted by the user isn't 
+// already used yet. I do this because if he uses the same name
+// for every tree, it could mess up the animation and deletion
+// sequences
+//
+// local.name = ( String ) the name of your tree
+//
+//===============================================================
+check_name local.name:
+
+	for (local.i = 1; local.i <= level.AIR_tree.size; local.i++)
+	{
+		if (level.AIR_tree[local.i].name == local.tag)
+		{
+			local.match_found = 1
+			end local.match_found
+		}
+	}
+
+end NIL
+
+//===============================================================
+// RETRIEVE TREE
+// -------------
+// Get the Tree entity you want by using the name you
+// have given it!
+//
+// local.name = ( String ) the name of your tree
+//
+//===============================================================
+get_tree local.name:
+
+	if (local.name == NIL || local.name == "")
+	{
+		end NIL
+	}
+	
+	for (local.i = 1; local.i <= level.AIR_tree.size; local.i++)
+	{
+		if(level.AIR_tree[local.i].name == local.name)
+		{
+			end level.AIR_tree[local.i]
+		}
+	}
+
+end NIL
+
+//===============================================================
+// HIDE ALL LIGHTS
+// ---------------
+// If you want to disable/hide all lights in your christmas tree
+// then activate this script with the name of your tree!
+//
+// local.tag = ( String ) the name of your tree
+//
+//===============================================================
+hideall_lights local.tag:
+
+	if(local.tag == NIL)
+		end
+
+	if (level.AIR_Xmas_light[local.tag] != NIL)
+	{
+		local.hidden = 1
+
+		for (local.i = 1; local.i <= level.AIR_Xmas_light[local.tag].size; local.i++)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] hide
+		}
+	}
+
+	if (local.hidden == 1)
+		println "[AIR Xmas::Hide Light]: All lights successfully hidden!"
+	else
+		println "[AIR Xmas::Hide Light]: Nothing hidden!!"
+	
+
+end
+
+//===============================================================
+// SHOW ALL LIGHTS
+// ---------------
+// If you want to enable/show all lights in your christmas tree
+// after you've hidden them, then activate this script 
+// with the name of your tree!
+//
+// local.tag = ( String ) the name of your tree
+//
+//===============================================================
+showall_lights local.tag:
+
+	if(local.tag == NIL)
+		end
+
+	if (level.AIR_Xmas_light[local.tag] != NIL)
+	{
+		local.shown = 1
+
+		for (local.i = 1; local.i <= level.AIR_Xmas_light[local.tag].size; local.i++)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] show
+		}
+	}
+
+	if (local.shown == 1)
+		println "[AIR Xmas::Show Light]: All lights successfully shown!"
+	else
+		println "[AIR Xmas::Show Light]: Nothing shown!!"
+
+end
+
+//===============================================================
+// HIDE ALL RIBBONS
+// ----------------
+// If you want to disable/hide all ribbons in your christmas tree
+// then activate this script with the name of your tree!
+//
+// local.tag = ( String ) the name of your tree
+//
+//===============================================================
+hideall_ribbons local.tag:
+
+	if(local.tag == NIL)
+		end
+
+	if (level.AIR_Xmas_beam[local.tag] != NIL)
+	{
+		local.hidden = 1
+
+		for (local.i = 1; local.i <= level.AIR_Xmas_beam[local.tag].size; local.i++)
+		{
+			level.AIR_Xmas_beam[local.tag][local.i] deactivate
+		}
+	}
+	
+	if (local.hidden == 1)
+		println "[AIR Xmas::Hide Ribbon]: All ribbons successfully hidden!"
+	else
+		println "[AIR Xmas::Hide Ribbon]: Nothing hidden!!"
+
+end
+
+//===============================================================
+// SHOW ALL RIBBONS
+// ----------------
+// If you want to enable/show all ribbons in your christmas tree
+// after you've hidden them, then activate this script 
+// with the name of your tree!
+//
+// local.tag = ( String ) the name of your tree
+//
+//===============================================================
+showall_ribbons local.tag:
+
+	if(local.tag == NIL)
+		end
+
+	if (level.AIR_Xmas_beam[local.tag] != NIL)
+	{
+		local.shown = 1
+
+		for (local.i = 1; local.i <= level.AIR_Xmas_beam[local.tag].size; local.i++)
+		{
+			level.AIR_Xmas_beam[local.tag][local.i] activate
+		}
+	}
+
+	if (local.shown == 1)
+		println "[AIR Xmas::Show Ribbon]: All ribbons successfully shown!"
+	else
+		println "[AIR Xmas::Show Ribbon]: Nothing shown!!"
+
+end
+
+//===============================================================
+// PAUSE ANIMATIONS
+// ----------------
+// If you want to PAUSE the animation sequences of your
+// christmas tree then use this thread with the name of your
+// tree to do so. 
+//
+// local.name = ( String ) the name of your tree
+//
+// NOTE: The animations will only pause if this script has 
+// completed running and if the current animation has ended!!
+//
+//===============================================================
+pause_anim local.name:
+
+	if(local.name == NIL)
+		end
+
+	for (local.i = 1; local.i <= level.AIR_tree.size; local.i++)
+	{
+		if (level.AIR_tree[local.i].name == local.name)
+		{
+			level.AIR_tree[local.i].anim_pause = 1
+			local.paused = 1
+		}
+	}
+
+	if (local.paused == 1)
+		println "[AIR Xmas::Pause]: Animations successfully PAUSED!"
+	else
+		println "[AIR Xmas::Pause]: Animations UNsuccessfully PAUSED; check if you inserted the correct name for your tree!"
+end
+
+//===============================================================
+// UNPAUSE ANIMATIONS
+// ------------------
+// If you want to UNPAUSE the animation sequences of your
+// christmas tree after you paused it then use this thread 
+// with the name of your tree to do so. 
+//
+// local.name = ( String ) the name of your tree
+//
+// NOTE: The animations will start running at about 3 seconds
+// after you executed this thread!
+//
+//===============================================================
+unpause_anim local.name:
+
+	if(local.name == NIL)
+		end
+
+	for (local.i = 1; local.i <= level.AIR_tree.size; local.i++)
+	{
+		if (level.AIR_tree[local.i].name == local.name)
+		{
+			level.AIR_tree[local.i].anim_pause = NIL
+			local.unpaused = 1
+		}
+	}
+
+	if (local.unpaused == 1)
+		println "[AIR Xmas::Unpause]: Animations successfully UNPAUSED!"
+	else
+		println "[AIR Xmas::Unpause]: Animations UNsuccessfully UNPAUSED; check if you inserted the correct name for your tree!"
+
+end
+
+//===============================================================
+// ANGEL SPARKS
+// ------------
+// When the Angel on top of the tree (if chosen one) gets 
+// shot at, it will release these sparks.
+//
+//===============================================================
+angel_sparks:
+
+	self nottriggerable
+
+	local.sparks = spawn script_model model "emitters/welding_spark.tik"
+	local.sparks.origin = self.origin + ( 0 0 60 )
+	local.sparks notsolid
+
+	wait 1
+	self triggerable
+	wait 1
+
+	local.sparks remove
+
+end
+
+
+// **************************************************************************************************	//
+//																	//
+//						  CHRISTMAS COLOUR SCRIPTS							//
+//						____________________________							//
+//																	//
+//	The easiest part lol... The threads are very similar (ofc because only the colour changes)	//
+//																	//
+// **************************************************************************************************	//
+
+
+//===============================================================
+// RED LIGHT (viewlensflare)					
+// ------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright =  viewlensflare bright or not?
+//
+//===============================================================
+red_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  1.0 0.0 0.0 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  1.0 0.0 0.0 0.0
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "red_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+//===============================================================
+// YELLOW LIGHT (viewlensflare)					
+// ----------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright = viewlensflare bright or not?
+//
+//===============================================================
+yellow_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.9 0.7 0.0 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.9 0.7 0.0 0.0
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "yellow_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+//===============================================================
+// GREEN LIGHT (viewlensflare)					
+// ---------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright = viewlensflare bright or not?
+//
+//===============================================================
+green_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.0 1.0 0.0 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.0 1.0 0.0 0.0
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "green_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+//===============================================================
+// WHITE LIGHT (viewlensflare)					
+// ---------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright = viewlensflare bright or not?
+//
+//===============================================================
+white_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  1.0 1.0 1.0 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  1.0 1.0 1.0 0.0 
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "white_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+
+//===============================================================
+// BLUE LIGHT (viewlensflare)					
+// --------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright = viewlensflare bright or not?
+//
+//===============================================================
+blue_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.0 0.0 1.0 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.0 0.0 1.0 0.0
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "blue_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+
+//===============================================================
+// PURPLE LIGHT (viewlensflare)					
+// ----------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright = viewlensflare bright or not?
+//
+//===============================================================
+purple_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.9 0.0 0.7 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.9 0.0 0.7 0.0
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "purple_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+
+
+//===============================================================
+// ORANGE LIGHT (viewlensflare)					
+// ----------------------------
+//
+// local.origin = ( X Y Z ) place on the tree 
+// local.scale = scale of the corona
+// local.tag = name of the tree - so we can find them back
+// local.bright = viewlensflare bright or not?
+//
+//===============================================================
+orange_light local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/searchlight.tik" spawnflags 1
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale
+	
+	if (local.bright == "1" || local.bright == 1)
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.9 0.4 0.0 0.01
+		level.AIR_Xmas_light[local.tag][local.i].bright = 1
+	}
+	else
+	{
+		level.AIR_Xmas_light[local.tag][local.i] rendereffects "+viewlensflare"
+		level.AIR_Xmas_light[local.tag][local.i] light  0.9 0.4 0.0 0.0		//increase or decrease...must test
+		level.AIR_Xmas_light[local.tag][local.i].bright = 0
+	}	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "orange_light"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+//===============================================================
+// RED CORONA 
+//===============================================================
+// TODO; spawn 2 red coronas
+red_corona local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "fx/corona_red.tik"
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale ( local.scale * 2 )
+
+	level.AIR_Xmas_light[local.tag][local.i].tag = local.tag
+	level.AIR_Xmas_light[local.tag][local.i].colour = "red_corona"
+
+	local.f = local.i + 1
+
+	level.AIR_Xmas_light[local.tag][local.f] = spawn script_model model "fx/corona_red.tik"
+	level.AIR_Xmas_light[local.tag][local.f].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.f] notsolid
+	level.AIR_Xmas_light[local.tag][local.f] scale ( local.scale * 2 )
+
+	level.AIR_Xmas_light[local.tag][local.f].colour = "red_corona"
+
+end (level.AIR_Xmas_light[local.tag][local.i]::level.AIR_Xmas_light[local.f])
+
+//===============================================================
+// WHITE CORONA 
+//===============================================================
+white_corona local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+	
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "static/corona_reg.tik"
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale	
+
+	level.AIR_Xmas_light[local.tag][local.i].tag = local.tag
+	level.AIR_Xmas_light[local.tag][local.i].colour = "white_corona"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+//===============================================================
+// ORANGE CORONA 
+//===============================================================
+orange_corona local.origin local.scale local.tag local.bright:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL || level.AIR_Xmas_light[local.tag] == NULL)
+	{
+		local.i = 1
+	}
+	else
+	{
+		local.i = level.AIR_Xmas_light[local.tag].size + 1
+	}
+
+	level.AIR_Xmas_light[local.tag][local.i] = spawn script_model model "static/corona_orange.tik"
+	level.AIR_Xmas_light[local.tag][local.i].origin = local.origin
+	level.AIR_Xmas_light[local.tag][local.i] notsolid
+	level.AIR_Xmas_light[local.tag][local.i] scale local.scale	
+
+	level.AIR_Xmas_light[local.tag][local.i].colour = "orange_corona"
+
+end level.AIR_Xmas_light[local.tag][local.i]
+
+// **************************************************************************************************	//
+//																	//
+//						  CRHISTMAS LIGHTS ANIMATION							//
+//						______________________________						//
+//																	//
+//																	//
+// **************************************************************************************************	//
+
+
+//===============================================================
+// BLINK
+// ------
+// This blinks big parts of the tree randomly.
+// Either all colours or a specifief colour (local.colour).
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the blinks
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+blink local.wait local.duration local.colour local.tag:
+
+
+	if (level.AIR_Xmas_light[local.tag] == NIL)
+		end
+	
+	// pick a lot
+	local.picky = randomint((2)+1)
+	if (local.picky == 0)
+		local.picky++
+
+	// blink the bottom half first than top half
+	if (local.picky == 1)
+	{
+		local.half = (level.AIR_Xmas_light[local.tag].size / 2)
+		local.half = int(local.half)
+
+		local.start = 1
+		local.end = local.half
+
+		local.start2 = local.half
+		local.end2 = level.AIR_Xmas_light[local.tag].size
+	}
+	
+	//blink top half first than bottom half
+	else if (local.picky == 2)
+	{
+		local.half = (level.AIR_Xmas_light[local.tag].size / 2)
+		local.half = int(local.half)
+
+		local.start = local.half
+		local.end = level.AIR_Xmas_light[local.tag].size
+
+		local.start2 = 1
+		local.end2 = local.half
+	}
+
+	////////////////////////////////
+	// Start animation		//
+	// ----------------		//
+	// FIRST HALF			//
+	////////////////////////////////
+	for (local.i = local.start; local.i <= local.end; local.i++)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread hide_n_show local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread hide_n_show local.duration
+		}
+	}
+
+	//waiting...
+	wait ( local.duration * 2 )
+
+	////////////////////////////////
+	// Start animation		//
+	// ----------------		//
+	// SECOND HALF			//
+	////////////////////////////////
+	for (local.i = local.start2; local.i <= local.end2; local.i++)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread hide_n_show local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread hide_n_show local.duration
+		}
+	}
+
+	wait local.wait
+
+end
+
+
+//===============================================================
+// RANDOM BLINK
+// ------------
+// This randomly blinks the lights of the christmas tree!
+// Either all colours or a specifief colour (local.colour).
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the blinks
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+random_blink local.wait local.duration local.colour local.tag:
+
+	// Blink half lights
+	local.half = ( level.AIR_Xmas_light[local.tag].size / 2 )
+	local.half = int(local.half)
+
+	if (local.colour == "all" || local.colour == NIL)
+	{
+		for (local.g = 1; local.g <= local.half; local.g++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			if (local.r == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r += (local.o + 1)
+			}
+
+			level.AIR_Xmas_light[local.tag][local.r] thread hide_n_show local.duration
+		}
+
+		wait local.duration
+		
+		// and blink again
+		for (local.b = 1; local.b <= local.half; local.b++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			local.r2 = randomint((local.r) + 1)
+			if (local.r2 == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r2 += (local.o + 1)
+			}
+			
+			level.AIR_Xmas_light[local.tag][local.r2] thread hide_n_show local.duration
+		}		
+	}
+	else
+	{
+		for (local.g = 1; local.g <= local.half; local.g++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			if (local.r == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r += (local.o + 1)
+			}
+
+			if (level.AIR_Xmas_light[local.tag][local.r].colour == local.colour)
+			{
+				level.AIR_Xmas_light[local.tag][local.r] thread hide_n_show local.duration
+			}
+		}
+
+		wait local.duration
+		
+		// and blink again
+		for (local.b = 1; local.b <= local.half; local.b++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			local.r2 = randomint((local.r) + 1)
+			if (local.r2 == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r2 += (local.o + 1)
+			}
+
+			if (level.AIR_Xmas_light[local.tag][local.r2].colour == local.colour)
+			{
+				level.AIR_Xmas_light[local.tag][local.r2] thread hide_n_show local.duration
+			}
+			else if (level.AIR_Xmas_light[local.tag][local.r].colour == local.colour)
+			{
+				level.AIR_Xmas_light[local.tag][local.r] thread hide_n_show local.duration
+			}
+		}	
+	}
+
+	wait local.wait 
+
+end
+
+//===============================================================
+// BRIGHT
+// ------
+// This brightens big parts of the tree randomly.
+// Either all colours or a specifief colour (local.colour).
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the brightness'
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+bright local.wait local.duration local.colour local.tag:
+
+	if (level.AIR_Xmas_light[local.tag] == NIL)
+		end
+	
+	// pick a lot
+	local.picky = randomint((2)+1)
+	if (local.picky == 0)
+		local.picky++
+
+	// blink the bottom half first than top half
+	if (local.picky == 1)
+	{
+		local.half = (level.AIR_Xmas_light[local.tag].size / 2)
+		local.half = int(local.half)
+
+		local.start = 1
+		local.end = local.half
+
+		local.start2 = local.half
+		local.end2 = level.AIR_Xmas_light[local.tag].size
+	}
+	
+	//blink top half first than bottom half
+	else if (local.picky == 2)
+	{
+		local.half = (level.AIR_Xmas_light[local.tag].size / 2)
+		local.half = int(local.half)
+
+		local.start = local.half
+		local.end = level.AIR_Xmas_light[local.tag].size
+
+		local.start2 = 1
+		local.end2 = local.half
+	}
+
+	////////////////////////////////
+	// Start animation		//
+	// ----------------		//
+	// FIRST HALF			//
+	////////////////////////////////
+	for (local.i = local.start; local.i <= local.end; local.i++)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread bright_n_dim local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread bright_n_dim local.duration
+		}
+	}
+
+	//waiting...
+	wait local.duration
+
+	////////////////////////////////
+	// Start animation		//
+	// ----------------		//
+	// SECOND HALF			//
+	////////////////////////////////
+	for (local.i = local.start2; local.i <= local.end2; local.i++)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread bright_n_dim local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			level.AIR_Xmas_light[local.tag][local.i] thread bright_n_dim local.duration
+		}
+	}
+
+	wait local.wait
+
+end
+
+
+//===============================================================
+// RANDOM BRIGHT
+// -------------
+// This randomly brightens the lights of the christmas tree!
+// Either all colours or a specifief colour (local.colour).
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the brightness'
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+random_bright local.wait local.duration local.colour local.tag:
+
+
+	// Blink half lights
+	local.half = ( level.AIR_Xmas_light[local.tag].size / 2 )
+	local.half = int(local.half)
+
+	if (local.colour == "all" || local.colour == NIL)
+	{
+		for (local.g = 1; local.g <= local.half; local.g++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			if (local.r == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r += (local.o + 1)
+			}
+
+			level.AIR_Xmas_light[local.tag][local.r] thread bright_n_dim local.duration
+		}
+
+		wait local.duration
+		
+		// and blink again
+		for (local.b = 1; local.b <= local.half; local.b++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			local.r2 = randomint((local.r) + 1)
+			if (local.r2 == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r2 += (local.o + 1)
+			}
+
+			level.AIR_Xmas_light[local.tag][local.r2] thread bright_n_dim local.duration
+		}		
+	}
+	else
+	{
+		for (local.g = 1; local.g <= local.half; local.g++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			if (local.r == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r += (local.o + 1)
+			}
+
+			if (level.AIR_Xmas_light[local.tag][local.r].colour == local.colour)
+			{
+				level.AIR_Xmas_light[local.tag][local.r] thread bright_n_dim local.duration
+			}
+		}
+
+		wait local.duration
+		
+		// and blink again
+		for (local.b = 1; local.b <= local.half; local.b++)
+		{
+			local.r = randomint((level.AIR_Xmas_light[local.tag].size) + 1)
+			local.r2 = randomint((local.r) + 1)
+			if (local.r2 == 0)
+			{
+				local.o = randomint((20)+1)
+				local.r2 += (local.o + 1)
+			}
+
+			if (level.AIR_Xmas_light[local.tag][local.r2].colour == local.colour)
+			{
+				level.AIR_Xmas_light[local.tag][local.r2] thread bright_n_dim local.duration
+			}
+			else if (level.AIR_Xmas_light[local.tag][local.r].colour == local.colour)
+			{
+				level.AIR_Xmas_light[local.tag][local.r] thread bright_n_dim local.duration
+			}
+		}	
+	}
+
+	wait local.wait 
+
+end
+
+//===============================================================
+// SPIRAL BLINK UP
+// ---------------
+// This blinks every light on the spiral going upward!
+// Either all colours or a specifief colour (local.colour)
+// on the spiral.
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the blinks
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+spiral_blink_up local.wait local.duration local.colour local.tag:
+
+
+	for (local.i = 1; local.i <= level.AIR_Xmas_light[local.tag].size; local.i++)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread hide_n_show local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread hide_n_show local.duration
+		}
+
+	}
+
+	wait local.wait
+
+end
+
+
+//===============================================================
+// SPIRAL BLINK DOWN
+// -----------------
+// This blinks every light on the spiral going downward!
+// Either all colours or a specifief colour (local.colour)
+// on the spiral.
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the blinks
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+spiral_blink_down local.wait local.duration local.colour local.tag:
+
+
+	local.total = level.AIR_Xmas_light[local.tag].size
+	local.end = 1
+
+	for (local.i = local.total; local.i >= local.end; local.i--)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread hide_n_show local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread hide_n_show local.duration
+		}
+
+	}
+
+	wait local.wait
+
+end
+
+
+//===============================================================
+// SPIRAL BRIGHT UP
+// ----------------
+// This brightens every light on the spiral going upward!
+// Either all colours or a specifief colour (local.colour)
+// on the spiral.
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the brightness'
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+spiral_bright_up local.wait local.duration local.colour local.tag:
+
+
+	for (local.i = 1; local.i <= level.AIR_Xmas_light[local.tag].size; local.i++)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread bright_n_dim local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread bright_n_dim local.duration
+		}
+
+	}
+
+	wait local.wait
+
+end
+
+
+//===============================================================
+// SPIRAL BRIGHT DOWN
+// ------------------
+// This brightens every light on the spiral going downward!
+// Either all colours or a specifief colour (local.colour)
+// on the spiral.
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the brightness'
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//===============================================================
+spiral_bright_down local.wait local.duration local.colour local.tag:
+//===============================================================
+
+	local.total = level.AIR_Xmas_light[local.tag].size
+	local.end = 1
+
+	for (local.i = local.total; local.i >= local.end; local.i--)
+	{
+		if (local.colour == "all" || local.colour == NIL)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread bright_n_dim local.duration
+		}
+		else if (level.AIR_Xmas_light[local.tag][local.i].colour == local.colour)
+		{
+			// waitthread (!)
+			level.AIR_Xmas_light[local.tag][local.i] waitthread bright_n_dim local.duration
+		}
+
+	}
+
+	wait local.wait
+
+end
+
+//==========================================================================
+// SPIRAL BLINK UP & DOWN
+// -----------------------
+// This blinks every light on the spiral going first upward 
+// then downward OR first downward and then upward. (Chooses randomly!)
+// Either all colours or a specifief colour (local.colour)
+// on the spiral.
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the blinks
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//==========================================================================
+spiral_blink_updown local.wait local.duration local.colour local.tag:
+
+
+	local.picker = randomint(2)
+	if (local.picker == 0)
+		local.picker++
+
+	if (local.picker == 1)
+	{
+		// First up then down
+		waitthread spiral_blink_up 0.2 local.duration local.colour local.tag
+
+		waitframe
+
+		waitthread spiral_blink_down 0.2 local.duration local.colour local.tag
+
+	}
+	else if (local.picker == 2)
+	{
+		// First down then up
+		waitthread spiral_blink_down 0.2 local.duration local.colour local.tag
+
+		waitframe
+
+		waitthread spiral_blink_up 0.2 local.duration local.colour local.tag
+
+	}
+
+	wait local.wait
+
+end
+
+//==========================================================================
+// SPIRAL BRIGHT UP & DOWN
+// ------------------------
+// This brightens every light on the spiral going first upward 
+// then downward OR first downward and then upward. (Chooses randomly!)
+// Either all colours or a specifief colour (local.colour)
+// on the spiral.
+//
+// - local.wait = ( float ) wait between animation sequences
+// - local.duration = ( float ) time between the brightness'
+// - local.colour = ( String/NIL ) Passed on colour information;
+// can be NIL if user wants the animation applied to all,
+// else it contains a string which equals the .colour property of
+// the christmas lights.
+// - local.tag = ( String ) the name of your tree
+//
+//==========================================================================
+spiral_bright_updown local.wait local.duration local.colour local.tag:
+//===============================================================
+
+	local.picker = randomint(2)
+	if (local.picker == 0)
+		local.picker++
+
+	if (local.picker == 1)
+	{
+		// First up then down
+		waitthread spiral_bright_up 0.2 local.duration local.colour local.tag
+
+		waitframe
+
+		waitthread spiral_bright_down 0.2 local.duration local.colour local.tag
+
+	}
+	else if (local.picker == 2)
+	{
+		// First down then up
+		waitthread spiral_bright_down 0.2 local.duration local.colour local.tag
+
+		waitframe
+
+		waitthread spiral_bright_up 0.2 local.duration local.colour local.tag
+
+	}
+
+	wait local.wait
+
+end
+
+//===============================================================
+// BRIGHT 'N DIM
+// --------------
+// This helper thread brightens the lights, waits the 
+// specified period and then returns the light to its previous
+// state.
+//
+// - local.duration = ( float ) time the brightness lasts
+//
+//===============================================================
+bright_n_dim local.duration:
+
+	switch (self.colour)
+	{
+		case "red_light":
+		case "yellow_light":
+		case "blue_light":
+		case "purple_light":
+		case "orange_light":
+		case "green_light":
+		case "white_light":
+
+			local.scale = self.scale
+			self rendereffects "-viewlensflare"
+
+			self scale ( local.scale * 2 )
+			wait local.duration
+
+			self rendereffects "+viewlensflare"	
+			self scale local.scale
+
+		break
+		case "red_corona":
+		case "white_corona":
+		case "orange_corona":
+			
+			local.scale = self.scale
+			self scale ( local.scale * 2)
+
+			wait local.duration
+
+			self scale local.scale
+
+		break
+	}
+end
+
+//===============================================================
+// SHOW 'N HIDE
+// -------------
+// This helper thread blink the lights, waits the 
+// specified period and then returns the light to its previous
+// state.
+//
+// - local.duration = ( float ) time the blink lasts
+//
+//===============================================================
+hide_n_show local.duration:
+
+	self hide
+	wait local.duration
+
+	self show
+
+end

@@ -1,0 +1,36 @@
+
+main:
+if (level.switch_cfg_running == 1)
+{
+end
+}
+level.switch_cfg_running = 1
+
+level waittill spawn
+thread check_switch
+end
+
+
+check_switch:
+while (1)
+{
+local.switch = getcvar(switchcfg)
+if (local.switch == NIL || local.switch == NULL || local.switch == "" || local.switch == " ")
+{
+}
+else
+{
+thread switching local.switch
+}
+waitframe
+}
+end
+
+
+switching local.switch:
+setcvar "switchcfg" ""
+stuffsrv("say Server is changing maps")
+wait 1
+local.call = ("exec " + local.switch)
+stuffsrv (local.call)
+end

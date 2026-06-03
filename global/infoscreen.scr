@@ -1,0 +1,47 @@
+main:
+	if (level.infoscreen_running == 1)
+	{
+		end
+	}
+	level.infoscreen_running = 1
+	
+	level waittill spawn
+
+	thread hud
+	thread msg_info
+
+end
+
+
+
+hud:
+wait 5
+//	level.svname = getcvar (sv_hostname)
+	level.svname = "=|LuV|= Clan"
+	huddraw_align 99 "center" "top"
+	huddraw_alpha 99 1.0
+	huddraw_rect 99 -50 -0 0 0
+	huddraw_color 99 1 0 0
+	huddraw_font 99 "facfont-20"
+	huddraw_string 99 level.svname
+
+	huddraw_align 98 "center" "bottom"
+	huddraw_alpha 98 1.0
+	huddraw_rect 98 -65 -20 0 -20
+	huddraw_color 98 1 0 0
+	huddraw_font 98 "facfont-20"	//courier or verdana
+	huddraw_string 98  ("Be kind & play fair!")
+end
+
+msg_info:
+wait 5
+while(1)
+	{
+		locprint 25 250 ("=|LuV|= Public server")
+	wait 20
+		locprint 25 250 ("Managed by: =|LuV|=Meloen[BE]")
+	wait 20
+		locprint 25 250 ("Enjoy your stay")
+	wait 20
+	}
+end

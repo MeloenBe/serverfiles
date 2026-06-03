@@ -1,0 +1,205 @@
+// Work_Compound
+// ARCHITECTURE: (FCL)Ninja12
+// SCRIPTING: (FCL)Ninja12 & (FCL)Potty
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "FCL MAP"
+setcvar "g_obj_alliedtext2" "Work_Compound_1.0"
+setcvar "g_obj_alliedtext3" "by [FCL]Ninja12"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/fclmap.tga"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+	
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/Work_Compound.scr
+
+	exec global/ambient.scr MP_Brest_DM
+       
+        exec global/door_locked.scr::lock
+	
+	$world farplane 6500
+	$world farplane_bias -200         
+	$world farplane_color (.333 .333 .329)
+        level.fogplane=6000
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Workcompound"
+
+	waitframe
+	$world farplaneclipcolor "0.52 0.64 0.80"
+
+	
+
+
+	
+	
+
+
+	thread bomb1
+	thread bomb2
+	thread bomb3
+	thread bomb4
+	thread bomb5
+	thread bomb6
+	thread bomb7
+	
+end 
+
+//------------------------------------------------------------------------------ 
+bomb1: 
+
+	wait (randomfloat 2 + 15) 
+	local.bomb1 = spawn script_model 
+	local.bomb1.origin = ( -1499.19 -1573.33 25.00) 
+	local.bomb1.angles = ( 0 1 0 ) 
+	local.bomb1 model "fx/explosionBerlinBomb.tik" 
+	local.bomb1 playsound arty_leadin09 
+	wait 0.5
+	local.bomb1 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb1 500 300 
+	wait 5
+	local.bomb1 hide 
+	wait (randomfloat 10 + 25)  
+	goto bomb1 
+
+end
+
+bomb2: 
+
+	
+	wait (randomfloat 2 + 8) 
+	local.bomb2 = spawn script_model 
+	local.bomb2.origin = ( 314.39 -1243.09 25.00) 
+	local.bomb2.angles = ( 0 1 0 ) 
+	local.bomb2 model "fx/explosionBerlinBomb.tik" 
+	local.bomb2 playsound arty_leadin09 
+	wait 0.5
+	local.bomb2 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb2 500 300 
+	wait 5 
+	local.bomb2 hide 
+	wait (randomfloat 10 + 25)
+	goto bomb2 
+
+end
+
+bomb3: 
+
+	
+	wait (randomfloat 2 + 8) 
+	local.bomb3 = spawn script_model 
+	local.bomb3.origin = ( 1340.78 -2331.36 25.00) 
+	local.bomb3.angles = ( 0 1 0 ) 
+	local.bomb3 model "fx/explosionBerlinBomb.tik" 
+	local.bomb3 playsound arty_leadin09 
+	wait 0.5
+	local.bomb3 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb3 500 300
+	wait 5 
+	local.bomb3 hide 
+	wait (randomfloat 10 + 35)
+	goto bomb3
+end
+
+
+bomb4: 
+
+	
+	wait (randomfloat 2 + 18) 
+	local.bomb4 = spawn script_model 
+	local.bomb4.origin = ( -981.05 892.36 25.00) 
+	local.bomb4.angles = ( 0 1 0 ) 
+	local.bomb4 model "fx/explosionBerlinBomb.tik" 
+	local.bomb4 playsound arty_leadin09 
+	wait 0.5
+	local.bomb4 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb4 600 400 
+	wait 5 
+	local.bomb4 hide 
+	wait (randomfloat 10 + 35)
+	goto bomb4
+end
+
+bomb5: 
+
+	
+	wait (randomfloat 2 + 28) 
+	local.bomb5 = spawn script_model 
+	local.bomb5.origin = ( 905.54 590.73 25.00) 
+	local.bomb5.angles = ( 0 1 0 ) 
+	local.bomb5 model "fx/explosionBerlinBomb.tik" 
+	local.bomb5 playsound arty_leadin09 
+	wait 0.5
+	local.bomb5 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb5 500 200 
+	wait 5
+	local.bomb5 hide 
+	wait (randomfloat 10 + 38)
+	goto bomb4
+end
+
+
+bomb6: 
+
+	
+	wait (randomfloat 2 + 38) 
+	local.bomb6 = spawn script_model 
+	local.bomb6.origin = ( 1350.10 1858.29 25.00) 
+	local.bomb6.angles = ( 0 1 0 ) 
+	local.bomb6 model "fx/explosionBerlinBomb.tik" 
+	local.bomb6 playsound arty_leadin09 
+	wait 0.5
+	local.bomb6 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb6 400 300 
+	wait 5
+	local.bomb6 hide 
+	wait (randomfloat 10 + 41)
+	goto bomb6
+end
+
+bomb7: 
+
+	
+	wait (randomfloat 2 + 38) 
+	local.bomb7 = spawn script_model 
+	local.bomb7.origin = ( 2182.37 -302.92 25.00) 
+	local.bomb7.angles = ( 0 1 0 ) 
+	local.bomb7 model "fx/explosionBerlinBomb.tik" 
+	local.bomb7 playsound arty_leadin09 
+	wait 0.5
+	local.bomb7 playsound arty_exp_sand10 
+	RADIUSDAMAGE local.bomb7 300 200 
+	wait 5 
+	local.bomb7 hide 
+	wait (randomfloat 10 + 41)
+	goto bomb7
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-722.87 -2674.09 10.12 3.28" "2436.88 1508.23 12.13 179.25"
+end
+  
+//-----------------------------------------------------------------------------

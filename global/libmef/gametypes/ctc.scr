@@ -1,0 +1,418 @@
+main:
+
+local.master = spawn ScriptMaster
+local.master aliascache Alarm sound/mechanics/Mec_Alarm_10.wav soundparms .5 0.0 1.0 0.0 10000 1000 item loaded maps "m dm moh obj train"
+local.master aliascache Gate sound/mechanics/DoorTailgateOpen_01.wav soundparms 1.5 0.0 1.0 0.0 10000 2000 item loaded maps "m dm moh obj train"
+local.master aliascache Point sound/items/hit_notify2.wav soundparms 1.5 0.0 1.0 0.0 10000 2000 item loaded maps "m dm moh obj train"
+local.master aliascache flush sound/mechanics/Mec_WaterFlush_01.wav soundparms 1.5 0.0 1.2 0.0 10000 10000 item loaded maps "m dm obj"
+
+	level.mef_gametypes["ctc"] = global/libmef/gametypes/ctc.scr::init_gametype
+end
+
+	init_gametype:
+	self.gametypestring = "Control the crapper"
+	self.basegametype = 4
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread ctc_begin
+	end
+
+	ctc_begin:
+	if (level.ctc_already_running == 1)
+	{
+	end
+	}
+	level.ctc_already_running = 1
+
+	level waittill prespawn
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Control-The-Crapper"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" "By:"
+setcvar "g_obj_axistext3" "Creaper"
+
+		
+
+level.map = getcvar(mapname)
+		level.trigger = spawn trigger_multiple
+
+	switch ( level.map )
+	{
+	 case "dm/mohdm1":
+		level.trigger_origins = ( 520.000 1413.000 385.000 )::( -206 1467 385 )::( -348 553 385 )::( -797 260 328 )::( -1015 805 168 )::( -1175 401.000 168 )::( 219 -402 16 )::( 1231 130 256 )::( 841 471 384 )::( 1099 713 384 )::( -193 1314 48 )::( 240 1316 48 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -100 -100 -50 ) ( 100 100 50 )
+		break
+	 case "dm/mohdm2":
+		level.trigger_origins = ( -2366.948 -1964.736 8.125 )::( -2510.273 -2059.065 240.125 )::( -2289.972 -687.638 240.125 )::( -2366.173 -137.609 240.125 )::( -2024.053 -1247.880 240.125 )::( -750.572 -679.132 40.125 )::( -1961.609 -1319.889 16.125 )::( -2368.457 -730.233 16.125 )::( -3420.150 -188.090 8.125 )::( -3392.250 -178.533 220.125 )::( -1121.597 10.400 40.125 )::( -678.642 18.674 40.125 )::( -483.091 261.425 40.125 )::( -321.654 -325.411 40.125 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -100 -100 -0 ) ( 100 100 50 )
+		break
+	 case "dm/mohdm3":
+		level.trigger_origins = ( 2062.263 -1005.659 -55.875 )::( 2215.388 -584.894 -63.875 )::( 2055.685 -1357.010 -55.875 )::( 2152.889 -1711.752 -55.875 )::( 2269.277 -1664.127 144.125 )::( 1759.572 -1738.464 144.125 )::( 2239.946 -1174.048 72.125 )::( 3507.569 -1227.791 51.875 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -100 -100 -0 ) ( 100 100 50 )
+		break
+	 case "dm/mohdm4":
+		level.trigger_origins = ( -7.337 -5.101 16.125 )::( 747.689 -1034.843 248.125 )::( 688.762 -1077.400 480.125 )::( 1008.457 1118.663 72.125 )::( 9.807 1788.323 16.125 )::( -7.677 2693.435 16.125 )::( 4.369 3779.263 16.125 )::( -543.204 3488.488 652.125 )::( -1098.955 2693.021 448.125 )::( -892.461 2254.978 472.125 )::( -771.168 2261.891 248.125 )::( 572.496 2614.041 672.125 )::( -662.624 1001.150 728.125 )::( -984.189 993.791 728.125 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -100 -100 -0 ) ( 100 100 50 )
+		break
+	 case "dm/mohdm5":
+		level.trigger_origins = ( 5021.340 -4642.530 112.125 )::( 4747.774 -6603.517 178.594 )::( 3869.220 -5318.948 159.895 )::( 3530.479 -5934.774 156.215 )::( 2446.446 -6598.246 112.125 )::( 920.235 -5962.591 175.709 )::( -811.734 -6003.723 298.579 )::( -558.759 -5433.008 135.021 )::( -1206.778 -4850.091 112.125 )::( -551.414 -4454.826 152.745 )::( -1178.734 -3565.133 172.442 )::( -743.699 -2824.869 170.193 )::( 709.118 -2720.159 112.125 )::( 772.365 -2751.033 -55.875 )::( 963.542 -3804.925 -55.875 )::( 2034.852 -3837.176 -55.875 )::( 2111.749 -4799.228 -55.875 )::( 2084.119 -5567.771 -55.875 )::( 2348.074 -6578.010 -55.875 )::( 2114.317 -4815.786 168.331 )::( 2809.871 -5323.930 151.985 )::( 2737.873 -4361.118 141.351 )::( 1651.197 -3203.720 153.370 )::( 319.005 -3194.744 133.084 )::( 381.198 -4170.289 121.485 )::( 1483.769 -5370.152 145.075 )::( 1568.766 -6037.646 171.507 )::( -1040.581 -6682.703 181.858 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -100 -100 -0 ) ( 100 100 50 )
+		break
+	 case "dm/mohdm6":
+		level.trigger_origins = ( 585 -409 -151)::( -187 -521 32 )::( -229 -504 272 )::( -1001 200 256 )::( -24 776 543 )::( -449 698 32 )::( -79 729 32 )::( 841 692 32 )::( 767 692 272 )::( -49 735 272 )::( 788 687 512 )::( 328 -90 32 )::( -723 -788 272 )::( -1079 326 496 )::( -1093 -778 272 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -150 -150 -0 ) ( 150 150 50 )
+		break
+	 case "dm/mohdm7":
+		level.trigger_origins = ( -1573.089 -1088.298 -283.875 )::( -1371.099 -1160.616 -55.875 )::( -742.119 -257.032 -111.875 )::( -162.664 -452.723 -199.875 )::( -137.517 -21.746 40.125 )::( -149.325 -805.582 40.125 )::( 1508.564 -1155.369 -291.875 )::( 322.851 1664.465 -135.875 )::( 405.848 1618.624 116.125 )::( -2956.979 2749.672 88.125 )::( -3037.970 1584.618 0.306 )::( -2154.657 883.366 0.306 )::( -2944.059 1488.161 284.125 )::( -3000.519 457.451 -107.875 )::( -3077.102 -362.682 -91.875 )
+		level.trigger.origin = level.trigger_origins[randomint(level.trigger_origins.size) + 1]
+		level.trigger setsize  ( -100 -100 -0 ) ( 100 100 50 )
+		break
+	default:
+		end
+	}
+
+		level.trigger setthread ctc
+
+		level.corona = spawn script_model
+		level.corona model "static/corona_orange.tik"
+		level.corona.origin = level.trigger.origin
+		level.corona.angles = ( 0 0 0 )
+		level.corona light 1 1 0 200
+		level.corona notsolid
+		level.corona scale 0.00
+		level.corona thread nutral
+
+
+		local.toilet = spawn script_model
+		local.toilet targetname puke
+		local.toilet model "models/static/toilet.tik" //under bridge
+		local.toilet.origin = level.trigger.origin
+		local.toilet.angles = ( 0 180 0 )
+		local.toilet.scale = 1.0
+		local.toilet notsolid
+
+		local.body = spawn script_model
+		local.body model "models/static/body_us03.tik" //under bridge
+		local.body.origin = level.trigger.origin + ( -30 0 18 )
+		local.body targetname body
+		local.body.scale = 1.0
+		local.body notsolid
+
+		
+
+		
+level waittill spawn
+waitthread global/libmef/util.scr::waittill_roundstart
+thread thehud
+thread wincheck
+thread puke
+
+level.axisscore = 0
+level.alliesscore = 0
+level.dmrespawning = 1
+level.dmroundlimit = 5
+
+
+
+
+end		
+
+
+
+
+
+
+ctc:
+local.player = parm.other
+
+if(local.player.dmteam != level.histeam)
+{
+level.check = 0
+}
+
+	if(local.player.dmteam == allies)
+	{
+		$nutralx hide
+		level.corona light 0 0 1 200
+		iprintlnbold_noloc ("The Allies are Controling The Crapper")
+		thread allies_flag
+		local.player stopwatch 15
+		$player loopsound Alarm
+		$world playsound Gate
+		level.histeam = allies
+		level.teamin = 1
+	}
+
+
+	if(local.player.dmteam == axis)
+	{
+		$nutralx hide
+		level.corona light 1 0 0 200
+		iprintlnbold_noloc ("The Axis are Controling The Crapper!")
+		thread axis_flag
+		local.player stopwatch 15
+		$player loopsound Alarm
+		$world playsound Gate
+		level.histeam = axis
+		level.teamin = 2
+	}
+
+
+
+level.trigger nottriggerable
+
+while(level.check != 15)
+{
+
+	if((local.player IsTouching level.trigger)&&(IsAlive local.player)&&(local.player.dmteam == level.histeam))
+	{
+	level.check++
+	wait 1
+
+		if(level.check == 5)
+		{
+			local.player iprint ("10 Seconds Left.")
+		}
+
+		if(level.check == 10)
+		{
+			local.player iprint ("5 Seconds Left.")
+		}
+
+
+	}
+	else
+	{
+	level.trigger triggerable
+        $avatarf1ax hide
+	$avatarf1a hide
+	local.player iprint ("You are no longer controling the crapper! ")
+	level.corona light 1 1 0 200
+	local.player stopwatch 0
+  	$player stoploopsound Alarm
+	$world playsound Gate
+	level.teamin = 0
+	level.check = 0
+	end
+	}
+
+waitframe
+
+}
+
+
+if(level.check == 15)
+{
+
+	if(local.player.dmteam == axis)
+	{
+	iprintlnbold_noloc ("The Axis have captured The Crapper!")
+	local.player stufftext ("sayteam I Got A Point For Controling The Crapper!")
+	level.axisscore++
+       	$avatarf1ax hide
+	$world playsound den_victory_v01
+	$player stoploopsound Alarm
+	$player playsound flush
+wait 1
+	}
+
+	if(local.player.dmteam == allies)
+	{
+	iprintlnbold_noloc ("The Allies have captured The Crapper!")
+	local.player stufftext ("sayteam I Got A Point For Controling The Crapper!")
+	level.alliesscore++
+	$avatarf1a hide
+	$world playsound dfr_victory_v01
+	$player stoploopsound Alarm
+	$player playsound flush
+wait 1
+	}
+
+level.trigger triggerable
+level.check = 0
+level.teamin = 0
+$avatarf1ax hide
+$avatarf1a hide
+level.corona light 1 1 0 200
+$player stoploopsound Alarm
+$world stopsound Gate
+local.player respawn
+
+}
+
+
+end
+
+thehud:
+while 1
+{
+
+if((level.teamin != 1)&&(level.teamin != 2))
+{
+	huddraw_align 0 left bottom
+	huddraw_font 0 facfont-20
+	huddraw_rect 0 40 -140 100 100
+	huddraw_color 0 1 1 1
+	huddraw_alpha 0 1
+	huddraw_string 0 ("Axis: " + level.axisscore)
+
+	huddraw_align 1 left bottom
+	huddraw_font 1 facfont-20
+	huddraw_rect 1 40 -115 100 100
+	huddraw_color 1 1 1 1
+	huddraw_alpha 1 1
+	huddraw_string 1 ("Allies: " + level.alliesscore)
+
+	huddraw_shader 2 ("textures/hud/allies")
+	huddraw_align 2 left bottom
+	huddraw_rect 2 10 -120 25 25
+	huddraw_color 2 1 1 1
+	huddraw_alpha 2 1.0
+
+	huddraw_shader 3 ("textures/hud/axis")
+	huddraw_align 3 left bottom
+	huddraw_rect 3 10 -145 25 25
+	huddraw_color 3 1 1 1
+	huddraw_alpha 3 1
+}
+
+if(level.teamin == 1)
+{
+	huddraw_align 0 left bottom
+	huddraw_font 0 facfont-20
+	huddraw_rect 0 40 -140 100 100
+	huddraw_color 0 1 1 1
+	huddraw_alpha 0 1
+	huddraw_string 0 ("Axis: " + level.axisscore)
+
+	huddraw_align 1 left bottom
+	huddraw_font 1 facfont-20
+	huddraw_rect 1 40 -115 100 100
+	huddraw_color 1 0 0 1
+	huddraw_alpha 1 1
+	huddraw_string 1 ("Allies: " + level.alliesscore)
+
+	huddraw_shader 2 ("textures/hud/allies")
+	huddraw_align 2 left bottom
+	huddraw_rect 2 10 -120 25 25
+	huddraw_color 2 1 1 1
+	huddraw_alpha 2 1.0
+
+	huddraw_shader 3 ("textures/hud/axis")
+	huddraw_align 3 left bottom
+	huddraw_rect 3 10 -145 25 25
+	huddraw_color 3 1 1 1
+	huddraw_alpha 3 1
+}
+
+if(level.teamin == 2)
+{
+	huddraw_align 0 left bottom
+	huddraw_font 0 facfont-20
+	huddraw_rect 0 40 -140 100 100
+	huddraw_color 0 1 0 0
+	huddraw_alpha 0 1
+	huddraw_string 0 ("Axis: " + level.axisscore)
+
+	huddraw_align 1 left bottom
+	huddraw_font 1 facfont-20
+	huddraw_rect 1 40 -115 100 100
+	huddraw_color 1 1 1 1
+	huddraw_alpha 1 1
+	huddraw_string 1 ("Allies: " + level.alliesscore)
+
+	huddraw_shader 2 ("textures/hud/allies")
+	huddraw_align 2 left bottom
+	huddraw_rect 2 10 -120 25 25
+	huddraw_color 2 1 1 1
+	huddraw_alpha 2 1.0
+
+	huddraw_shader 3 ("textures/hud/axis")
+	huddraw_align 3 left bottom
+	huddraw_rect 3 10 -145 25 25
+	huddraw_color 3 1 1 1
+	huddraw_alpha 3 1
+}
+
+waitframe
+}
+end
+
+wincheck:
+while(1)
+{
+if(level.axisscore == 5)
+{
+	local.gametype = getcvar g_gametype
+	wait .01
+	setcvar "g_gametype" "4"  // Objective Match
+	waitthread global/libmef/util.scr::do_teamwin axis
+	setcvar "g_gametype" local.gametype  // Back to original
+}
+
+if(level.alliesscore == 5)
+{
+	local.gametype = getcvar g_gametype
+	wait .01
+	setcvar "g_gametype" "4"  // Objective Match
+	waitthread global/libmef/util.scr::do_teamwin allies
+	setcvar "g_gametype" local.gametype  // Back to original
+}
+waitframe
+}
+end
+
+
+axis_flag:
+		$nutralx hide
+		level.avatar = spawn func_beam
+		level.avatar.origin = ((level.trigger.origin) + ( 0 0 130))
+		level.avatar.angles = ( 0 0 0 )
+		level.avatar endpoint ((level.trigger.origin) + ( 0 0 -100))
+		level.avatar minoffset 1.0
+		level.avatar maxoffset 1.0
+		level.avatar color ( 1 0 0 )
+		level.avatar scale 25
+		level.avatar tileshader ("textures/hud/axis.tga")
+		level.avatar numsegments 4
+		level.avatar activate
+		level.avatar targetname "avatarf1ax"
+end
+
+allies_flag:
+		$nutralx hide
+		level.avatar = spawn func_beam
+		level.avatar.origin = ((level.trigger.origin) + ( 0 0 130))
+		level.avatar.angles = ( 0 0 0 )
+		level.avatar endpoint ((level.trigger.origin) + ( 0 0 -100))
+		level.avatar minoffset 1.0
+		level.avatar maxoffset 1.0
+		level.avatar color ( 0 0 1 )
+		level.avatar scale 25
+		level.avatar tileshader ("textures/hud/allies.tga")
+		level.avatar numsegments 4
+		level.avatar activate
+		level.avatar targetname "avatarf1a"
+
+
+end
+
+
+puke:
+wait 4
+$puke playsound snd_den_death_generic29
+wait 5
+$puke playsound snd_den_death_generic30
+wait 3
+$puke playsound snd_den_death_generic31
+thread puke
+end

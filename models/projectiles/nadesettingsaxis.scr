@@ -1,0 +1,29 @@
+main:
+
+{
+	local.wnade = getcvar(wnade)
+	if(local.wnade == "4")
+	{
+		{
+			self explosionmodel "models/fx/smoke_german.tik"
+			cache "models/fx/smoke_german.tik"
+			exec Grenade/follow_projectile.scr
+		}
+	}
+	else
+	{
+			self explosionmodel "models/fx/M2FGrenadeExplosion.tik"
+			cache "models/fx/M2FGrenadeExplosion.tik"
+	}
+
+	if(local.wnade == "7")
+	{
+		{
+		self dmlife "6.5"
+		}
+	}
+   	wait 3
+
+}
+
+end

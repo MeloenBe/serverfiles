@@ -1,0 +1,62 @@
+// The Camp
+// DM/Free For All/RoundBased
+// V.1.0
+// 
+// ARCHITECTURE & SCRIPT: BushMan
+// With the help of the Nemesis's forum, Crunch, Von. and the communauty. (http://users.1st.net/kimberly/Tutorial/index.htm)
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------
+//
+//-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+	setcvar "g_obj_alliedtext1" "The Camp"
+	setcvar "g_obj_alliedtext2" "Arbeit macht frei"
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" "Architecture"
+	setcvar "g_obj_axistext2" "and Script"
+	setcvar "g_obj_axistext3" "by BushMan"
+
+	setcvar "g_scoreboardpic" "The_Camp"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waittill prespawn
+
+	thread global/minefield.scr::minefield_setup
+
+
+//DM precache initialisation
+	exec global/DMprecache.scr
+	exec global/door_locked.scr::lock
+
+level.script = maps/dm/The_Camp.scr
+	exec global/ambient.scr The_Camp
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in The Camp"
+
+$world farplane_bias 250
+
+	fadein 2 0 0 0 1
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "100.63 -377.13 8.13 -87.86" "382.24 4312.88 3.36 -94.90"  
+end

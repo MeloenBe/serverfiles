@@ -1,0 +1,2050 @@
+// Rabbit MOHAA Mod
+// Written by OwN-3m-All <own3mall@gmail.com>
+// Rabbit mod created by modifying survival horror mod (by Rookie One)
+// Fixed, completely rewritten, and made better by OwN-3m-All
+// Thanks to Reborn (http://www.x-null.net) for making this possible.
+// This mod requires Reborn (MOHAA 1.12 Server Side) - RC 3.0 or Higher
+// Works with FFA and DM gametypes on all maps assuming there are spawns for ffa and dm
+// IF YOU WANT TO PLAY OBJ MAPS USING THIS MOD, MAKE SURE YOU HAVE PUT "zzzuser-mefy-extgametypes-1_2_2-STOCKMAPS.pk3" in the server's main as well!
+
+
+main:
+	level.mef_gametypes["rabbitffa"] = global/libmef/gametypes/rabbitffa.scr::init_gametype
+end
+
+	init_gametype:
+	
+	self.gametypestring = "Rabbit FFA"
+	self.basegametype = 1
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread rabbit_begin
+	end
+
+rabbit_begin:
+
+if(level.RabbitLoaded)
+	     end
+level.RabbitLoaded = 1
+
+/*
+    if (int(getcvar(rabbitOn)))
+    {
+        local.checkOn = int(getcvar(rabbitOn))
+        if(local.checkOn == 0){
+          println "Norabbit cvar set. Terminating."
+          end
+        }
+    }
+  
+    // Is this an objective map?
+    // If it is, let's see if we can get it to support rabbit by forcing FFA or TDM gametype 
+    if (int(getcvar(g_gametype)) > 2){
+        if (int(getcvar(rDefaultGType))){
+          local.default4Obj = int(getcvar(rDefaultGType)) 
+          if(local.default4Obj == 1){
+            setcvar "g_gametype" "1"
+          }else if(local.default4Obj == 2){
+            setcvar "g_gametype" "2"
+          }else{
+            setcvar "g_gametype" "1" 
+          }
+        }else{
+			  // Cvar is not set, default to ffa
+		      setcvar "g_gametype" "1"
+        }
+	  }
+*/
+
+	setcvar "g_gametype" "1"
+	  
+	  //thread fraglimitCheck //don't need this
+	   
+	  if(int(getcvar(g_gametype)) == 2){
+	      //  Below line doesn't work :D
+        //setcvar "g_teamswitchdelay" "0"
+        
+        // This does though thanks to Reborn RC3
+        
+        teamswitchdelay .5
+        
+          
+        // THESE EVENTS SHOULD NOT BE REGISTERED IF ELGBOT IS ON 
+        // ADD YOUR REGISTERED EVENTS TO ELGBOTS EVENTS
+        if(level.elgboton == 1){
+        
+        }else{
+		// Reborn patch
+           	 local.resultTwo = registerev "disconnected" rabbit/rabbitffa.scr::leave
+		// OPM
+		//event_subscribe "player_disconnected" rabbit/rabbitffa.scr::leave
+        }
+    }
+/* not using all of this    
+    // Doesn't work with last standing mod
+    setcvar "lastManStanding" "0"
+    setcvar "teamBalance" "0"
+    
+    // Sets the proper map picture
+    thread setPicture
+   
+    // Uses console to send instructions 
+    // for Rabbit at 30 second intervals
+    thread messages
+*/ 
+	thread newmessages    
+    // Set map details
+    thread setMapDetails
+    
+    // Register kill event
+    
+    if(level.elgboton == 1){
+        
+    }else{
+	// Reborn patch
+        local.result = registerev "kill" rabbit/rabbitffa.scr::kill
+	// OPM
+	//event_subscribe "player_killed" rabbit/rabbitffa.scr::kill
+        // no longer using spawn event
+        // local.resultThree = registerev "spawn" rabbit/rabbitffa.scr::spawn
+    }
+    
+    // Initialize some of our global variables
+    level.gameOver = int(0)
+    level.numDefenders = int(0)
+    level.playersInServer = 0
+    level.numAxis = 0
+    level.debugRabbit = 0
+    level.weaponGiven = NIL
+    
+    // Turn debugging on if enabled
+    if(int(getcvar(rDebug)) == 1){
+		level.debugRabbit = 1
+	}
+    
+    level waittill prespawn
+    
+    level waittill spawn
+    
+    // Set map details
+    thread setMapDetails
+    
+    if (int(getcvar(radarOn)) == 1){
+        thread radar
+    }
+
+    // Clear huds in case map is restarted
+    thread clearAllHuds 207
+    thread clearAllHuds 209
+    thread clearAllHuds 210
+    thread clearAllHuds 211
+    thread clearAllHuds 212
+    thread clearAllHuds 221
+    thread clearAllHuds 222
+	thread clearRadarHud
+
+    wait 2
+    
+    // Prevent nonrabbits | nonprotectors from joining axis only in DM mode.
+    if (int(getcvar(g_gametype)) == 2){
+      thread checkTeams
+    }
+    
+    if (int(getcvar(g_gametype)) == 1){
+      thread countPlayers
+    }
+    
+    // Rabbit jump
+    
+    thread rabbitJump
+    
+    while (1)
+    {
+        wait 1
+        if (level.rabbit == NIL)
+        {
+            waitframe // just in case the player handling part detects the missing killer
+            wait 1
+            if(level.rabbit == NIL || level.rabbit == NULL){
+                   if(int(getcvar(g_gametype)) == 1){
+                      waitthread select_rabbit_ffa
+                   }else if(int(getcvar(g_gametype)) == 2){
+                      waitthread select_rabbit_dm
+                   }
+            }     
+            waitframe
+        }
+        waitframe
+    }
+end
+
+pick_rabbit:
+            
+                local.murderer = $player[randomint($player.size) + 1]
+                
+                // println "murder is player"
+                // println local.murderer.entnum
+                // Let's not make the same person the rabbit by chance of randomness
+                if(local.murderer != NULL){
+                  if(isAlive(local.murderer)){
+                    if(local.murderer == level.rabbitOld){
+                      // println "Rabbit selected is the same as the last rabbit... picking a new one"
+                      local.murderer = NIL
+                    }
+                    waitframe
+                  }else{
+                     // Player is not alive... respawn him
+                     if(local.murderer.dmteam != spectator){
+						local.murderer respawn
+						wait 1
+					 }else{
+						local.murderer = NIL
+					 }
+                  }
+                  if(local.murderer != NIL && local.murderer != NULL && local.murderer.dmteam == spectator){
+                     local.murderer = NIL 
+                  }
+                }
+                
+                if (local.murderer == NIL || local.murderer == NULL ){
+                  waitframe
+                  goto pick_rabbit
+                }else{
+                   level.rabbit = local.murderer
+                }
+
+end
+
+
+select_rabbit_ffa:
+    thread debugRabbit ("At the top of the select_rabbit_ffa method.")
+    local.alreadyRespawned = 0
+    
+    if(level.killedBy == NIL || level.killedBy == NULL){
+        // Count check 
+        if (level.playersInServer < 2){ // no point in playing this on your own
+			waitthread resetRabbit
+			end
+        }
+                        
+        waitthread pick_rabbit
+        waitframe     
+            
+    }else{
+        // level.killedBy is defined meaning someone has killed they rabbit... they will now be the rabbit
+       level.rabbit = level.killedBy
+       level.killedBy = NIL
+       
+       // Count check
+       // println level.playersInServer 
+        if (level.playersInServer < 2){ // no point in playing this on your own
+			waitthread resetRabbit
+			end
+        }
+            
+       // Just an extra check
+       if(level.rabbit == NULL || level.rabbit == NIL){
+          waitthread pick_rabbit
+       }
+    }
+    
+    // Rabbit needs to be alive for the game to progress
+    if(!isAlive(level.rabbit)){
+		level.rabbit respawn
+		local.alreadyRespawned = 1
+		waitframe
+	}
+    
+    // For the compass hud
+    level.rabbit.tHud = 0
+    
+    //Get rabbit player's name:
+    level.rabbitsName = netname level.rabbit     
+
+    // Should we respawn the rabbit?
+    if(int(getcvar(rRespawn)) == 0){
+          local.rToRespawn = 0
+    }else{
+      // println "no value for rRespawn so it's 1"
+      // Cvar was not set so by default we respawn the rabbit when it's picked
+      local.rToRespawn = 1
+    }
+    if(local.rToRespawn == 1){
+      // println "RRespawn = "
+      // println local.shouldRRespawn
+      // println int(getcvar(rRespawn))
+      if(local.alreadyRespawned == "0")
+		  level.rabbit respawn
+      // For the compass hud
+      level.rabbit.tHud = 0
+    }
+    
+    thread debugRabbit ("Player " + level.rabbitsName + " has been chosen as the rabbit.")
+    
+    waitframe
+    iprintlnbold_noloc "The Rabbit has been chosen. Beware!"
+    level.rabbit iprint " "
+    level.rabbit iprint "You have become the Rabbit!" 1
+    
+    // Spawn protection
+    level.rabbit iprint "You are temporarily protected!"
+    level.rabbit iprint " "
+    level.rabbit nodamage
+    // Informs the rabbit that he is the rabbit for the duration that he is the rabbit :)
+    // Thread rabbit hud:
+    thread rabbit_hud
+    waitframe
+    
+    // Measure how long the rabbit has been alive as to prevent spawning too quickly
+    local.timeWaiting = int(0)
+
+
+    // seconds cvar for Rabbit points
+      if (int(getcvar(rtime))){
+            local.timeToWait = int(getcvar(rtime)) 
+      }else{
+            local.timeToWait = int(15)
+      }
+            
+    // Spawn protection        
+      if (int(getcvar(rTimeProtected))){
+            if(int(getcvar(rTimeProtected)) >= local.timeToWait){
+              local.timeProtected = int(local.timeToWait - 2)
+            }else{
+              local.timeProtected = int(getcvar(rTimeProtected))
+            }
+      }else{
+            local.timeProtected = int(8)
+      }
+      
+    // Check if realistic time is on... this varies how long before the rabbit is awarded points based on the number of players in the server -- activates when cvar(rNumPlayersB4Real) (8 if not set) people are in the server
+    if(int(getcvar(rRealisticTime)) == 1){
+       if(int(getcvar(rNumPlayersB4Real))){
+          local.numB4Real = int(getcvar(rNumPlayersB4Real))
+          if(level.playersInServer >= local.numB4Real){
+             if((local.timeToWait - level.playersInServer) >= (local.timeProtected + 5)){
+                local.timeToWaitVaried = int(local.timeToWait - level.playersInServer)
+             }else{
+                local.timeToWaitVaried = int(local.timeProtected + 5)
+             }
+          }
+       }else{
+         if(level.playersInServer >= 8){
+             if((local.timeToWait - level.playersInServer) >= (local.timeProtected + 5)){
+                local.timeToWaitVaried = int(local.timeToWait - level.playersInServer)
+             }else{
+                local.timeToWaitVaried = int(local.timeProtected + 5)
+             }
+         }
+       }
+       // Compares the original value the rabbit must survive before scoring and the new value which is dependent upon the number of players to see when the rabbit should score
+       // Takes the minimum of the two values only if rRealisticTime is set to "1"
+       if(local.timeToWaitVaried != NIL){ 
+         if(local.timeToWaitVaried < local.timeToWait){
+           local.timeToWait = local.timeToWaitVaried
+         }
+       }
+    }
+    
+    // Give rabbit custom weapon if enabled
+    thread giveRabbitWeapon level.rabbit
+    
+    local.timeProtectedThrough = 0
+    local.timesThrough = 0
+    
+    // While the rabbit is alive
+    while (level.rabbit != NULL && level.rabbit != NIL && isAlive(level.rabbit) && level.rabbit.dmteam != spectator && level.playersInServer >= 2)
+    {        
+            thread debugRabbit ("Rabbit " + level.rabbitsName + " is alive, and we're at the top of the while loop for the timer.")
+            
+            // Inform players of Rabbit's name:
+            if(int(getcvar(rShowName)) == 1){
+              thread printRabbitName
+            }
+            
+            
+            // Jump Settings
+            if(int(getcvar(rJumpMode))){
+              local.jumpMode = int(getcvar(rJumpMode))
+              // Is jump mode enabled
+              if(local.jumpMode == 1){
+                if(int(getcvar(rJumpHeight))){
+                  level.jumpHeight = int(getcvar(rJumpHeight)) 
+                }else{
+                  level.jumpHeight = 100
+                }
+              }
+            }
+
+            
+            
+            // Lets give em points
+            // points cvar
+            if (int(getcvar(rpoints))){
+                local.pointsToAdd = int(getcvar(rpoints))
+            }else{
+                local.pointsToAdd = int(2)
+            }
+      
+            //level.rabbit light 1 0 0 300
+            if(getcvar(rcolor))
+            {
+              // Gets the color
+              local.colorOfLight = getcvar(rcolor)
+              
+              // Checks to see if the brightness number has been set:
+              if(int(getcvar(rBrightness)) > 100){
+                 local.brightNess = int(getcvar(rBrightness))
+                 switch local.colorOfLight{
+                      case "blue":
+                           level.rabbit light 0 0 1 local.brightNess
+                      break
+                      case "green":
+                           level.rabbit light 0 1 0 local.brightNess
+                      break
+                      case "lgreen":
+                           level.rabbit light 0.576471 0.858824 0.439216 local.brightNess
+                      break
+                      case "purple":
+                            level.rabbit light 1 0 1 local.brightNess
+                      break
+                      case "red":
+                            level.rabbit light 1 0 0 local.brightNess
+                      break 
+                      default:
+                            level.rabbit light 0.576471 0.858824 0.439216 local.brightNess
+                  }
+              }else{
+                  switch local.colorOfLight{
+                      case "blue":
+                           level.rabbit light 0 0 1 300
+                      break
+                      case "green":
+                           level.rabbit light 0 1 0 300
+                      break
+                      case "lgreen":
+                           level.rabbit light 0.576471 0.858824 0.439216 300
+                      break
+                      case "purple":
+                            level.rabbit light 1 0 1 300
+                      break
+                      case "red":
+                            level.rabbit light 1 0 0 300
+                      break 
+                      default:
+                            level.rabbit light 0.576471 0.858824 0.439216 300
+                  }
+              }
+            }else{
+              // Light green is the default color :)
+              if(int(getcvar(rBrightness)) > 100){
+                 local.brightNess = int(getcvar(rBrightness))
+                 level.rabbit light 0.576471 0.858824 0.439216 local.brightNess
+              }else{
+                level.rabbit light 0.576471 0.858824 0.439216 300
+              }
+            } 
+            
+            wait 1
+            // Adds 1 to local time waiting... if they match the cvar that much time has passed and add the score...
+            local.timeWaiting++
+            
+            
+            // Spawn protection
+            
+            if(local.timeWaiting == local.timeProtected && local.timeProtectedThrough == 0){
+              level.rabbit takedamage
+              level.rabbit iprint "You are no longer protected!"
+              local.timeProtectedThrough++
+            }
+            
+            if(local.timeWaiting == local.timeToWait){
+			  local.timesThrough++
+				
+			  thread debugRabbit ("Rabbit " + level.rabbitsName + " has been awarded points for staying alive longer than " + local.timeToWait + " seconds.")
+              level.rabbit addkills local.pointsToAdd
+              thread rabbit_score_hud local.timeToWait local.pointsToAdd
+              
+              // reset the counter
+              local.timeWaiting = int(0)
+            }
+            
+            waitframe
+    }  
+    
+    thread debugRabbit ("Rabbit " + level.rabbitsName + " has been killed, left the game, or gone to spectator.")
+    level.rabbit lightOff
+    iprintlnbold_noloc "The rabbit has been killed!"
+    iprintlnbold_noloc "Silly rabbit, Trix are for kids!"
+    
+    // Clear name huds if the rabbit is dead
+    thread clearAllHuds 221
+    thread clearAllHuds 222
+    
+    // Reset jump settings
+    if(local.jumpMode == 1){
+       level.rabbit.jumpTo = NIL
+    }
+    
+    // Moved up 
+    // Reset values
+    
+    level.rabbitOld = level.rabbit
+    
+    wait 1
+    
+    level.rabbit = NIL
+    
+    // For the compass hud
+    if(level.rabbitOld != NIL && level.rabbitOld != NULL){
+		level.rabbitOld.tHud = 0
+    
+		waitframe
+    
+		// Remove hud
+		waitthread hud_remove level.rabbitOld
+		
+		// Take damage
+		level.rabbitOld takedamage
+    }
+
+    thread debugRabbit ("At the end of the select_rabbit_ffa method.") 
+    waitframe
+end
+
+select_rabbit_dm:
+	thread debugRabbit ("At the top of the select_rabbit_dm method.")
+	local.alreadyRespawned = 0
+	
+    if(level.killedBy == NIL || level.killedBy == NULL){
+        // Count check 
+        if (level.playersInServer < 2) // no point in playing this on your own
+              end
+                   
+        waitthread pick_rabbit
+        waitframe
+        
+    }else{
+        // Count check 
+        if (level.playersInServer < 2) // no point in playing this on your own
+              end
+        // level.killedBy is defined meaning someone has killed they rabit... they will now be the rabbit
+       level.rabbit = level.killedBy
+       level.killedBy = NIL
+	   
+       // Just an extra check
+       if(level.rabbit == NULL || level.rabbit == NIL){
+          //level.killedBy = NIL
+          waitthread pick_rabbit
+       }
+    }
+    
+    // Rabbit needs to be alive for the game to progress
+    if(!isAlive(level.rabbit)){
+		level.rabbit respawn
+		local.alreadyRespawned = 1
+		waitframe
+	}
+    
+    // Defining the rabbit and informing players
+    
+    // Added a wait to prevent some issues I noticed.
+    waitframe
+    
+    // For DM, make the rabbit join axis... keep everyone else on allies
+    level.rabbit join_team axis
+    waitframe
+    
+    //Get rabbit player's name:
+    level.rabbitsName = netname level.rabbit
+    
+    // For the compass hud
+    level.rabbit.tHud = 0
+    
+    if(level.rabbit == NULL || level.rabbit == NIL || level.rabbit.dmteam == spectator){
+          level.killedBy = NIL
+          level.rabbitOld = level.rabbit
+          goto select_rabbit_dm
+    }
+    waitframe
+    
+    thread debugRabbit ("Player " + level.rabbitsName + " has been chosen as the rabbit.")
+    iprintlnbold_noloc "The Rabbit has been chosen. Beware!"
+    level.rabbit iprint " "
+    level.rabbit iprint "You have become the Rabbit!" 1
+    
+    // Spawn protection
+    level.rabbit iprint "You are temporarily protected!"
+    level.rabbit iprint " "
+    level.rabbit nodamage
+    
+    // Informs the rabbit that he is the rabbit for the duration that he is the rabbit :)
+    // Thread rabbit hud:
+    thread rabbit_hud
+    
+    waitframe
+    
+    // Measure how long the rabbit has been alive as to prevent spawning too quickly
+    local.timeWaiting = int(0)  
+    
+    // seconds cvar for Rabbit points after certain time passes
+    if (int(getcvar(rtime))){
+        local.timeToWait = int(getcvar(rtime)) 
+    }else{
+       local.timeToWait = int(15)
+    }
+    
+    // Get how long the rabbit should be protected in seconds if it exists
+    // Spawn protection
+    if (int(getcvar(rTimeProtected))){
+        if(int(getcvar(rTimeProtected)) >= local.timeToWait){
+            local.timeProtected = int(local.timeToWait - 2)
+        }else{
+            local.timeProtected = int(getcvar(rTimeProtected))
+        }
+       
+    }else{
+       local.timeProtected = int(8)
+    }
+    
+    // Check if realistic time is on... this varies how long before the rabbit is awarded points based on the number of players in the server -- activates when cvar(rNumPlayersB4Real) (8 if not set) people are in the server
+    if(int(getcvar(rRealisticTime)) == 1){
+       if(int(getcvar(rNumPlayersB4Real))){
+          local.numB4Real = int(getcvar(rNumPlayersB4Real))
+          if(level.playersInServer >= local.numB4Real){
+             if((local.timeToWait - level.playersInServer) >= (local.timeProtected + 5)){
+                local.timeToWaitVaried = local.timeToWait - level.playersInServer
+             }else{
+                local.timeToWaitVaried = (local.timeProtected + 5)
+             }
+          }
+       }else{
+         if(level.playersInServer >= 8){
+             if((local.timeToWait - level.playersInServer) >= (local.timeProtected + 5)){
+                local.timeToWaitVaried = local.timeToWait - level.playersInServer
+             }else{
+                local.timeToWaitVaried = (local.timeProtected + 5)
+             }
+         }
+       }
+       // Compares the original value the rabbit must survive before scoring and the new value which is dependent upon the number of players to see when the rabbit should score
+       // Takes the minimum of the two values only if rRealisticTime is set to "1" 
+       if(local.timeToWaitVaried < local.timeToWait){
+         local.timeToWait = local.timeToWaitVaried
+       }
+    }
+    
+    // Give rabbit custom weapon if enabled
+    thread giveRabbitWeapon level.rabbit
+    
+    local.timesThrough = 0
+    local.timeProtectedThrough = 0
+    
+    // While the rabbit is alive
+    while (level.rabbit != NULL && level.rabbit != NIL && isAlive(level.rabbit) && level.rabbit.dmteam == axis && level.rabbit.dmteam != spectator && level.playersInServer >= 2)
+    { 
+			thread debugRabbit ("Rabbit " + level.rabbitsName + " is alive, and we're at the top of the while loop for the timer.")
+		
+            // Inform players of Rabbit's name:
+            if(int(getcvar(rShowName)) == 1){
+              thread printRabbitName
+            }
+            
+            // Jump Settings
+            if(int(getcvar(rJumpMode))){
+              local.jumpMode = int(getcvar(rJumpMode))
+              // Is jump mode enabled
+              if(local.jumpMode == 1){
+                if(int(getcvar(rJumpHeight))){
+                  level.jumpHeight = int(getcvar(rJumpHeight)) 
+                }else{
+                  level.jumpHeight = 100
+                }
+              }
+            }
+                        
+            // Lets give em points
+            // points cvar
+            if (int(getcvar(rpoints))){
+                local.pointsToAdd = int(getcvar(rpoints))
+            }else{
+                local.pointsToAdd = int(2)
+            }
+      
+            // Light settings on RABBIT
+            
+            // Check to see if the light should be on... (by default it's not... but user can force CVAR to have the player light up in DM MODE --- THIS OPTION ONLY APPLIES TO DM MODE... PLAYER MUST GLOW IN FFA)
+            if(getcvar(rLightOn)){
+                  local.useLightOn = int(getcvar(rLightOn))
+                  if(local.useLightOn == 1){
+                      if (getcvar(rcolor))
+                      {
+                        // Gets the color
+                        local.colorOfLight = getcvar(rcolor)
+                        
+                        // Checks to see if the brightness number has been set:
+                        if(int(getcvar(rBrightness)) > 100){
+                           local.brightNess = int(getcvar(rBrightness))
+                           switch local.colorOfLight{
+                                case "blue":
+                                     level.rabbit light 0 0 1 local.brightNess
+                                break
+                                case "green":
+                                     level.rabbit light 0 1 0 local.brightNess
+                                break
+                                case "lgreen":
+                                     level.rabbit light 0.576471 0.858824 0.439216 local.brightNess
+                                break
+                                case "purple":
+                                      level.rabbit light 1 0 1 local.brightNess
+                                break
+                                case "red":
+                                      level.rabbit light 1 0 0 local.brightNess
+                                break 
+                                default:
+                                      level.rabbit light 0.576471 0.858824 0.439216 local.brightNess
+                            }
+                        }else{
+                            switch local.colorOfLight{
+                                case "blue":
+                                     level.rabbit light 0 0 1 300
+                                break
+                                case "green":
+                                     level.rabbit light 0 1 0 300
+                                break
+                                case "lgreen":
+                                     level.rabbit light 0.576471 0.858824 0.439216 300
+                                break
+                                case "purple":
+                                      level.rabbit light 1 0 1 300
+                                break
+                                case "red":
+                                      level.rabbit light 1 0 0 300
+                                break 
+                                default:
+                                      level.rabbit light 0.576471 0.858824 0.439216 300
+                            }
+                        }
+                      }else{
+                        // Light green is the default color :)
+                        if(int(getcvar(rBrightness)) > 100){
+                           local.brightNess = int(getcvar(rBrightness))
+                           level.rabbit light 0.576471 0.858824 0.439216 local.brightNess
+                        }else{
+                          level.rabbit light 0.576471 0.858824 0.439216 300
+                        }
+                      }
+                  }
+            }
+            
+            wait 1
+            // Adds 1 to local time waiting... if they match the cvar that much time has passed and add the score...
+            local.timeWaiting++
+            
+            // spawn protection ends
+            
+            if(local.timeWaiting == local.timeProtected && local.timeProtectedThrough == 0){
+               level.rabbit takedamage
+               level.rabbit iprint "You are not protected! RUN"   
+               local.timeProtectedThrough++      
+            }
+            
+            // Adding points to rabbit for surviving!
+            if(local.timeWaiting == local.timeToWait){
+			  
+			  local.timesThrough++
+				
+			  thread debugRabbit ("Rabbit " + level.rabbitsName + " has been awarded points for staying alive longer than " + local.timeToWait + " seconds.")
+              
+              level.rabbit addkills local.pointsToAdd
+              
+              // Must do the following because the player is getting kill points
+              local.kills = level.rabbit getkills
+              if(level.killsStorage[level.rabbit.entnum] == NIL || level.killsStorage[level.rabbit.entnum] == NULL){ 
+                    level.killsStorage[level.rabbit.entnum] = local.kills
+              }else{
+                    level.killsStorage[level.rabbit.entnum] += local.kills
+              }
+              level.rabbit addkills -local.kills
+              
+              // Inform rabbit points have been scored
+              thread realScoreHud level.rabbit
+              thread rabbit_score_hud local.timeToWait local.pointsToAdd
+               
+              // reset the counter
+              local.timeWaiting = int(0)
+              
+              // Check to see if the game has ended:
+              
+              if(level.killsStorage[level.rabbit.entnum] != NIL && level.killsStorage[level.rabbit.entnum] >= int(getcvar(fraglimit))){
+                       // End round / go to intermission / next map
+                       // Inform people who won...
+                           level.gameOver = 1
+                           thread removeRealScoreHud
+                           thread endRealScores
+                           wait 3
+                           
+                           // Add the kills back to the attacker so that the map will end
+                           level.rabbit join_team allies
+                           waitframe
+                           thread hud_remove level.rabbit
+                           thread debugRabbit ("The rabbit score limit has been reached. Ending the game...")
+						   level.rabbit addkills level.killsStorage[level.rabbit.entnum] 
+						
+						   // Clear the rabbit 
+						   // thread clearTheRabbit
+              }
+            }
+            
+            waitframe
+    }
+    
+    if(level.gameOver == 0){
+		thread debugRabbit ("Rabbit " + level.rabbitsName + " has been killed, left the game, or gone to spectator.")
+		iprintlnbold_noloc "The rabbit has been killed!"
+		iprintlnbold_noloc "Silly Rabbit, Trix are for kids!"
+	}
+    
+    // Clear name huds if the rabbit is dead
+    thread clearAllHuds 221
+    thread clearAllHuds 222
+    
+    if(level.rabbit != NULL){  
+      level.rabbit lightOff
+      // Reset jump
+      if(local.jumpMode == 1){
+        level.rabbit.jumpTo = NIL
+      }
+    }
+    
+    // Reset values
+    level.rabbitOld = level.rabbit
+    level.rabbit = NIL
+    
+    // For the compass hud
+    if(level.rabbitOld != NIL && level.rabbitOld != NULL){
+		level.rabbitOld.tHud = 0
+		waitframe
+		
+		// Remove hud
+		waitthread hud_remove level.rabbitOld
+		
+		// Take damage
+		level.rabbitOld takedamage
+	}
+
+	// Send the old rabbit player back to the allied team
+    if(level.rabbitOld != NULL && level.rabbitOld != NIL && level.rabbitOld.dmteam != allies && level.rabbitOld.dmteam != spectator){
+		level.rabbitOld thread gobackallies
+	}
+	
+	thread debugRabbit ("At the end of the select_rabbit_dm method.")
+	waitframe
+end
+
+// Reborn patch
+kill local.attacker local.damage local.inflictor local.position local.direction local.normal local.knockback local.damageflags local.meansofdeath local.location local.player:
+ thread debugRabbit ("At the beginning of the kill event.")
+ if(local.attacker.classname=="Player" && local.attacker != NULL && local.attacker != NIL && local.player != NULL && local.player != NIL){
+	if(local.player!=level.rabbit && local.attacker!=level.rabbit){
+	   // Do nothing if the game mode is set to DM
+     // In case they kill themselves do nothing. 
+	   if(local.player != local.attacker && int(getcvar(g_gametype)) != 2){
+	      if(int(getcvar(ffaNormalKills))){
+	         local.ffaKillsCount = int(getcvar(ffaNormalKills))
+	         if(local.ffaKillsCount == 0){
+		          local.attacker addkills -1
+		       }
+		    }else{
+           // Assume that the attacker does get a point --- so do nothing
+        }
+		 }
+     // Removed
+     /*
+     if(local.player != local.attacker && int(getcvar(g_gametype)) == 2){
+       if(local.player.dmteam == axis){
+          thread gobackallies local.player
+       }
+     }
+     */
+     // Give the rabbit defender extra points
+     if(local.attacker.dmteam == axis && int(getcvar(g_gametype)) == 2){
+        if(int(getcvar(rDefenderPoints)) > 0){
+          local.defPoints = int(getcvar(rDefenderPoints)) - 1
+        }else{
+          // Rabbit defenders get 2 points per kill by default
+          local.defPoints = 1
+        }
+        local.attacker addkills local.defPoints
+        
+     }
+	}else if(local.player==level.rabbit){
+	   // Make sure the rabbit didn't kill himself :)
+	   if(local.player != local.attacker){
+	     level.killedBy = local.attacker
+	     if (int(getcvar(rkpoints))){
+	       local.pointsForKillR = int(getcvar(rkpoints))
+	       if(local.pointsForKillR >= 2){
+	           // We need to subtract by 1 because each kill is already 1 point :)
+	          local.val = int(local.pointsForKillR - 1)
+            local.attacker addkills local.val
+         }
+	     }else{
+          // Will increase by 2 points for killing the rabbit........... by default
+          local.attacker addkills 1
+       }
+	   }else{
+        // Reset values... the rabbit killed himself so he's not gonna be the rabbit again.
+        level.killedBy = NIL
+        thread debugRabbit ("The rabbit killed himself... roflcopter!")
+        // println "Rabbit killed himself"
+        // level.rabbitOld = level.rabbit
+        // level.rabbit = NIL
+     }
+	  	  
+	}else if(local.attacker == level.rabbit && local.player != level.rabbit){
+	   if (int(getcvar(rpointskill))){
+	       local.pointsToRForKill = int(getcvar(rpointskill))
+	       if(local.pointsToRForKill >= 2){
+	          local.val = int(local.pointsToRForKill - 1)
+            local.attacker addkills local.val
+         }
+	   }else{
+        // Will increase by 3 points rabbit killing another player
+        local.attacker addkills 2
+     } 
+     // Removed
+     /* 
+     // Rabbit TK'd a defender if friendly fire is on
+     if(local.player.dmteam == axis && int(getcvar(g_gametype)) == 2){
+          thread gobackallies local.player
+          // iprintln "Number of active defenders:"
+          // iprintln level.numDefenders
+     }
+     */
+  }
+  // Should increment fake player score...
+  if(int(getcvar(g_gametype)) == 2){
+                    // DEBUG (REMOVE LATER) OwN-3m-All Prints the Players Score to console to see if it is working properly...
+                    //println "Score is:"
+                    //println level.killsStorage[local.attacker]
+                    local.kills = local.attacker getkills
+                   // println "Game over:"
+                    // println level.gameOver
+                    // println "Kills = "
+                    // println local.kills
+                    if(level.killsStorage[local.attacker.entnum] == NIL || level.killsStorage[local.attacker.entnum] == NULL){ 
+                        level.killsStorage[local.attacker.entnum] = local.kills
+                    }else{
+                      level.killsStorage[local.attacker.entnum] += local.kills
+                    }
+                    // DEBUG (REMOVE LATER) OwN-3m-All Prints the Players Score to console to see if it is working properly...
+                    // println "Score is:"
+                    // println level.killsStorage[local.attacker.entnum]
+                    // println "attacker is:"
+                    // println local.attacker
+                    local.attacker addkills -local.kills
+                    // Check to see if the game should end.
+                    if(level.killsStorage[local.attacker.entnum] != NIL && level.killsStorage[local.attacker.entnum] >= int(getcvar(fraglimit))){
+                       // End round / go to intermission / next map
+                       // Inform people who won...
+                           level.gameOver = 1
+                           thread removeRealScoreHud
+                           thread endRealScores
+                           wait 3
+                           
+                           // Add the kills back to the attacker so that the map will end
+                           level.rabbit join_team allies
+						   thread hud_remove level.rabbit
+                           local.attacker addkills level.killsStorage[local.attacker.entnum] 
+                           
+                           // Clear the rabbit 
+						   // thread clearTheRabbit
+                    } 
+                    // Shows players their real scores.
+                    if(level.gameOver == 0){
+                      thread realScoreHud local.attacker
+                    } 
+                                  
+  }
+ } 
+ thread debugRabbit ("At the end of the kill event.")
+end
+
+setPicture:
+  local.mapname = getcvar(mapname)
+
+  switch local.mapname
+  {
+    //dm maps
+    case "dm/mohdm1":
+      setcvar "g_scoreboardpic" "mohdm1"
+    break
+    case "dm/mohdm2":
+      setcvar "g_scoreboardpic" "mohdm2"
+    break
+    case "dm/mohdm3":
+       setcvar "g_scoreboardpic" "mohdm3"
+    break
+    case "dm/mohdm4":
+	     setcvar "g_scoreboardpic" "mohdm4"
+    break
+    case "dm/mohdm5":
+	     setcvar "g_scoreboardpic" "mohdm5"
+    break
+    case "dm/mohdm6":
+	     setcvar "g_scoreboardpic" "mohdm6"
+    break
+    case "dm/mohdm7":
+	     setcvar "g_scoreboardpic" "mohdm7"
+    break
+
+    //obj maps
+    case "obj/obj_team1":
+	     setcvar "g_scoreboardpic" "objdm1"
+    break
+    case "obj/obj_team2":
+        setcvar "g_scoreboardpic" "objdm2"
+    break
+    case "obj/obj_team3":
+	      setcvar "g_scoreboardpic" "objdm5"
+    break
+    case "obj/obj_team4":
+        setcvar "g_scoreboardpic" "objdm4"
+    break
+  }
+end
+
+messages:
+  if(level.rInstructions == 1)
+  {end}
+    level.rInstructions = 1
+    wait 30.0
+    mess:
+       stuffsrv (";say " + "Welcome to Rabbit!" ) 
+       wait 30.0
+       stuffsrv (";say " + "2 players must be in the server in order for the mod to activate!" ) 
+       wait 30.0
+	     stuffsrv (";say " + "You're playing Rabbit!  Kill the Rabbit to become the Rabbit" ) 
+       wait 30.0
+	     stuffsrv (";say " + "Kill the Rabbit for points." )
+       wait 30.0
+	     stuffsrv (";say " + "Be the Rabbit for as long as you can for points!" )   
+       wait 30.0
+       stuffsrv (";say " + "The Rabbit gets extra points for each kill!" )   
+       wait 30.0
+       stuffsrv (";say " + "Rabbit defenders will be activated when enough people join the server!" )   
+       wait 30.0
+       stuffsrv (";say " + "Defenders protect the rabbit and earn points for killing attackers!" )   
+       wait 30.0
+       stuffsrv (";say " + "Rabbit is a mod created by OwN-3m-All www.own3mall.com" )   
+       wait 30.0
+    goto mess
+end
+
+newmessages:
+while (1)
+{
+	wait 30.0
+	iprintln ("Welcome to Rabbit!")
+	wait 30.0
+	iprintln ("2 players must be in the server in order for the mod to activate!" ) 
+	wait 30.0
+	iprintln ("You're playing Rabbit!  Kill the Rabbit to become the Rabbit" ) 
+	wait 30.0
+	iprintln ("Kill the Rabbit for points." )
+	wait 30.0
+	iprintln ("Be the Rabbit for as long as you can for points!" )   
+	wait 30.0
+	iprintln ("The Rabbit gets extra points for each kill!" )   
+	wait 30.0
+	iprintln ("Rabbit defenders will be activated when enough people join the server!" )   
+	wait 30.0
+	iprintln ("Defenders protect the rabbit and earn points for killing attackers!" )   
+	wait 30.0
+	iprintln ("Rabbit is a mod created by OwN-3m-All www.own3mall.com" )   
+	wait 30.0
+}
+end
+
+teamswap local.player:
+  if(int(getcvar(rDefenders)) == 0){
+    local.player thread gobackallies 
+	}else{
+    if(local.player.defender != 1 && local.player.dmteam == axis && local.player != level.rabbit){
+      local.player thread gobackallies
+    }else{
+      // use counter
+      if(int(getcvar(rNumDefenders)) > 0){
+        local.numDefendAllowed = int(getcvar(rNumDefenders))
+        // println "Rabbit number of defenders allowed is:"
+        // println local.numDefendAllowed
+        // If rNumDefenders is set to 999 just let players pick teams.
+        if(local.numDefendAllowed != 999){
+          
+          if(local.numDefendAllowed < level.playersInServer){
+            if(level.numDefenders > local.numDefendAllowed){
+                local.player thread gobackallies
+                // println ("I've got too many defenders!")
+                // println level.numDefenders
+                thread debugRabbit ("Too many defenders detected... adjusting now...")
+                level.numDefenders--
+            } 
+            if(level.numAxis > level.numDefenders){
+			  thread debugRabbit ("Too many defenders detected... adjusting now...")
+              // println ("I've got too many axis!")
+              // println level.numAxis
+              // println ("number of defenders is!")
+              // println level.numDefenders
+              if(local.player.defender != 1){
+                 // println ("defender is not equal to 1!  its ")
+                 // println local.player.defender
+                 local.player thread gobackallies
+                 level.numAxis--
+              }
+              
+            } 
+          }else{
+             local.player thread gobackallies
+          }
+        }
+      }else{
+          // Allow 2 defenders in addition to the rabbit by default.
+          local.numDefendAllowed = 3
+          
+          // Checks to see if that many people are in the server to leave one on allies
+          thread debugRabbit ("Number of players in the server is: " + level.playersInServer) 
+          thread debugRabbit ("Number of defenders allowed for rabbit: " + local.numDefendAllowed)  
+           
+          if(local.numDefendAllowed < level.playersInServer){
+              if(level.numDefenders > local.numDefendAllowed){
+                  local.player thread gobackallies
+                  level.numDefenders--
+              } 
+              if(level.numAxis > level.numDefenders){
+                if(local.player.defender != 1){
+                   local.player thread gobackallies
+                   level.numAxis--
+                }
+              }
+            
+          }else{
+            local.player thread gobackallies
+          }
+        
+      }
+    }
+    
+  }
+end   
+
+gobackallies:
+	// If the player is dead, respawn them, wait 2 seconds, and then have them switch teams so that they don't instantly die after the switch
+	// They instantly die due to a bug in mohaa if they switch too fast... like their legs break after spawn and they fall face first into the floor
+	// It's roflcopter funny, but super annoying.
+	// The wait time should not block execution of other areas of the script because this is in its own thread.
+	if(!isAlive(self)){
+		self stufftext "ready"	
+		// self respawn
+		wait 3.0
+	}
+	waitframe
+	self join_team allies
+	self iprint "Please stay on the allied team!" 1
+end 
+
+rabbit_hud: 
+      // Run the hud for all rabbits
+	   if (level.rabbit != NULL && level.rabbit != NIL){
+      // Just in case something screwy happens
+      if(int(getcvar(g_gametype)) == 2){
+        thread hud_remove_defend level.rabbit
+      }
+      ihuddraw_font level.rabbit 207 "facfont-20"
+	    ihuddraw_alpha level.rabbit 207 0.8
+	    ihuddraw_color level.rabbit 207 0.576471 0.858824 0.439216
+	    ihuddraw_align level.rabbit 207 center bottom
+	    ihuddraw_rect level.rabbit 207 0 -43 100 16
+	    ihuddraw_string level.rabbit 207 ("You're the rabbit!")
+	    ihuddraw_virtualsize level.rabbit 207 1
+      
+	   }
+	   
+end
+
+rabbit_score_hud local.timeWaited local.points:
+     // Do we run the hud or not
+     if(int(getcvar(rInformSurvivalPoints)) != 0){
+  	   if (level.rabbit != NULL && level.rabbit != NIL){
+        ihuddraw_font level.rabbit 212 "facfont-20"
+  	    ihuddraw_alpha level.rabbit 212 0.8
+  	    ihuddraw_color level.rabbit 212 0.576471 0.858824 0.439216
+  	    ihuddraw_align level.rabbit 212 center center
+  	    ihuddraw_rect level.rabbit 212 5 -16 100 16
+  	    ihuddraw_string level.rabbit 212 ("You've gained " + local.points + " point(s) for surviving " + local.timeWaited + " seconds!")
+  	    ihuddraw_virtualsize level.rabbit 212 1
+  	    
+  	    // Clear the hud in 5 seconds
+  	    wait 5
+  	    if(level.rabbit != NIL){
+  	       ihuddraw_alpha level.rabbit 212 0
+  	    }else{
+  	      if(level.rabbitOld != NIL && level.rabbitOld != NULL){
+            ihuddraw_alpha level.rabbitOld 212 0
+          }
+        }
+     
+  	   }   
+	   }
+end
+
+defender_hud local.player: 
+      // Run the defender_hud for all rabbits
+	   if (local.player != NULL && local.player != NIL){
+      ihuddraw_font local.player 211 "facfont-20"
+	    ihuddraw_alpha local.player 211 0.8
+	    ihuddraw_color local.player 211 0.576471 0.858824 0.439216
+	    ihuddraw_align local.player 211 center bottom
+	    ihuddraw_rect local.player 211 5 -16 100 16
+	    ihuddraw_string local.player 211 ("Defend the rabbit!")
+	    ihuddraw_virtualsize local.player 211 1
+	   }
+	   
+end
+
+hud_remove_defend local.hudPlayer:
+    // Remove defender hud
+    // Remove the hud for non defenders
+	   if(local.hudPlayer != NULL && local.hudPlayer != NIL){
+       ihuddraw_alpha local.hudPlayer 211 0
+     } 
+end
+
+hud_remove local.hudPlayer:
+    // Remove the hud for non rabbits
+	if(local.hudPlayer != NULL && local.hudPlayer != NIL){
+		ihuddraw_alpha local.hudPlayer 207 0
+		ihuddraw_alpha local.hudPlayer 212 0
+		if(local.hudPlayer.listener != NULL && local.hudPlayer.listener != NIL){
+			huddraw_alpha local.hudPlayer.listener.hud 0
+		}
+	} 
+end
+
+realScoreHud local.player: 
+    if(local.player != NULL){
+      ihuddraw_font local.player 209 "facfont-20"
+  	  ihuddraw_alpha local.player 209 0.8
+  	  ihuddraw_color local.player 209 0.576471 0.858824 0.439216
+  	  ihuddraw_align local.player 209 right center
+  	  local.coordx = -205
+      local.coordy = 100
+  	  ihuddraw_rect local.player 209 local.coordx local.coordy 200 60
+  	  if(level.killsStorage[local.player.entnum] == NULL || level.killsStorage[local.player.entnum] == NIL){
+  	     ihuddraw_string local.player 209 ("Your score: 0 points")
+  	  }else{
+         ihuddraw_string local.player 209 ("Your score: " + level.killsStorage[local.player.entnum] + " points")
+      }
+    }
+	  
+end
+
+endRealScores:
+  for (local.i = 1; local.i <= $player.size; local.i++){
+    local.player = $player[local.i]
+    if(local.player != NULL){
+      ihuddraw_font local.player 210 "facfont-20"
+  	  ihuddraw_alpha local.player 210 0.9
+  	  ihuddraw_color local.player 210 0.576471 0.858824 0.439216
+  	  ihuddraw_align local.player 210 left center
+  	  local.coordx = 10
+      local.coordy = -(20)
+      ihuddraw_rect local.player 210 local.coordx local.coordy 200 60
+      ihuddraw_virtualsize local.player 210 1
+      if(level.killsStorage[local.player.entnum] == NULL || level.killsStorage[local.player.entnum] == NIL){
+  	         ihuddraw_string local.player 210 ("Your final score is: 0 points. You Fail!")
+  	  }else{
+  	         if(level.killsStorage[local.player.entnum] < int(getcvar(fraglimit))){
+  	            ihuddraw_color local.player 210 1 0 0
+                ihuddraw_string local.player 210 ("Your final score: " + level.killsStorage[local.player.entnum] + " points. You Lose!")
+             }else{
+                ihuddraw_color local.player 210 0 1 0
+                ihuddraw_string local.player 210 ("Your final score: " + level.killsStorage[local.player.entnum] + " points. You Win!")
+             }
+      }
+    }
+  }
+end
+
+clearRadarHud:
+	for (local.i = 1; local.i <= $player.size; local.i++){
+          local.player = $player[local.i]
+          if(local.player != NULL){
+			  if(local.player.listener != NIL && local.player.listener != NULL){
+				huddraw_alpha local.player.listener.hud 0.0
+			  }
+          }
+    }
+end
+
+clearAllHuds local.hudNum:
+   if(local.hudNum != NULL && local.hudNum != NIL){
+     for (local.i = 1; local.i <= $player.size; local.i++){
+          local.player = $player[local.i]
+          if(local.player != NULL){
+            ihuddraw_alpha local.player local.hudNum 0
+          }
+     }
+   }
+end
+
+removeRealScoreHud:
+    for (local.i = 1; local.i <= $player.size; local.i++){
+        local.player = $player[local.i]
+       if(local.player != NULL){
+        ihuddraw_alpha local.player 209 0
+       }
+    }
+end
+
+radar:
+	thread debugRabbit ("At the beginning of the radar method.")
+	if(level.setupradar)
+		end
+
+	level.setupradar = 1
+
+	local.mapname = getcvar mapname
+
+	local.mapname = waitexec global/strings.scr::to_lower local.mapname
+
+	local.setup = thread setup_radar local.mapname
+
+	if(local.setup)
+	{
+		level.radar = 1
+	}
+	else 
+	{
+		println "*****************Radar data not valid for this map - turning Radar off******************"
+		println local.mapname
+		end
+	}
+	waitframe
+	wait 1
+	exec global/Radar.srd
+	waitframe
+	wait 1
+	while(1)
+	{
+		waitframe
+		
+		if(level.rabbit != NIL && level.rabbit != NULL){
+			local.player = level.rabbit
+			local.result = local.player.origin
+			local.pos[0] = ((level.max_y - local.result[1]) / level.ydevider)
+			local.pos[1] = ((level.max_x - local.result[0]) / level.xdevider)
+			if(local.mapname == obj/obj_team3)
+			{
+				if(local.player != NULL && local.player.listener != NIL && local.player.listener != NULL){
+					huddraw_rect local.player.listener.hud local.pos[1] local.pos[0] 10 10
+				}
+			}
+			else
+			{
+				if(local.player != NULL && local.player.listener != NIL && local.player.listener != NULL){
+				  huddraw_rect local.player.listener.hud local.pos[0] local.pos[1] 10 10
+				}
+			}
+		}
+				
+
+    	
+		// Hud loop here for rabbit:
+		if(level.rabbit != NULL && level.rabbit != NIL && level.rabbit.tHud != NULL && level.rabbit.tHud != NIL && level.rabbit.tHud == 0){
+			if(level.rabbit.listener != NULL && level.rabbit.listener != NIL){
+				if(int(getcvar(g_gametype)) == 2){
+					if(level.rabbit.dmteam == axis){
+						huddraw_alpha level.rabbit.listener.hud 0.0
+						huddraw_alpha level.rabbit.listener.hud 1.0
+						huddraw_shader level.rabbit.listener.hud ("textures/hud/" + level.rabbit.dmteam)
+						level.rabbit.tHud = 1   
+					}
+				}else{
+					huddraw_alpha level.rabbit.listener.hud 0.0
+					huddraw_alpha level.rabbit.listener.hud 1.0
+					huddraw_shader level.rabbit.listener.hud ("textures/hud/" + level.rabbit.dmteam)
+					level.rabbit.tHud = 1 
+				}
+			}
+		}
+		
+		waitframe
+   }
+end
+
+
+setup_radar local.map:
+
+
+	local.setup = 1
+
+	switch(local.map)
+		{
+		case "dm/mohdm1":
+			{
+			level.max_x = 1672.87	//(furthest north)
+			local.min_x = -1288.88	//(furthest south)
+			level.max_y = 3152.88 	//(furthest west)
+			local.min_y = -1008.87	//(furthest east)
+			}
+			break
+		case "dm/mohdm2":
+			{
+			level.max_x = 816.87	//(furthest north)
+			local.min_x = -3944.88	//(furthest south)
+			level.max_y =  1936.87	//(furthest west)
+			local.min_y = -3760.88	//(furthest east)
+			}
+			break
+		case "dm/mohdm3":
+			{
+			level.max_x = 5996.88	//(furthest north)
+			local.min_x = -528.87	//(furthest south)
+			level.max_y =  456.87	//(furthest west)
+			local.min_y = -4336.88	//(furthest east)
+			}
+			break
+		case "dm/mohdm4":
+			{
+			level.max_x = 1584.88	//(furthest north)
+			local.min_x = -1760.87	//(furthest south)
+			level.max_y =  4736.92	//(furthest west)
+			local.min_y = -2811.36	//(furthest east)
+			}
+			break
+		case "dm/mohdm5":
+			{
+			level.max_x = 5112.88	//(furthest north)
+			local.min_x = -1360.88	//(furthest south)
+			level.max_y = -2271.13	//(furthest west)
+			local.min_y = -6944.88	//(furthest east)
+			}
+			break
+		case "dm/mohdm6":
+			{
+			level.max_x = 1264.87	//(furthest north)
+			local.min_x = -1504.88	//(furthest south)
+			level.max_y = 1088.88	//(furthest west)
+			local.min_y = -872.88	//(furthest east)
+			}
+			break
+		case "dm/mohdm7":
+			{
+			level.max_x = 2036.88	//(furthest north)
+			local.min_x = -3952.88	//(furthest south)
+			level.max_y = 3652.87	//(furthest west)
+			local.min_y = -1568.88	//(furthest east)
+			}
+			break
+		case "obj/obj_team1":
+			{
+			level.max_x = 5561.19	//(furthest north)
+			local.min_x = -163.70	//(furthest south)
+			level.max_y = 5225.48	//(furthest west)
+			local.min_y = -1952.88	//(furthest east)
+			}
+			break
+		case "obj/obj_team2":
+			{
+			level.max_x = 3340.88	//(furthest north)
+			local.min_x = -1978.88	//(furthest south)
+			level.max_y = 3040.88	//(furthest west)
+			local.min_y = 47.13	//(furthest east)
+			}
+			break
+		case "obj/obj_team3":
+			{
+			level.max_x = 3001.30	//(furthest north)
+			local.min_x = -1392.81	//(furthest south)
+			level.max_y = -5488.88	//(furthest west)
+			local.min_y = 2575.13	//(furthest east)
+			}
+			break
+		case "obj/obj_team4":
+			{
+			level.max_x = 1584.88	//(furthest north)
+			local.min_x = -4719.42	//(furthest south)
+			level.max_y =  4736.92	//(furthest west)
+			local.min_y = -2811.36	//(furthest east)
+			}
+			break
+		case "obj/mp_druckkammern_tow":
+			{
+			level.max_x = 5840.88	//(furthest north)
+			local.min_x = -1520.88	//(furthest south)
+			level.max_y =  1842.98	//(furthest west)
+			local.min_y = -4872.88	//(furthest east)
+			}
+			break
+		case "obj/mp_flughafen_tow":
+			{
+			level.max_x = 3136.88	//(furthest north)
+			local.min_x = -4302.88	//(furthest south)
+			level.max_y =  5402.82	//(furthest west)
+			local.min_y = -3072.68	//(furthest east)
+			}
+			break
+		case "obj/mp_ardennes_tow":
+			{
+			level.max_x = 4439.75	//(furthest north)
+			local.min_x = -3656.78	//(furthest south)
+			level.max_y = 3479.77	//(furthest west)
+			local.min_y = -4022.42	//(furthest east)
+			}
+			break
+		case "obj/mp_berlin_tow":
+			{
+			level.max_x = 6538.88	//(furthest north)
+			local.min_x = -6520.88	//(furthest south)
+			level.max_y = 6092.88	//(furthest west)
+			local.min_y = 409.13	//(furthest east)
+			}
+			break
+		case "dm/mp_bahnhof_dm":
+			{
+			level.max_x = 624.87	//(furthest north)
+			local.min_x = -5699.34	//(furthest south)
+			level.max_y = 5680.88	//(furthest west)
+			local.min_y = 847.13	//(furthest east)
+			}
+			break
+		case "dm/mp_bazaar_dm":
+			{
+			level.max_x = 1584.88	//(furthest north)
+			local.min_x = -1128.96	//(furthest south)
+			level.max_y = 2928.88	//(furthest west)
+			local.min_y = -2032.87	//(furthest east)
+			}
+			break
+		case "dm/mp_brest_dm":
+			{
+			level.max_x = 2196.09	//(furthest north)
+			local.min_x = -2888.88	//(furthest south)
+			level.max_y = 2796.88	//(furthest west)
+			local.min_y = -2248.88	//(furthest east)
+			}
+			break
+		case "dm/mp_gewitter_dm":
+			{
+			level.max_x = 3600.87	//(furthest north)
+			local.min_x = -5664.88	//(furthest south)
+			level.max_y = 3304.88	//(furthest west)
+			local.min_y = -1736.88	//(furthest east)
+			}
+			break
+		case "dm/mp_holland_dm":
+			{
+			level.max_x = 4488.88	//(furthest north)
+			local.min_x = -3839.05	//(furthest south)
+			level.max_y = 1584.87	//(furthest west)
+			local.min_y = -4188.87	//(furthest east)
+			}
+			break
+		case "dm/mp_malta_dm":
+			{
+			level.max_x = 2928.88	//(furthest north)
+			local.min_x = -2712.88	//(furthest south)
+			level.max_y = 3632.88	//(furthest west)
+			local.min_y = -2963.63	//(furthest east)
+			}
+			break
+		case "dm/mp_stadt_dm":
+			{
+			level.max_x = 251.64	//(furthest north)
+			local.min_x = -2720.88	//(furthest south)
+			level.max_y = 4140.88	//(furthest west)
+			local.min_y = -1384.88	//(furthest east)
+			}
+			break
+		case "dm/mp_unterseite_dm":
+			{
+			level.max_x = 1331.48	//(furthest north)
+			local.min_x = -1712.88	//(furthest south)
+			level.max_y = 2928.88	//(furthest west)
+			local.min_y = 145.61	//(furthest east)
+			}
+			break
+		case "dm/mp_verschneit_dm":
+			{
+			level.max_x = 1640.88	//(furthest north)
+			local.min_x = -3576.88	//(furthest south)
+			level.max_y = 372.87	//(furthest west)
+			local.min_y = -3976.88	//(furthest east)
+			}
+			break
+		default:
+			{
+			local.setup = 0
+			end local.setup
+			}
+			break
+
+		}
+
+	level.xdevider = ((level.max_x - local.min_x) / 100)
+	level.ydevider = ((level.max_y - local.min_y) / 100)
+
+
+end local.setup
+
+leave local.player:
+   if(local.player != NULL && local.player != NIL){
+      level.killsStorage[local.player.entnum] = 0
+      level.playersInServer--
+   }
+end
+
+setMapDetails:
+  wait 1
+  waitframe
+  if (int(getcvar(g_gametype)) == 1){
+    setcvar "g_gametypestring" "Rabbit FFA"
+  }else if(int(getcvar(g_gametype)) == 2){
+    setcvar "g_gametypestring" "Rabbit DM"  
+  }
+  setcvar "g_obj_alliedtext1" "Rabbit"
+  setcvar "g_obj_alliedtext2" "Get points for surviving!"
+  setcvar "g_obj_alliedtext3" "Kill players for points!"
+  setcvar "g_obj_axistext1" "Kill the Rabbit for points!"
+  setcvar "g_obj_axistext2" "Be the Rabbit for points"
+  setcvar "g_obj_axistext3" ""
+  waitframe
+end
+
+checkTeams:
+  wait 1
+  waitframe
+  while(1){
+    // Checks every 6 seconds if players are on the wrong team
+    wait 5 
+    thread debugRabbit ("Checking teams and determining if players need to be team switched depending on the game mode.")
+    for (local.i = 1; local.i <= $player.size; local.i++){
+      if($player[local.i] != NULL){
+          if (isAlive($player[local.i]) && $player[local.i].dmteam != spectator && int(getcvar(g_gametype)) == 2){
+      		   if ($player[local.i] != level.rabbit){
+				   // Clear hud if not rabbit since a restart doesn't always clear it
+      		       thread hud_remove $player[local.i]
+      		       
+      		       if ($player[local.i].dmteam == axis){
+					   // Player cannot be on Axis so switch them back to allies
+						thread teamswap $player[local.i]
+				   }
+      		   }
+      	  }
+          
+      }
+    }
+    if(int(getcvar(rDefenders)) > 0 && int(getcvar(rNumDefenders)) > 0 && int(getcvar(rNumDefenders)) != 999){
+      if(level.playersInServer > (int(getcvar(rNumDefenders)) * 2)){
+        while(level.numDefenders < int(getcvar(rNumDefenders))){
+            local.ranPlayer = $player[randomint($player.size) + 1]
+            if(local.ranPlayers != NULL){
+              if(local.ranPlayer != level.rabbit && local.ranPlayer.dmteam != axis && local.ranPlayer.dmteam != spectator){
+                thread toAxis local.ranPlayer
+                level.numDefenders++
+              }      
+            }      
+        }
+      }
+    }
+    wait 1
+    thread countAxis
+    thread debugRabbit ("At the end of checking teams loop.")
+    waitframe
+  }
+  waitframe
+end
+
+toAxis local.player:
+   if(local.player != NULL && local.player != NIL){
+      thread defender_hud local.player
+      local.player.defender = 1
+      waitframe
+      local.player join_team axis
+      waitframe
+      local.player iprint "You have been randomly selected as a defender!"
+      local.player iprint "Protect the rabbit!"
+      thread debugRabbit ("Number of active defenders: " + level.numDefenders)
+   }
+end
+
+countAxis:
+  waitframe
+  thread debugRabbit ("At the start of countAxis method.")
+  local.axisCount = 0
+  local.numDef = 0
+  level.playersInServer = 0
+  for (local.i = 1; local.i <= $player.size; local.i++){
+      if($player[local.i] != NULL){
+          // Counts defending axis
+          if ($player[local.i].dmteam == axis && int(getcvar(g_gametype)) == 2 && $player[local.i].defender == 1){
+      		   local.numDef++
+      	  }
+          // Counts axis - rabbits
+          if($player[local.i].dmteam == axis){
+            local.axisCount++ 
+          }
+          if($player[local.i].dmteam != spectator){
+            level.playersInServer++
+            
+          }
+          if($player[local.i].dmteam == allies){
+            $player[local.i].defender = 0
+            thread hud_remove_defend $player[local.i]
+          }
+      }
+  }
+  level.numDefenders = local.numDef
+  level.numAxis = (local.axisCount - 1)
+  thread debugRabbit ("At the end of countAxis method.")
+  waitframe
+end
+
+countPlayers:
+  wait 1
+  waitframe
+  while(1){
+    wait 5
+    thread debugRabbit ("Beginning iteration in countPlayers method.")
+    // Only for ffa rabbit
+    level.playersInServer = 0
+    for (local.i = 1; local.i <= $player.size; local.i++){
+        if($player[local.i] != NULL){
+            if($player[local.i].dmteam != spectator){
+              level.playersInServer++
+            }
+            
+            // Clear hud if not rabbit since a restart doesn't always clear it
+            if ($player[local.i] != level.rabbit){
+				thread hud_remove $player[local.i]
+			}
+        }
+    }
+    thread debugRabbit ("At the end of countPlayers loop iteration.")
+    waitframe
+  }
+end
+
+rabbitJump:
+   waitframe
+   while(1){
+     waitframe
+     while (level.rabbit != NULL && level.rabbit != NIL && isAlive(level.rabbit) && level.rabbit.dmteam != spectator && level.jumpHeight != NIL && level.jumpHeight != NULL && level.rabbit.velocity[2] < (level.jumpHeight + 56.0) && level.rabbit.velocity[2] > 0) {
+        level.rabbit.velocity = ( level.rabbit.velocity[0] level.rabbit.velocity[1] (level.rabbit.velocity[2] + (level.jumpHeight / 10)) )
+        waitframe //i.e. 0.05 seconds, so this adds all additional height velocity in half a second, change if necessary.
+     }
+     waitframe
+   }
+   waitframe
+end
+
+fraglimitCheck:
+	local.fraglimit = int(getcvar(fraglimit))
+	local.pointsAfterWait = int(2)
+	
+	if (int(getcvar(rpoints))){
+		local.pointsAfterWait = int(getcvar(rpoints))
+	}
+	
+	local.multipliedPoints = local.pointsAfterWait * 3
+	
+	if(local.fraglimit == NIL || local.fraglimit == NULL || local.fraglimit <= 0 || local.fraglimit <= local.multipliedPoints){
+		// Fraglimit wasn't set or is too low
+		if(local.multipliedPoints >= 50){
+			setcvar "fraglimit" local.multipliedPoints
+		}else{
+			setcvar "fraglimit" "50"
+		}
+	}
+end
+
+printRabbitName:
+  
+  // Rabbit player name notification
+  if(level.rabbit != NULL){
+  
+    // The rabbit's name
+    huddraw_font 221 "facfont-20"
+    huddraw_alpha 221 0.8
+    if(level.rabbit.dmteam == axis){
+      huddraw_color 221 1 0 0
+    }else{
+      huddraw_color 221 0.576471 0.858824 0.439216
+    }
+    huddraw_align 221 right center
+    local.coordx = -285
+    local.coordy = 100
+    huddraw_rect 221 local.coordx local.coordy 250 20
+    if(level.rabbitsName != NULL && level.rabbitsName != NIL){
+      huddraw_string 221 ("Rabbit: " + level.rabbitsName)
+    }
+    
+    // The team icon of the rabbit
+    huddraw_alpha 222 0.8
+    huddraw_align 222 right center
+    huddraw_virtualsize 222 0
+    local.coordx = -310
+    local.coordy = 100
+    huddraw_rect 222 local.coordx local.coordy 20 20
+    huddraw_shader 222 ("textures/hud/" + level.rabbit.dmteam)
+    
+  }
+  
+
+end
+
+clearTheRabbit:
+	// For the compass hud
+    level.rabbit.tHud = 0
+    if(level.rabbit.listener != NIL && level.rabbit.listener != NULL){
+		huddraw_alpha level.rabbit.listener.hud 0.0
+	}
+    
+    level.rabbitOld = NIL
+	level.killedBy = NIL
+	level.rabbit = NIL
+end
+
+debugRabbit local.message:
+	waitframe
+	if(level.debugRabbit == 1){
+		println (local.message)
+	}
+	waitframe
+end
+
+resetRabbit:
+	if(level.rabbit != NIL && level.rabbit != NULL){
+		level.rabbit lightOff
+		waitthread hud_remove level.rabbit
+		level.rabbit takedamage
+		
+		if(level.rabbit.jumpTo != NIL && level.rabbit.jumpTo != NULL){
+			level.rabbit.jumpTo = NIL
+		}
+		
+		// For the compass hud
+		level.rabbit.tHud = 0
+		level.rabbit = NIL
+    }
+	
+	// Clear huds for rabbit
+	thread clearAllHuds 221
+	thread clearAllHuds 222
+end
+
+giveRabbitWeapon local.rabbit:
+	wait 2
+	local.weaponToGive = getcvar(rabbitWeapon)
+	level.weaponGiven = NIL
+	if(local.weaponToGive != NIL && local.weaponToGive != NULL && local.weaponToGive != "" && local.weaponToGive != "none" && local.rabbit != NIL && local.rabbit != NULL && local.rabbit.dmteam != spectator && local.rabbit == level.rabbit){
+		local.currWeap = local.rabbit getactiveweap 0
+		switch(local.weaponToGive){
+			case "mg":
+				if(local.rabbit.dmteam == axis){
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/mp44.tik
+					local.rabbit use models/weapons/mp44.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}else{
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/bar.tik
+					local.rabbit use models/weapons/bar.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}
+				level.weaponGiven = "mg"
+				break
+			case "smg":
+				if(local.rabbit.dmteam == axis){
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/mp40.tik
+					local.rabbit use models/weapons/mp40.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}else{
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/thompsonsmg.tik
+					local.rabbit use models/weapons/thompsonsmg.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}
+				level.weaponGiven = "smg"
+				break
+			case "sniper":
+				if(local.rabbit.dmteam == axis){
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/kar98sniper.tik
+					local.rabbit use models/weapons/kar98sniper.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}else{
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/springfield.tik
+					local.rabbit use models/weapons/springfield.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}
+				level.weaponGiven = "sniper"
+				break
+			case "rifle":
+				if(local.rabbit.dmteam == axis){
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/kar98.tik
+					local.rabbit use models/weapons/kar98.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}else{
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/m1_garand.tik
+					local.rabbit use models/weapons/m1_garand.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}
+				level.weaponGiven = "rifle"
+				break
+			case "bazooka":
+				if(local.rabbit.dmteam == axis){
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/panzerschreck.tik
+					local.rabbit use models/weapons/panzerschreck.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}else{
+					local.rabbit take local.currWeap.model
+					waitframe
+					local.rabbit give models/weapons/bazooka.tik
+					local.rabbit use models/weapons/bazooka.tik
+					local.rabbit weaponcommand mainhand notdroppable
+				}
+				level.weaponGiven = "bazooka"
+				break
+			case "shotgun":
+				local.rabbit take local.currWeap.model
+				waitframe
+				local.rabbit give models/weapons/shotgun.tik
+				local.rabbit use models/weapons/shotgun.tik
+				local.rabbit weaponcommand mainhand notdroppable
+				level.weaponGiven = "shotgun"
+				break
+				
+		}
+		waitframe
+		local.currWeap = local.rabbit getactiveweap 0
+		if(level.weaponGiven != NIL && level.weaponGiven != NULL && local.currWeap != NIL && local.currWeap != NULL){
+			waitframe
+			
+			// The rabbit received a weapon
+			local.rabbit weaponcommand mainhand notdroppable // Weapon cannot be dropped so that it won't be picked up when the rabbit dies
+			
+			// Handle start ammo
+			/*
+			if(int(getcvar(rabbitWeaponAmmo)) > 0){
+				local.startAmmo = int(getcvar(rabbitWeaponAmmo))
+				local.currWeap startammo local.startAmmo
+				
+				switch(level.weaponGiven){
+					case "mg":
+						local.rabbit ammo mg -300
+						local.rabbit ammo mg local.startAmmo
+						break
+					case "smg":
+						local.rabbit ammo smg -300
+						local.rabbit ammo smg local.startAmmo
+						break
+					case "rifle":
+					case "sniper":
+						local.rabbit ammo rifle -300
+						local.rabbit ammo rifle local.startAmmo
+						break
+					case "bazooka":
+						local.rabbit ammo heavy -300
+						local.rabbit ammo heavy local.startAmmo
+						break
+					case "shotgun":
+						local.rabbit ammo shotgun -300
+						local.rabbit ammo shotgun local.startAmmo
+						break
+				}
+				
+				//thread debugRabbit ("Main hand ammo should be set to " + local.startAmmo)
+				// Didn't work
+				
+				local.currWeap.clipsize = local.startAmmo
+				local.rabbit level.weaponGiven -300
+				local.rabbit level.weaponGiven local.startAmmo
+				
+				local.rabbit weaponcommand dual ammo local.startAmmo
+				local.rabbit weaponcommand dual startammo local.startAmmo
+				local.rabbit weaponcommand dual dmstartammo local.startAmmo
+				local.rabbit weaponcommand mainhand ammo local.startAmmo
+				local.rabbit weaponcommand mainhand startammo local.startAmmo
+				local.rabbit weaponcommand mainhand dmstartammo local.startAmmo
+				
+			}
+			*/
+			
+			// Set it nondroppable again, just in case animations took a while to complete on the weapon
+			wait 2 
+			local.rabbit weaponcommand mainhand notdroppable
+		}
+	}
+end
+
+takeRabbitWeapon:
+	if(level.weaponGiven != NIL && level.weaponGiven != NULL && self != NIL && self != NULL){
+		switch(level.weaponGiven){
+			case "mg":
+				if(self.dmteam == axis){
+					self take models/weapons/mp44.tik
+				}else{
+					self take models/weapons/bar.tik
+				}
+				break
+			case "smg":
+				if(self.dmteam == axis){
+					self take models/weapons/mp40.tik
+				}else{
+					self take models/weapons/thompsonsmg.tik
+				}
+				break
+			case "sniper":
+				if(self.dmteam == axis){
+					self take models/weapons/kar98sniper.tik
+				}else{
+					self take models/weapons/springfield.tik
+				}
+				break
+			case "rifle":
+				if(self.dmteam == axis){
+					self take models/weapons/kar98.tik
+				}else{
+					self take models/weapons/m1_garand.tik
+				}
+				break
+			case "bazooka":
+				if(self.dmteam == axis){
+					self take models/weapons/panzerschreck.tik
+				}else{
+					self take models/weapons/bazooka.tik
+				}
+				break
+			case "shotgun":
+				self take models/weapons/shotgun.tik
+				break
+		}
+	}
+	level.weaponGiven = NIL
+end

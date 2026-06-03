@@ -1,0 +1,50 @@
+// The DIGIMA Doomed City
+// Made by Sgt. Madman
+// E-Mail: quansie@hotmail.com
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+//Scoreboard Stuff
+
+setcvar "g_obj_alliedtext1" "The DIGIMA Doomed City"
+setcvar "g_obj_alliedtext2" "www.digima.nl/clan"
+setcvar "g_obj_alliedtext3" "Made by Sgt. Madman"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "doomed"
+
+	
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+		
+	level waitTill prespawn
+
+		exec global/DMprecache.scr
+		
+		level.script = maps/dm/doomed.scr		
+		exec global/ambient.scr m5l2a
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Doomed"
+
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-304.87 744.74 528.13 -3.30" "240.87 -1846.28 560.13 -176.81"
+end
+
+//-----------------------------------------------------------------------------

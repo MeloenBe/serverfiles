@@ -1,0 +1,47 @@
+// Warehouse
+// ARCHITECTURE: Jamie "MrT" T
+// SCRIPTING: Jamie "MrT" T 
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+setcvar "g_scoreboardpic" "none"
+
+exec global/exploder.scr
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+level.script = maps/dm/warehouse.scr
+exec global/ambient.scr warehouse
+
+//$world farplane 5000
+//$world farplane_color (.333 .333 .329)
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Warehouse"
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1128.87 312.45 776.13 178.19" "-1384.87 -1365.91 8.13 -0.30"
+end
+  
+//----------------------------------------------------------------------------------------

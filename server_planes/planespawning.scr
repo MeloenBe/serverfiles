@@ -1,0 +1,52 @@
+main:
+
+	//make sure not running twice
+	if (level.planes_running == 1)
+	{
+		end
+	}
+	level.planes_running = 1
+
+level waittill prespawn
+
+thread planes
+
+level waittill spawn
+
+end
+
+
+planes:
+
+local.planes = getcvar(planes)
+
+if(local.planes == NIL || local.planes == "" || local.planes == " ")
+{
+	local.planes = 0
+}
+
+if (local.planes == "1")
+{
+	local.map = getcvar (mapname)
+	switch (local.map)
+	{
+		case "dm/mohdm1":
+		break
+		case "dm/mohdm2":
+		exec server_planes/trigger.scr ( -640 -3065 0 ) "allies" .2
+		exec server_planes/trigger.scr ( -3036 632 -10 ) "axis" .2
+		break
+		case "dm/mohdm3":
+		break
+		case "dm/mohdm4":
+		break
+		case "dm/mohdm5":
+		break
+		case "dm/mohdm6":
+		break
+		case "dm/mohdm7":
+		exec server_planes/trigger.scr ( -1170 600 -50 ) "allies" .2
+		break
+	}
+}
+end

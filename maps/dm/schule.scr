@@ -1,0 +1,100 @@
+// Destroyed School
+// ARCHITECTURE: Griff and Syx
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Schule"
+setcvar "g_obj_alliedtext2" "by Griff and Syx"
+setcvar "g_obj_alliedtext3" "http://www.planetmedalofhonor.com/schule/"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "schule"
+
+	
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+	
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/schule.scr
+
+	exec global/ambient.scr schule
+	
+        exec global/door_locked.scr::lock
+
+	exec global/exploder.scr
+	
+	$world farplane 7000
+	$world farplane_color (.133 .133 .129)
+
+	level waittill spawn
+	level.squadmaker_areaname = "in Schule"
+	
+end
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-1625.55 -1191.13 -383.88 -100.50" "2836.36 -648.87 -159.88 92.70" 
+end
+
+//-----------------------------------------------------------------------------
+
+
+piano: 
+	self playsound moh_piano 
+	self nottriggerable 
+	wait 1 
+	self triggerable 
+end
+
+smtpiano: 
+	self playsound smt_piano 
+	self nottriggerable 
+	wait 1 
+	self triggerable 
+end
+
+cello: 
+	self playsound moh_cello 
+	self nottriggerable 
+	wait 1 
+	self triggerable 
+end
+
+organ: 
+	self playsound smt_organ 
+	self nottriggerable 
+	wait 1 
+	self triggerable 
+end
+
+bomb: 
+	self playsound smt_bomb 
+	self nottriggerable 
+	wait 1 
+	self triggerable 
+end
+
+floor:
+	radiusdamage $hurt1.origin 65 500
+	radiusdamage $hurt2.origin 65 500
+	radiusdamage $hurt1.origin 75 300
+	radiusdamage $hurt2.origin 75 300
+	thread global/exploder.scr::explode 1
+end

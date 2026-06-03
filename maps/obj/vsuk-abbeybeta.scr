@@ -1,0 +1,123 @@
+// VS-UK Abbey Assault
+// ARCHITECTURE: Kingmarzo (Dave Marsden)
+// SCRIPTING: Kingmarzo (Dave Marsden)
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+
+setcvar "g_obj_alliedtext1" "VS-UK Abbey" 
+setcvar "g_obj_alliedtext2" "by Kingmarzo"
+setcvar "g_obj_alliedtext3" ""
+
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "vsuk-abbeybeta"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in non-objective games
+		$mast_bomb remove
+		$mast_explode remove
+		$ctrlroom_bomb remove
+		$ctrlroom_explode remove
+	}
+
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+	
+	
+		
+	
+	level.script = maps/obj/vsuk-abbeybeta.scr
+	exec global/ambient.scr m3l2
+	
+	exec global/door_locked.scr::lock
+	thread global/exploder.scr::main
+	
+
+	level waittill spawn 
+
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1135 1159 0.13 0 Cross" "-1683 1718 216.13 180 Radio Room" 
+end
+
+
+allies_win_bomb:
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" " Destroy the Radio" 
+	setcvar "g_obj_alliedtext2" " Room"
+	setcvar "g_obj_alliedtext3" " Destroy Radio Mast"
+
+	setcvar "g_obj_axistext1" " Defend the Radio"
+	setcvar "g_obj_axistext2" " Room and Radio"
+	setcvar "g_obj_axistext3" " Mast"
+
+	level waittill prespawn
+	
+	level waittill spawn
+	
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2
+	level.bomb_damage = 200
+	level.bomb_explosion_radius = 2048
+
+	// set the parameters for round based match
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+			
+		
+		$mast_explode thread global/libmef/bomb.scr::bomb_thinker
+		$ctrlroom_explode thread global/libmef/bomb.scr::bomb_thinker
+		
+		thread allies_win_bomb
+		$mast_explode thread axis_win_timer
+		
+//		thread objectives_setup
+end

@@ -1,0 +1,54 @@
+// Remote Village
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+setcvar "g_obj_alliedtext1" "Remote Village" 
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/scoreboard_remote_village.tga"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+	// Prespawn:
+
+	//////////////////////////////
+	level waitTill prespawn
+	//////////////////////////////
+
+	exec global/DMprecache.scr
+	exec global/door_locked.scr::lock
+	level.script = maps/dm/remote_village.scr
+	exec global/ambient.scr remote_village
+
+	// Spawn:
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Remote Village"
+
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "1276.78 1227.87 95.13 -89.81" "2376.87 -141.00 -159.88 -179.51"
+end
+  
+//----------------------------------------------------------------------------------------

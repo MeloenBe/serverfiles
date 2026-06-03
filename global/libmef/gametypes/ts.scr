@@ -1,0 +1,314 @@
+/////////////////////////////////////
+// TrapShooting v1.2 by Richard ////
+///////////////////////////////////
+/////// www.Ric-hard.tk //////////
+/////////////////////////////////
+////////// 2006-02-21 //////////
+///////////////////////////////
+
+main:
+
+local.master = spawn ScriptMaster
+local.master aliascache plunger sound/items/Item_DetonatorPlunger_01.wav soundparms 1.5 0.0 1.0 0.0 320 1000 auto loaded maps "m dm moh obj train"
+local.master aliascache m6l3c_alarm sound/mechanics/Mec_Alarm_05.wav soundparms 1.0 0.0 1.0 0.0 160 1200 auto loaded maps "m dm moh obj train"
+local.master aliascache m3l2_radio_pickup sound/items/Item_ToolBox_01.wav soundparms 1.5 0.0 1.0 0.0 160 1200 auto loaded maps "m dm moh obj train"
+local.master aliascache bashstart1 sound/mechanics/Mec_Alarm_02.wav soundparms 2.5 0.0 1.5 0.0 10000 10000 auto loaded maps "m dm moh obj train"
+local.master aliascache bashstart2 sound/mechanics/Mec_Alarm_03.wav soundparms 0.5 0.0 1.0 0.0 1000 20000 auto loaded maps "m dm moh obj train"
+
+level.mef_dontdefinespawns = 1
+
+//TrapShootingSpawns
+	local.ts = spawn info_player_allied origin "1250 100 320" angle 180 "targetname" "ts_spawn_allied_1"
+	local.ts = spawn info_player_allied origin "1250 150 320" angle 180 "targetname" "ts_spawn_allied_2"
+	local.ts = spawn info_player_allied origin "1250 200 320" angle 180 "targetname" "ts_spawn_allied_3"
+	local.ts = spawn info_player_allied origin "1250 250 320" angle 180 "targetname" "ts_spawn_allied_4"
+	local.ts = spawn info_player_allied origin "1250 300 320" angle 180 "targetname" "ts_spawn_allied_5"
+	local.ts = spawn info_player_allied origin "1250 350 320" angle 180 "targetname" "ts_spawn_allied_6"
+	local.ts = spawn info_player_allied origin "1250 400 320" angle 180 "targetname" "ts_spawn_allied_7"
+	local.ts = spawn info_player_allied origin "1250 450 320" angle 180 "targetname" "ts_spawn_allied_8"
+	local.ts = spawn info_player_allied origin "1250 500 320" angle 180 "targetname" "ts_spawn_allied_9"
+
+	local.ts = spawn info_player_axis origin "1250 50 320" angle 180 "targetname" "ts_spawn_axis_1"
+	local.ts = spawn info_player_axis origin "1250 0 320" angle 180 "targetname" "ts_spawn_axis_2"
+	local.ts = spawn info_player_axis origin "1250 -50 320" angle 180 "targetname" "ts_spawn_axis_3"
+	local.ts = spawn info_player_axis origin "1250 -100 320" angle 180 "targetname" "ts_spawn_axis_4"
+	local.ts = spawn info_player_axis origin "1250 -150 320" angle 180 "targetname" "ts_spawn_axis_5"
+	local.ts = spawn info_player_axis origin "1250 -200 320" angle 180 "targetname" "ts_spawn_axis_6"
+	local.ts = spawn info_player_axis origin "1250 -250 320" angle 180 "targetname" "ts_spawn_axis_7"
+	local.ts = spawn info_player_axis origin "1250 -300 320" angle 180 "targetname" "ts_spawn_axis_8"
+	local.ts = spawn info_player_axis origin "1250 -350 320" angle 180 "targetname" "ts_spawn_axis_9"
+
+	level.mef_gametypes["ts"] = global/libmef/gametypes/ts.scr::init_gametype
+	end
+
+	init_gametype:
+	self.gametypestring = "TrapShooting"
+	self.basegametype = 4
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread ts_begin
+	end
+
+	ts_begin:
+
+	if (level.ts_already_running == 1)
+	{
+	end
+	}
+	level.ts_already_running = 1
+
+	level waittill prespawn
+
+	local.mapname = getcvar "mapname"
+	if (local.mapname != "dm/mohdm6")
+	{
+	println "*****************************"
+	println " "
+	println "TrapShooting not supported" 
+	println " "
+	println "*****************************"
+	end
+	}
+
+	level.clays = 0
+	level.hits = 0
+	level.hit_streak = 0
+	level.hit_streak_record = 0
+	level.allies_hits = 0
+	level.axis_hits = 0
+
+	//$world.farplane_color = (0 0 0)
+	//$world.farplane = 2500
+	//$world.farplane_cull = 1
+
+
+	level.trap = spawn script_model
+	level.trap targetname trap
+	level.trap model "static/filter_thing.tik"
+	level.trap.origin = ( 1010 100 335 )
+	level.trap.angle = 0
+	level.trap notsolid
+	level.trap svflags "+broadcast"
+
+	level waittill spawn
+
+	level.dmrespawning = 1
+	level.dmroundlimit = 1
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+exec global/spawnblock_mohdm6.scr::block_default_tdm_Spawns
+
+	thread starter
+	thread wincheck
+	thread clip
+	thread nodamage
+	end
+
+	starter:
+	level.start_message_1 = "Welcome \n TrapShootOff starts in \n 5 seconds \n team with most hits wins, goodluck."
+	level.start_message_2 = "Welcome \n TrapShootOff starts in \n 4 seconds \n team with most hits wins, goodluck."
+	level.start_message_3 = "Welcome \n TrapShootOff starts in \n 3 seconds \n team with most hits wins, goodluck."
+	level.start_message_4 = "Welcome \n TrapShootOff starts in \n 2 seconds \n team with most hits wins, goodluck."
+	level.start_message_5 = "Welcome \n TrapShootOff starts in \n 1 second \n team with most hits wins, goodluck."
+	huddraw_align 25 center center
+	huddraw_alpha 25 0.8
+	huddraw_font 25 "handle-23"
+	huddraw_color 25 1 1 1
+	huddraw_rect 25 -150 0 200 16
+	huddraw_string 25 level.start_message_1
+	wait 1
+	huddraw_string 25 level.start_message_2
+	wait 1
+	huddraw_string 25 level.start_message_3
+	wait 1
+	huddraw_string 25 level.start_message_4
+	$trap playsound bashstart1
+	wait 1
+	huddraw_string 25 level.start_message_5
+	$trap playsound bashstart1
+	wait .7
+	$trap playsound bashstart1
+	wait .5
+	$trap playsound bashstart2
+	wait .1
+	huddraw_alpha 25 0
+	thread hurl_clay
+	end
+
+	hurl_clay:
+	$trap playsound plunger
+
+	level.clay_destroyed = 0
+
+	wait .5
+
+	level.clays ++
+
+	level.clay = spawn script_model "targetname" "clay"
+	level.clay model "static/dish.tik"
+	level.clay.origin = level.trap.origin + ( 10 0 20 )
+	level.clay.angle = level.trap.angle
+	level.clay.scale = 1
+	level.clay notsolid
+
+	level.hit_detector = spawn trigger_multiple "spawnflags" "128" "targetname" "clay_hit_detector" "cnt" "1"
+	level.hit_detector.origin = level.clay.origin
+	level.hit_detector.angle = level.clay.angle
+	level.hit_detector setsize ( -15 -10 0) ( 15 10 5)
+	level.hit_detector glue $clay
+	level.hit_detector setThread bullseye
+
+	level.clay physics_on
+
+	local.destination = randomint (7)+1
+	switch (local.destination)
+	{
+	case 1:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * -240 + level.trap.upvector * 1000
+	break
+	case 2:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * -160 + level.trap.upvector * 1000
+	break
+	case 3:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * -80 + level.trap.upvector * 1000
+	break
+	case 4:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * 0 + level.trap.upvector * 1000
+	break
+	case 5:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * 80 + level.trap.upvector * 1000
+	break
+	case 6:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * 160 + level.trap.upvector * 1000
+	break
+	case 7:
+	level.clay.velocity = level.trap.forwardvector * -300 + level.trap.leftvector * 240 + level.trap.upvector * 1000
+	break
+	}
+
+	$trap playsound  m3l2_radio_pickup
+
+	$clay waittill touch
+
+	if (level.clay_destroyed != 1)
+	{
+	spawn "animate/adam-bombwall.tik" targetname "clay_debris" scale "0.5" angle "-1"
+	$clay_debris.origin = $clay.origin
+	$clay_debris anim start
+	$clay hide
+	$clay playsound snd_glass_shatter2
+	wait .5
+	$trap playsound m6l3c_alarm
+	level.hit_streak = 0
+	}
+
+	$clay_debris remove
+	$clay remove
+
+	level.hits = float level.hits
+	level.clays = float level.clays
+	level.hit_percentage = (level.hits / level.clays) * 100.0
+	level.hits = int level.hits
+	level.clays = int level.clays
+
+	locprint 130 100 ("Clays: " + level.clays + "\n" + "Hits: " + level.hits + "\n" + "Hit percentage: " + level.hit_percentage + "\n" + 
+	"Hit streak: " + level.hit_streak + "\n" + "Hit streak record: " + level.hit_streak_record + "\n" + 
+	"Allies Hits: " + level.allies_hits + "\n" + "Axis Hits: " + level.axis_hits)
+
+	thread hurl_clay
+	end
+
+	bullseye:
+	level.clay_destroyed = 1
+	level.hit_streak ++
+	level.old_hit_streak_record = level.hit_streak_record
+	if (level.old_hit_streak_record < level.hit_streak)
+	{
+	level.hit_streak_record ++
+	}
+	level.hits ++
+	local.player = parm.other
+	local.player stufftext "say *37"
+	if (local.player.dmteam == "allies")
+	{
+	level.allies_hits ++
+	}
+	if (local.player.dmteam == "axis")
+	{
+	level.axis_hits ++
+	}
+	spawn "animate/adam-bombwall.tik" targetname "clay_debris" scale "0.5" angle "-1"
+	$clay_debris.origin = $clay.origin
+	$clay_debris anim start
+	$clay hide
+	$clay playsound snd_glass_shatter2
+	end
+
+	wincheck:
+	level.start_time = level.time
+	level.timer = level.time
+	level.timer = 60
+	while (level.dmroundlimit * 60.0 - level.time + level.start_time > 1)
+	{
+	huddraw_align 22 left top
+	huddraw_alpha 22 1.0
+	huddraw_font 22 "handle-18"
+	huddraw_color 22 0 0 0
+	huddraw_rect 22 5 180 200 16
+	huddraw_string 22 ("Seconds left " + level.timer)
+
+	huddraw_align 23 left top
+	huddraw_alpha 23 1.0
+	huddraw_font 23 "handle-18"
+	huddraw_color 23 0.0 0.5 1
+	huddraw_rect 23 5 195 200 16
+	huddraw_string 23 ("Allies hits " + level.allies_hits)
+
+	huddraw_align 24 left top
+	huddraw_alpha 24 1.0
+	huddraw_font 24 "handle-18"
+	huddraw_color 24 0.9 0.1 0.1
+	huddraw_rect 24 5 210 200 16
+	huddraw_string 24 ("Axis hits " + level.axis_hits)
+	level.timer --
+	wait 1
+	}
+
+	if (level.allies_hits < level.axis_hits)
+	{
+	waitthread global/libmef/util.scr::do_teamwin axis
+	}
+	if (level.allies_hits > level.axis_hits)
+	{
+	waitthread global/libmef/util.scr::do_teamwin allies
+	}
+	if (level.allies_hits == level.axis_hits)
+	{
+	waitthread global/libmef/util.scr::do_teamwin draw
+	}
+	end
+
+
+
+	clip:
+	local.clip = spawn script_object
+	local.clip.origin = ( 1020 100 320 ) // corrdinates
+	local.clip setsize ( 0 -600 0 ) ( 1 600 1000 ) // (xyz)(xyz) from origin point
+	local.clip solid
+	local.clip svflags "+broadcast"
+	end
+
+	nodamage:
+	while (1)
+	{
+		for (local.dude=1;local.dude <= $player.size;local.dude++)
+		{
+
+			$player[local.dude] nodamage
+			//$player[local.dude] stufftext ("r_fastsky 1")
+
+		wait .1
+		}
+	wait .1
+	}
+	end

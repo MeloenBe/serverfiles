@@ -1,0 +1,51 @@
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+level.script = maps/dm/showdown.scr
+//level.music = showdown
+
+//*** set scoreboard messages
+setcvar "g_obj_alliedtext1" "SHOWDOWN"
+setcvar "g_obj_alliedtext2" "version 1.0"
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" "By:"
+setcvar "g_obj_axistext2" "[H.A.N.D.]Cuff"
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "showdown.jpg"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waitTill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+exec global/ambient.scr showdown
+
+soundtrack showdown
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Showdown"
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-2586.90 -17.13 8.13 178.49" "2754.67 3.40 8.13 -2.72" 
+end
+  
+//--------------------------------------------------------------------------------

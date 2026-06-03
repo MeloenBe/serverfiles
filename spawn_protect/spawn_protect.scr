@@ -1,0 +1,24 @@
+main:
+if(self.dmteam == "allies" || self.dmteam == "axis")
+{
+
+local.spawn_time = getcvar(sv_invulnerabletime)
+if (local.spawn_time == NIL || local.spawn_time == NULL || local.spawn_time == "" || local.spawn_time == " ")
+{
+	local.spawn_time = 0
+}
+
+if(local.spawn_time != 0)
+{
+self nodamage
+self iprint ("Spawn Protected For : " + (local.spawn_time) + " Seconds") 1
+self light 1 0 0 50
+
+wait local.spawn_time
+
+self takedamage
+self iprint "Spawn Protect Off" 1
+self lightoff
+}
+}
+end

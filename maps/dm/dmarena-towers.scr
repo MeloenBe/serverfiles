@@ -1,0 +1,51 @@
+// Deathmatch Arena - Deadly Towers
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "Deathmatch Arena"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/sb_arenatowers.jpg"
+
+	
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+		
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/dmarena-towers.scr
+	exec global/ambient.scr mohdm6
+
+
+	level waittill spawn
+
+	level.squadmaker_areaname = "in Arena Towers"
+
+
+
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-2827.40 -1452.88 -0.88 91.43" "-663.44 1777.87 -0.88 -91.18" 
+end
+
+//-----------------------------------------------------------------------------

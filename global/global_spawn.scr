@@ -1,0 +1,26 @@
+spawn_block_trigger local.origin:
+if (level.meloenbemod == "1")
+{
+local.trig = spawn trigger_multiple
+local.trig.origin = local.origin
+local.trig setsize ( -4 -4 -4 ) ( 4 4 4 )
+local.trig wait 0.2
+local.trig delay 0.0
+local.trig setthread global/global_spawn.scr::spawn_block_trigger_thread
+local.trig.dummy = spawn fx/dummy.tik
+local.trig.dummy.origin = local.origin
+local.trig.dummy setsize ( -1 -1 -1 ) ( 1 1 1 )
+local.trig.dummy solid
+end
+
+spawn_block_trigger_thread:
+local.player = parm.other
+self.dummy notsolid
+while (local.player istouching self)
+{
+wait .1
+}
+wait 1
+self.dummy solid
+}
+end

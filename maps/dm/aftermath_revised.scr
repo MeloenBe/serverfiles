@@ -1,0 +1,66 @@
+// Aftermath - Revised
+// Author: Voxel
+// Web: www.planetmedalofhonor.com/vg
+// Freeze Tag compatible version by RaMsOc2
+// Based on Mefy ExtGametype standard
+
+main:
+
+// --------------------------------------------------
+// Freeze Tag / Extended Gametype compatibility
+// --------------------------------------------------
+switch (waitthread global/libmef/util.scr::get_gametype)
+{
+	case "ctf":
+	case "ftctf":
+	case "dem":
+	case "ftdem":
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+		waitthread setup_bases
+		break
+
+	case "ft":
+	case "rbm":
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+		break
+}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+// --------------------------------------------------
+// Pre-spawn initialization
+// --------------------------------------------------
+level waittill prespawn
+
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+level.script = maps/dm/aftermath_revised.scr
+exec global/ambient.scr aftermath_revised
+
+// --------------------------------------------------
+// Scoreboard info
+// --------------------------------------------------
+setcvar "g_obj_alliedtext1" "Aftermath - Revised -"
+setcvar "g_obj_alliedtext2" "by Voxel"
+setcvar "g_obj_alliedtext3" "planetmedalofhonor.com/vg"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+setcvar "g_scoreboardpic" "aftermath_revised.tga"
+
+// --------------------------------------------------
+// Wait for spawn phase
+// --------------------------------------------------
+level waittill spawn
+
+	level.squadmaker_areaname = "in aftermath"
+	
+// Compatibility for Spearhead / Breakthrough
+if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+{
+	$world commanddelay 0 farclipoverride -1
+}
+
+end

@@ -1,0 +1,675 @@
+// OMAHA BEACH OBJECTIVE DM
+// BY ADAM "SENN" BELLEFEUIL
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.1 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+	setcvar "g_obj_alliedtext1" "Omaha Beach"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "objdm5"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in a non-objective game
+		$88mm_trigger1 remove
+		$88mm_explosive1 remove
+		$88mm_trigger2 remove
+		$88mm_explosive2 remove
+
+		$bangalore_left remove
+		$bangalore_nopulse_left remove
+		$barbwire_clip_left remove
+		$barbwire_collision_left remove
+		$barbwire_left remove
+
+		$bangalore_center remove
+		$bangalore_nopulse_center remove
+		$barbwire_clip_center remove
+		$barbwire_collision_center remove
+		$barbwire_center remove
+
+		$bangalore_right remove
+		$bangalore_nopulse_right remove
+		$barbwire_clip_right remove
+		$barbwire_collision_right remove
+		$barbwire_right remove
+
+		$spawn_axis1 enablespawn // cliff edge and bunker
+		$spawn_axis2 enablespawn // cliff edge, bunker, inside
+		$spawn_axis3 enablespawn // west cannon
+		$spawn_axis4 enablespawn // east cannon
+
+		$spawn_allied1 enablespawn  // shore
+		$spawn_allied2 enablespawn  // wire (protected)
+		$spawn_allied3 enablespawn  // wire (protected)
+	}
+
+	level waittill prespawn
+
+	exec global/DMprecache.scr
+
+	thread global/minefield.scr::minefield_setup
+
+	$world northyaw 270
+
+	$world farplane 7500
+	$world farplane_color (0.675 0.663 0.651)
+
+	level.script = maps/obj/obj_team5.scr
+	exec global/ambient.scr obj_team5
+
+	level waittill spawn
+
+
+//////////////////////////
+//	DOORBLOCK	//
+//////////////////////////
+
+	//Door array format:
+	//	( origin x y z ) angle
+	local.doorArray = makeArray
+		( 704 -1004 -500 ) 270
+		( 1570 460 256 ) 270
+		( -1182 68 256 ) 270
+		( 1746 856 252 ) 270
+		( 418 1224 252 ) 270
+		( 418 1656 252 ) 90
+	endArray
+	
+	//exec 
+	
+	for(local.i = 1; local.i < local.doorArray.size; local.i++) 
+	{
+		local.doorFixes[local.i] = spawn trigger_multiple
+		local.doorFixes[local.i].origin = local.doorArray[local.i][1]
+		local.doorFixes[local.i] setsize ( -20 -20 -0 ) ( 20 20 0 )
+		local.doorFixes[local.i] setthread global/doorblock/doorblock.scr::doorBlock
+		
+		local.doorFixes[local.i] wait 1
+	}
+
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	if (level.mef_gametype != "ft" && level.mef_gametype != "rbm")
+	{
+		thread random_explode_setup
+	}
+/*
+removed for doing teambash
+/////////////////////
+// ADD DEATH BOXES //
+/////////////////////
+
+	thread _trigSet "trig_touch" 0 "kill" -3966.49 -5488.88 -526.89 -7920.88 3248.87 340
+ 	thread _trigSet "trig_touch" 0 "kill" 4142.13 -5480.27 -526.36 7920.87 3248.83 340
+	thread _trigSet "trig_touch" 0 "kill" -1551.13 -318.87 -289.58 -7920.88 3248.87 340
+//-----------------------------------------------------------------------------------------
+	thread _trigSet "trig_touch" 0 "ciact" -3966.49 -5488.88 -526.89 -7920.88 3248.87 340
+ 	thread _trigSet "trig_touch" 0 "ciact" 4142.13 -5480.27 -526.36 7920.87 3248.83 340
+	thread _trigSet "trig_touch" 0 "ciact" -1551.13 -318.87 -289.58 -7920.88 3248.87 340
+
+*/
+
+///////////////////////////
+//      START            //
+// SPAWNING MODELS TO    //
+// STOP PEOPLE CHEATING  //
+///////////////////////////
+	
+	local.nebelwerfer = spawn models/statweapons/nebelwerfer.tik
+	local.nebelwerfer.origin = ( 1153 1052 -431 )
+	local.nebelwerfer.angle = 0
+	local.nebelwerfer solid
+	local.nebelwerfer immune bullet
+	local.nebelwerfer immune fast_bullet
+	local.nebelwerfer immune bash
+	local.nebelwerfer immune mg
+	local.nebelwerfer immune explosion
+
+	local.nebelwerfer = spawn models/statweapons/nebelwerfer.tik
+	local.nebelwerfer.origin = ( 1153 1028 220 )
+	local.nebelwerfer.angle = 0
+	local.nebelwerfer solid
+	local.nebelwerfer immune bullet
+	local.nebelwerfer immune fast_bullet
+	local.nebelwerfer immune bash
+	local.nebelwerfer immune mg
+	local.nebelwerfer immune explosion
+
+end
+
+
+setup_bases:
+	// remove the cannons
+	$88mm_weapon1 remove
+	$88mm_weapon2 remove
+
+	waitthread global/libmef/util.scr::read_gametype_settings
+
+	// common bases for dem and ctf
+	waitthread global/libmef/bases.scr::addbasepair "733 -1248 -503.88 -90 Allied Ammo Crate" "1334 1127 64.13 -31 Axis Cable Spool" indycrate cablespool
+	waitthread global/libmef/bases.scr::addbasepair "-862.58 -3072.64 -427.31 130 East Sherman Tank" "1609 -319 256.13 -90 West Bunker" shermantank cardtable ( 3 130 7 )
+	waitthread global/libmef/bases.scr::addbasepair "2261.73 -3038.84 -383.32 100 West Sherman Tank" "-1123 -702 256.13 -90 East Bunker" shermantank cardtable ( 0 100 3 )
+
+	// deep bases
+	if ((level.mef_gametype == "dem" || level.mef_gametype == "ftdem") && level.mef_deepbases)
+	{
+		waitthread global/libmef/bases.scr::addbasepair "1563 -5070 -480.84 90 West Higgins Boat" "-1110 1575 450 135 East Cannon" higginsboat 15cmcannon
+		waitthread global/libmef/bases.scr::addbasepair "-113 -5026 -477.99 90 East Higgins Boat" "2432 1365 451 45 West Cannon" higginsboat 15cmcannon
+	}
+	
+	// additional bases for ctf only
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		waitthread global/libmef/bases.scr::addbase allies "-1334 -2534 -232.16 -90 Beach East"
+		waitthread global/libmef/bases.scr::addbase allies "943 -2540 -275.42 -90 Beach Center"
+		waitthread global/libmef/bases.scr::addbase allies "2578 -2529 -209.46 -90 Beach West"
+		waitthread global/libmef/bases.scr::addbase axis "-602 241 341.14 -90 Cliff East"
+		waitthread global/libmef/bases.scr::addbase axis "167 316 314.52 -90 Cliff Center"
+		waitthread global/libmef/bases.scr::addbase axis "1071 290 298.99 -90 Cliff West"
+	}
+end
+
+
+objectivethread:
+
+	level waittill prespawn
+
+	$spawn_allied2 disablespawn
+	$spawn_allied3 disablespawn
+
+	$spawn_axis3 disablespawn
+	$spawn_axis4 disablespawn
+
+	$bangalore_nopulse_left hide
+	$bangalore_nopulse_center hide
+	$bangalore_nopulse_right hide
+
+	setcvar "g_obj_alliedtext1" "- Breach the shingle" 
+	setcvar "g_obj_alliedtext2" "- Destroy two 15cm"
+	setcvar "g_obj_alliedtext3" "cannons"
+	setcvar "g_obj_axistext1" "- Prevent Allies from"
+	setcvar "g_obj_axistext2" "taking the beach"
+	setcvar "g_obj_axistext3" ""
+
+	level waittill spawn
+
+	level.bomb_damage = 200
+	level.bomb_explosion_radius = 640
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2
+
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 1 // 1 or 0
+	}
+
+	level.dmroundlimit = 10 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	$88mm_explosive1 thread global/libmef/bomb.scr::bomb_thinker
+	$88mm_explosive2 thread global/libmef/bomb.scr::bomb_thinker
+
+	$88mm_explosive1 thread axis_win_timer
+	thread allies_win_bomb
+
+	thread bomb1_exploded $88mm_explosive1
+	thread bomb2_exploded $88mm_explosive2
+
+	thread shingle_setup
+
+end
+
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+//*** --------------------------------------------
+//*** "Allied Victory"
+//*** --------------------------------------------
+
+allies_win_bomb:
+
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+	
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+
+//*** --------------------------------------------
+//*** "Bomb 1 Exploded"
+//*** --------------------------------------------
+
+bomb1_exploded local.bomb1:
+
+	while (local.bomb1.exploded != 1)
+
+		wait .1
+
+		iprintlnbold "Allies have destroyed the Western Cannon!"
+
+		$spawn_axis2 disablespawn
+		$spawn_axis3 enablespawn
+
+end
+
+
+//*** --------------------------------------------
+//*** "Bomb 2 Exploded"
+//*** --------------------------------------------
+
+bomb2_exploded local.bomb2:
+
+	while (local.bomb2.exploded != 1)
+
+		wait .1	
+
+		iprintlnbold "Allies have destroyed the Eastern Cannon!"
+
+		$spawn_axis2 disablespawn
+		$spawn_axis4 enablespawn
+
+end
+
+
+//*** --------------------------------------------
+//*** "Shingle"
+//*** --------------------------------------------
+
+shingle_setup:
+
+	thread shingle_left_start
+	thread shingle_center_start
+	thread shingle_right_start
+
+end
+
+shingle_left_start:
+	while ($bangalore_trigger_left != NULL)
+	{
+		$bangalore_trigger_left waittill trigger
+		local.player = parm.other
+
+		if (local.player.dmteam != axis && !local.player.mef_spectator)
+		{
+			waitthread shingle_left
+			end
+		}
+	}
+end
+
+shingle_left:
+
+	$bangalore_left playsound plantbomb1
+	$bangalore_left remove
+	$bangalore_nopulse_left show
+
+	wait 8
+	
+	$bangalore_explosion_left1 anim start
+	$bangalore_explosion_left2 anim start
+	radiusdamage $bangalore_explosion_left2.origin 640 384
+	$bangalore_nopulse_left remove
+	$barbwire_clip_left remove
+	$barbwire_collision_left remove
+	$barbwire_left remove
+	$spawn_axis1 disablespawn
+
+end
+
+shingle_center_start:
+	while ($bangalore_trigger_center != NULL)
+	{
+		$bangalore_trigger_center waittill trigger
+		local.player = parm.other
+
+		if (local.player.dmteam != axis && !local.player.mef_spectator)
+		{
+			waitthread shingle_center
+			end
+		}
+	}
+end
+
+shingle_center:
+
+	$bangalore_center playsound plantbomb1
+	$bangalore_center remove
+	$bangalore_nopulse_center show
+
+	wait 8
+
+	$bangalore_explosion_center1 anim start
+	$bangalore_explosion_center2 anim start
+	radiusdamage $bangalore_nopulse_center.origin 640 384
+	$bangalore_nopulse_center remove
+	$barbwire_clip_center remove
+	$barbwire_collision_center remove
+	$barbwire_center remove
+	$spawn_axis1 disablespawn
+	$spawn_allied1 disablespawn
+	$spawn_allied2 enablespawn
+
+end
+
+shingle_right_start:
+	while ($bangalore_trigger_right != NULL)
+	{
+		$bangalore_trigger_right waittill trigger
+		local.player = parm.other
+
+		if (local.player.dmteam != axis && !local.player.mef_spectator)
+		{
+			waitthread shingle_right
+			end
+		}
+	}
+end
+
+shingle_right:
+
+	$bangalore_right playsound plantbomb1
+	$bangalore_right remove
+	$bangalore_nopulse_right show
+
+	wait 8
+	
+	$bangalore_explosion_right1 anim start
+	$bangalore_explosion_right2 anim start
+	radiusdamage $bangalore_nopulse_right.origin 640 384
+	$bangalore_nopulse_right remove
+	$barbwire_clip_right remove
+	$barbwire_collision_right remove
+	$barbwire_right remove
+	$spawn_axis1 disablespawn
+	$spawn_axis2 enablespawn
+	$spawn_allied1 disablespawn
+	$spawn_allied3 enablespawn
+
+end
+
+
+//*** --------------------------------------------
+//*** "Random Beach Explosions"
+//*** --------------------------------------------
+
+random_explode_setup:
+
+	thread random_explode1
+	thread random_explode2
+	thread random_explode3
+	thread random_explode4
+	thread random_explode5
+	thread random_explode6
+	thread random_explode7
+
+end
+
+random_explode1:
+
+	wait (randomfloat 13 + 23)
+
+	$random_explode1_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode1 anim start
+	radiusdamage $random_explode1_origin 256 384
+
+	goto random_explode1
+
+random_explode2:
+
+	wait (randomfloat 7 + 20)
+
+	$random_explode2_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode2 anim start
+	radiusdamage $random_explode2_origin 256 384
+
+	goto random_explode2
+
+random_explode3:
+
+	wait (randomfloat 9 + 18)
+
+	$random_explode3_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode3 anim start
+	radiusdamage $random_explode3_origin 256 384
+
+	goto random_explode3
+
+random_explode4:
+
+	wait (randomfloat 12 + 18)
+
+	$random_explode4_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode4 anim start
+	radiusdamage $random_explode4_origin 256 384
+
+	goto random_explode4
+
+random_explode5:
+
+	wait (randomfloat 15 + 22)
+
+	$random_explode5_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode5 anim start
+	radiusdamage $random_explode5_origin 256 384
+
+	goto random_explode5
+
+random_explode6:
+
+	wait (randomfloat 8 + 15)
+
+	$random_explode6_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode6 anim start
+	radiusdamage $random_explode6_origin 256 384
+
+	goto random_explode6
+
+random_explode7:
+
+	wait (randomfloat 10 + 24)
+
+	$random_explode7_origin playsound arty_leadinmp
+
+	wait 1
+
+	$random_explode7 anim start
+	radiusdamage $random_explode7_origin 256 384
+
+	goto random_explode7
+
+end
+
+//---------------------------------------------
+
+_trigSet local.type local.wtime local.action \
+	local.x1 local.y1 local.z1 \
+	local.x2 local.y2 local.z2 \
+:
+
+	switch ( local.type )
+	{
+	  case "trig_touch":
+	  case "trig_use":
+	  case "trig_fire":
+	  case "trig_mg":
+		local.trigObj = spawn trigger_multiple
+		break
+	  default:
+		end
+	}
+
+	local.x1 = float( local.x1 ) ; local.x2 = float( local.x2 )
+	local.y1 = float( local.y1 ) ; local.y2 = float( local.y2 )
+	local.z1 = float( local.z1 ) ; local.z2 = float( local.z2 )
+
+	// Make sure coords are in right order
+	if ( local.x1 > local.x2 )
+	{
+		local.x = local.x1 ; local.x1 = local.x2 ; local.x2 = local.x
+	}
+	if ( local.y1 > local.y2 )
+	{
+		local.y = local.y1 ; local.y1 = local.y2 ; local.y2 = local.y
+	}
+	if ( local.z1 > local.z2 )
+	{
+		local.z = local.z1 ; local.z1 = local.z2 ; local.z2 = local.z
+	}
+
+	local.trigObj.origin = ( local.x1 local.y1 local.z1 )
+	local.trigObj setsize ( 0 0 0 ) ( ( local.x2 local.y2 local.z2 ) - \
+					  ( local.x1 local.y1 local.z1 ) )
+	local.trigObj delay ( float( local.wtime ) )
+
+	local.trigObj setthread "_trigAction"
+	local.trigObj.ham_type = local.type
+	local.trigObj.ham_action = local.action
+
+end
+
+//----------------------------------------------------------------------------
+
+_trigAction:
+	local.player = parm.other
+
+	if ( ( self.ham_type == "trig_use" ) &&
+	     ( ! local.player.useheld ) )
+		end
+	if ( ( self.ham_type == "trig_fire" ) &&
+	     ( ! local.player.fireheld ) )
+		end
+
+	local.playerId = local.player.entnum + 1
+
+	local.team = self.ham_team[ local.playerId ]
+	local.time = self.ham_time[ local.playerId ]
+
+	if ( ( local.team != "" ) &&
+	     ( local.team != local.player.dmteam ) &&
+	     ( ( level.time - local.time ) < 30.0 ) )
+	{
+		local.tmChange = 1
+	}
+	else
+	{
+		local.tmChange = 0
+		self.ham_team[ local.playerId ] = local.player.dmteam
+		self.ham_time[ local.playerId ] = level.time
+	}
+
+	if ( self.ham_type == "trig_mg" )
+	{
+		if ( local.tmChange == 0 )
+			end
+	}
+
+	switch ( self.ham_action )
+	{
+	  case "hurt1":   local.player hurt 1 ; break
+	  case "hurt5":   local.player hurt 5 ; break
+	  case "hurt10":  local.player hurt 10 ; break
+	  case "hurt25":  local.player hurt 25 ; break
+	  case "hurt50":  local.player hurt 50 ; break
+	  case "die":	  local.player hurt 10000 ; break
+	  case "kill":    local.player kill ; break
+	  case "respawn": local.player respawn ; break
+	  case "weapnext":local.player weapnext ; break
+	  case "weapdrop":local.player weapdrop ; break
+	  case "holster": local.player safeholster 1 ; break
+	  case "stand":	  local.player modheight stand ; break
+	  case "duck":	  local.player modheight duck ; break
+	  case "ciact":	  thread outofbounds local.player ; break
+	  case "warn":	  thread sendwarning local.player ; break
+	  default:	  local.player stufftext self.ham_action ; break
+	}
+end
+
+//-----------------------------------------------------------------------------
+
+outofbounds local.player:
+
+local.string = (getcvar ciact)
+if(local.string == "X" || local.string == "x")
+	local.string = ""
+local.string = (local.string + "k" + local.player.entnum + ";")
+setcvar ciact local.string
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------
+
+sendwarning local.player:
+
+local.player stufftext "say Hello, I Tried Getting to a Place I Shouldn't!"
+
+iprintln "ATTENTION: Out of Bounds Player Detected"
+
+end
+
+//-----------------------------------------------------------------------------

@@ -1,0 +1,21 @@
+//------------------------------------------------
+//---------- list of console messages -------------------
+//------------------------------------------------
+// Please note:
+// Each array can hold a maximum of 255 messages, values above will fail.
+// Please make sure that each message is in quotes: "Thanks for the donations"
+
+
+
+messages:
+	local.array= makearray
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+"Be nice to eachother and have fun"
+"Contact =|LuV|=Meloen[BE] if you got problems or suggestions"
+"Find us on https://luvclan.eu/"
+	
+//-----------------------------------------------------------------
+//-----------------------------------------------------------------
+	endarray
+end local.array

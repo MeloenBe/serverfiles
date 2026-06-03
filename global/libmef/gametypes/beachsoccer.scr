@@ -1,0 +1,867 @@
+/////////////////////////////////////////
+// Moh-BeachSoccer Beta 1.0 by Richard /
+///////////////////////////////////////
+/////// www.Ric-hard.tk //////////////
+/////////////////////////////////////
+////////// 2006-07-23 //////////////
+///////////////////////////////////
+main:
+
+local.master = spawn ScriptMaster
+local.master aliascache soccer_whistle sound/mechanics/Mec_Whistle_01.wav soundparms 1.0 0.0 1.0 0.0 1000 20000 auto loaded maps "m dm moh obj train"
+local.master aliascache dog_fs sound/characters/dog_footstep_1.wav soundparms 0.5 0.25 0.8 0.3 160 1600 auto loaded maps "m moh dm obj"
+
+	level.mef_dontdefinespawns = 1
+
+	$world farplane 3000
+	$world farplane_color (.633 .633 .629)
+
+
+//SoccerSpawns
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -4300 -435" angle 180 "targetname" "allied_soccer_spawn_1"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -4200 -430" angle 180 "targetname" "allied_soccer_spawn_2"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -4100 -425" angle 180 "targetname" "allied_soccer_spawn_3"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -4000 -420" angle 180 "targetname" "allied_soccer_spawn_4"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3900 -415" angle 180 "targetname" "allied_soccer_spawn_5"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3800 -410" angle 180 "targetname" "allied_soccer_spawn_6"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3700 -405" angle 180 "targetname" "allied_soccer_spawn_7"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3600 -400" angle 180 "targetname" "allied_soccer_spawn_8"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3500 -395" angle 180 "targetname" "allied_soccer_spawn_9"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3400 -390" angle 180 "targetname" "allied_soccer_spawn_10"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3300 -385" angle 180 "targetname" "allied_soccer_spawn_11"
+	local.allied_soccer_spawn = spawn info_player_allied origin "-4100 -3200 -380" angle 180 "targetname" "allied_soccer_spawn_12"
+
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -4300 -435" angle 0 "targetname" "axis_soccer_spawn_1"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -4200 -430" angle 0 "targetname" "axis_soccer_spawn_2"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -4100 -425" angle 0 "targetname" "axis_soccer_spawn_3"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -4000 -420" angle 0 "targetname" "axis_soccer_spawn_4"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3900 -415" angle 0 "targetname" "axis_soccer_spawn_5"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3800 -410" angle 0 "targetname" "axis_soccer_spawn_6"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3700 -405" angle 0 "targetname" "axis_soccer_spawn_7"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3600 -400" angle 0 "targetname" "axis_soccer_spawn_8"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3500 -395" angle 0 "targetname" "axis_soccer_spawn_9"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3400 -390" angle 0 "targetname" "axis_soccer_spawn_10"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3300 -385" angle 0 "targetname" "axis_soccer_spawn_11"
+	local.axis_soccer_spawn = spawn info_player_axis origin "-6400 -3200 -380" angle 0 "targetname" "axis_soccer_spawn_12"
+
+
+
+
+	local.alleid_goal = spawn func_beam origin ( -4000 -3900 -450 ) endpoint ( -4000 -3900 -270 )
+	local.alleid_goal shader "textures/barrel/blackbarrel"
+	local.alleid_goal maxoffset 0
+	local.alleid_goal color (1 1 1)
+	local.alleid_goal scale 5.0
+	local.alleid_goal activate
+	local.alleid_goal svflags "+broadcast"
+
+	local.alleid_goal_clip = spawn script_object
+	local.alleid_goal_clip.origin = ( -3990 -3900 -450 ) // corrdinates
+	local.alleid_goal_clip setsize ( -0 -10 -0 ) ( 100 0 1000 ) // (xyz)(xyz) from origin point
+	local.alleid_goal_clip solid
+	local.alleid_goal_clip svflags "+broadcast"
+
+
+	local.alleid_goal2 = spawn func_beam origin ( -4000 -3600 -450 ) endpoint ( -4000 -3600 -270 )
+	local.alleid_goal2 shader "textures/barrel/blackbarrel"
+	local.alleid_goal2 maxoffset 0
+	local.alleid_goal2 color (1 1 1)
+	local.alleid_goal2 scale 5.0
+	local.alleid_goal2 activate
+	local.alleid_goal2 svflags "+broadcast"
+
+	local.alleid_goal2_clip = spawn script_object
+	local.alleid_goal2_clip.origin = ( -3990 -3600 -450 ) // corrdinates
+	local.alleid_goal2_clip setsize ( -0 -0 -0 ) ( 100 10 1000 ) // (xyz)(xyz) from origin point
+	local.alleid_goal2_clip solid
+	local.alleid_goal2_clip svflags "+broadcast"
+
+
+	local.alleid_goal3 = spawn func_beam origin ( -4000 -3905 -270 ) endpoint ( -4000 -3595 -270 )
+	local.alleid_goal3 shader "textures/barrel/blackbarrel"
+	local.alleid_goal3 maxoffset 0
+	local.alleid_goal3 color (1 1 1)
+	local.alleid_goal3 scale 5.0
+	local.alleid_goal3 activate
+	local.alleid_goal3 svflags "+broadcast"
+
+	local.alleid_goal3_clip = spawn script_object
+	local.alleid_goal3_clip.origin = ( -3990 -3600 -270 ) // corrdinates
+	local.alleid_goal3_clip setsize ( -0 -300 -0 ) ( 100 0 1000 ) // (xyz)(xyz) from origin point
+	local.alleid_goal3_clip solid
+	local.alleid_goal3_clip svflags "+broadcast"
+
+
+	local.allied_goal4 = spawn func_beam origin ( -4000 -3750 -260 ) endpoint ( -4000 -3750 -160 )
+	local.allied_goal4 shader "textures/hud/allies.tga"
+	local.allied_goal4 maxoffset 0
+	local.allied_goal4 color (1 1 1)
+	local.allied_goal4 scale 50.0
+	local.allied_goal4 activate
+	local.allied_goal4 svflags "+broadcast"
+
+
+
+	local.axis_goal = spawn func_beam origin ( -6500 -3900 -450 ) endpoint ( -6500 -3900 -270 )
+	local.axis_goal shader "textures/barrel/blackbarrel"
+	local.axis_goal maxoffset 0
+	local.axis_goal color (1 1 1)
+	local.axis_goal scale 5.0
+	local.axis_goal activate
+	local.axis_goal svflags "+broadcast"
+
+	local.axis_goal_clip = spawn script_object
+	local.axis_goal_clip.origin = ( -6510 -3900 -450 ) // corrdinates
+	local.axis_goal_clip setsize ( -100 -10 -0 ) ( 0 0 1000 ) // (xyz)(xyz) from origin point
+	local.axis_goal_clip solid
+	local.axis_goal_clip svflags "+broadcast"
+
+
+
+	local.axis_goal2 = spawn func_beam origin ( -6500 -3600 -450 ) endpoint ( -6500 -3600 -270 )
+	local.axis_goal2 shader "textures/barrel/blackbarrel"
+	local.axis_goal2 maxoffset 0
+	local.axis_goal2 color (1 1 1)
+	local.axis_goal2 scale 5.0
+	local.axis_goal2 activate
+	local.axis_goal2 svflags "+broadcast"
+
+	local.axis_goal2_clip = spawn script_object
+	local.axis_goal2_clip.origin = ( -6510 -3600 -450 ) // corrdinates
+	local.axis_goal2_clip setsize ( -100 -0 -0 ) ( 0 10 1000 ) // (xyz)(xyz) from origin point
+	local.axis_goal2_clip solid
+	local.axis_goal2_clip svflags "+broadcast"
+
+
+
+	local.axis_goal3 = spawn func_beam origin ( -6500 -3905 -270 ) endpoint ( -6500 -3595 -270 )
+	local.axis_goal3 shader "textures/barrel/blackbarrel"
+	local.axis_goal3 maxoffset 0
+	local.axis_goal3 color (1 1 1)
+	local.axis_goal3 scale 5.0
+	local.axis_goal3 activate
+	local.axis_goal3 svflags "+broadcast"
+
+	local.axis_goal3_clip = spawn script_object
+	local.axis_goal3_clip.origin = ( -6510 -3600 -270 ) // corrdinates
+	local.axis_goal3_clip setsize ( -100 -300 -0 ) ( 0 0 1000 ) // (xyz)(xyz) from origin point
+	local.axis_goal3_clip solid
+	local.axis_goal3_clip svflags "+broadcast"
+
+
+
+	local.axis_goal4 = spawn func_beam origin ( -6500 -3750 -260 ) endpoint ( -6500 -3750 -160 )
+	local.axis_goal4 shader "textures/hud/axis.tga"
+	local.axis_goal4 maxoffset 0
+	local.axis_goal4 color (1 1 1)
+	local.axis_goal4 scale 50.0
+	local.axis_goal4 activate
+	local.axis_goal4 svflags "+broadcast"
+
+
+	/*#############################################################################
+	##############################################################################*/
+
+	//Real BeachSoccerField is 37 x 28 meters (1924 x 1456), current field is 48 x 29 meters (2500 x 1500)
+	local.beam = spawn func_beam origin ( -4000 -4500 -450 ) endpoint ( -6500 -4500 -450 )
+	local.beam maxoffset 0
+	local.beam color (1 1 1)
+	local.beam scale 4.0
+	local.beam activate
+	local.beam svflags "+broadcast"
+	//Vatten-clip
+	local.clip = spawn script_object
+	local.clip.origin = ( -3990 -4510 -450 ) // corrdinates
+	local.clip setsize ( -2520 -0 -0 ) ( 0 1 1000 ) // (xyz)(xyz) from origin point
+	local.clip solid
+	local.clip svflags "+broadcast"
+
+
+
+
+	local.beam2 = spawn func_beam origin ( -4000 -4505 -450 ) endpoint ( -4000 -2995 -370 )
+	local.beam2 maxoffset 0
+	local.beam2 color (1 1 1)
+	local.beam2 scale 4.0
+	local.beam2 activate
+	local.beam2 svflags "+broadcast"
+	//Till vanster om allies mal-clip
+	local.clip2 = spawn script_object
+	local.clip2.origin = ( -3990 -4510 -450 ) // corrdinates
+	local.clip2 setsize ( -0 -0 -0 ) ( 1 600 1000 ) // (xyz)(xyz) from origin point
+	local.clip2 solid
+	local.clip2 svflags "+broadcast"
+
+	//Till hoger om allies mal-clip
+	local.clip22 = spawn script_object
+	local.clip22.origin = ( -3990 -3590 -450 ) // corrdinates
+	local.clip22 setsize ( -0 -0 -0 ) ( 1 600 1000 ) // (xyz)(xyz) from origin point
+	local.clip22 solid
+	local.clip22 svflags "+broadcast"
+
+	//Baksida allies mal-clip
+	local.clip23 = spawn script_object
+	local.clip23.origin = ( -3880 -3890 -450 ) // corrdinates
+	local.clip23 setsize ( -0 -0 -0 ) ( 1 280 1000 ) // (xyz)(xyz) from origin point
+	local.clip23 solid
+	local.clip23 svflags "+broadcast"
+
+
+
+
+
+	// CenterLine (1 .8 0)yellow
+	local.centerline = spawn func_beam origin ( -5250 -4505 -450 ) endpoint ( -5250 -2995 -370 )
+	local.centerline maxoffset 0
+	local.centerline color (1 1 1)
+	local.centerline scale 2.0
+	local.centerline activate
+	local.centerline svflags "+broadcast"
+
+
+
+
+
+	local.beam3 = spawn func_beam origin ( -4000 -3000 -370 ) endpoint ( -6500 -3000 -370 )
+	local.beam3 maxoffset 0
+	local.beam3 color (1 1 1)
+	local.beam3 scale 4.0
+	local.beam3 activate
+	local.beam3 svflags "+broadcast"
+	//Langsidan mot land-clip
+	local.clip3 = spawn script_object
+	local.clip3.origin = ( -3990 -2990 -370 ) // corrdinates
+	local.clip3 setsize ( -2520 -0 -0 ) ( 0 1 1000 ) // (xyz)(xyz) from origin point
+	local.clip3 solid
+	local.clip3 svflags "+broadcast"
+
+
+
+
+	local.beam4 = spawn func_beam origin ( -6500 -4505 -450 ) endpoint ( -6500 -2995 -370 )
+	local.beam4 maxoffset 0
+	local.beam4 color (1 1 1)
+	local.beam4 scale 4.0
+	local.beam4 activate
+	local.beam4 svflags "+broadcast"
+	//Till hoger om axis mal-clip
+	local.clip4 = spawn script_object
+	local.clip4.origin = ( -6510 -4510 -450 ) // corrdinates
+	local.clip4 setsize ( -0 -0 -0 ) ( 1 600 1000 ) // (xyz)(xyz) from origin point
+	local.clip4 solid
+	local.clip4 svflags "+broadcast"
+
+	//Till vanster om axis mal-clip
+	local.clip5 = spawn script_object
+	local.clip5.origin = ( -6510 -3590 -450 ) // corrdinates
+	local.clip5 setsize ( -0 -0 -0 ) ( 1 600 1000 ) // (xyz)(xyz) from origin point
+	local.clip5 solid
+	local.clip5 svflags "+broadcast"
+	//Baksida axis mal-clip
+	local.clip6 = spawn script_object
+	local.clip6.origin = ( -6620 -3890 -450 ) // corrdinates
+	local.clip6 setsize ( -0 -0 -0 ) ( 1 280 1000 ) // (xyz)(xyz) from origin point
+	local.clip6 solid
+	local.clip6 svflags "+broadcast"
+
+	//register_gametypes
+	level.mef_gametypes["beachsoccer"] = global/libmef/gametypes/beachsoccer.scr::init_gametype
+	end
+
+	init_gametype:
+	self.gametypestring = "BeachSoccer"
+	self.basegametype = 4
+
+	waitthread global/libmef/gametypes.scr::add_roundbased_settings
+	thread beachsoccer_begin
+	end
+
+	beachsoccer_begin:
+
+	if (level.beachsoccer_already_running == 1)
+	{
+	end
+	}
+	level.beachsoccer_already_running = 1
+
+	level waittill prespawn
+
+	local.mapname = getcvar "mapname"
+	if (local.mapname != "obj/obj_team3")
+	{
+	println "*****************************"
+	println " "
+	println "Moh-BeachSoccer not supported in this map" 
+	println " "
+	println "*****************************"
+	end
+	}
+
+	level.allies_soccer_score = 0
+	level.axis_soccer_score = 0
+	//setcvar "weaponlimit" "bash"
+	//setcvar "weaponlimit" "silenced_pistol"
+	//setcvar "cg_3rdperson" "1"
+
+	level waittill spawn
+
+	thread sound
+	thread allied_goolie
+	thread axis_goolie
+	thread soccer_info
+
+	level.dmrespawning = 1
+	level.dmroundlimit = 5
+
+	//iprintlnbold_noloc ($world.farplane)
+	//iprintlnbold_noloc ($world.farplane_color)
+
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+	exec global/spawnblock_obj_team3.scr::block_default_tdm_Spawns
+
+	waitframe
+	waitframe
+	waitframe
+	thread start
+	thread soccer_setup_ball
+	thread soccer_setup_allied_goal
+	thread soccer_setup_axis_goal
+	thread wincheck
+
+
+	end
+
+	start:
+	wait 1
+	$ball loopsound soccer_whistle
+	wait 1
+//	thread soccer_take_weapons
+	wait .5
+	$ball stoploopsound
+	end
+
+	kick_ball:
+	if (level.ball_triggered == 1)
+	{
+	end
+	}
+	level.ball_triggered = 1
+
+
+	local.player = parm.other
+
+
+	if (local.player.dmteam == allies)
+	{
+	level.ball_last_touched_by = allies
+	}
+	if (local.player.dmteam == axis)
+	{
+	level.ball_last_touched_by = axis
+	}
+	//iprintlnbold_noloc ("Current ballowner " + level.ball_last_touched_by)
+
+
+//LongRangeKick
+	if ( (local.player.useheld == 1) && (local.player.fireheld != 1) )
+	{
+	$ball playsound snd_bh_flesh5
+	wait .1
+	$ball playsound steilhandgranate_snd_grenade_throw
+		$ball.velocity = local.player.forwardvector * 1200 + local.player.leftvector * 0 + local.player.upvector * 500
+	local.player iprint ("LongRangeKick")
+	}
+
+//MediumRangeKick
+	if ( (local.player.fireheld == 1) && (local.player.useheld == 1) )
+	{
+	$ball playsound snd_bh_flesh2
+	wait .1
+	$ball playsound steilhandgranate_snd_grenade_throw
+
+		$ball.velocity = local.player.forwardvector * 800 + local.player.leftvector * 0 + local.player.upvector * 400
+	local.player iprint ("MediumRangeKick")
+	}
+
+
+
+
+
+//ShortRangeKick
+	if ( (local.player.fireheld == 1) && (local.player.useheld != 1) )
+	{
+	$ball playsound snd_bh_flesh2
+	wait .1
+	$ball playsound steilhandgranate_snd_grenade_throw
+
+		$ball.velocity = local.player.forwardvector * 500 + local.player.leftvector * 0 + local.player.upvector * 300
+	local.player iprint ("ShortRangeKick")
+	}
+	if ( (local.player.useheld != 1) && (local.player.fireheld != 1) )
+	{
+	$ball playsound dog_fs
+
+	$ball playsound steilhandgranate_snd_grenade_throw
+
+	$ball.velocity = local.player.forwardvector * 400 + local.player.leftvector * 0 + local.player.upvector * 100
+	}
+	level.ball_triggered = 0
+
+	end
+
+
+
+
+	soccer_setup_ball:
+	local.ball = spawn script_model "model" "fx/dummy.tik" "targetname" "ball" scale 2.5 "spawnflags" "1"
+	local.ball.origin = ( -5250 -3750 -300 )
+	local.ball show
+	local.ball setsize ( -10 -10 -10 ) ( 10 10 10 )
+	local.ball physics_on
+
+	local.ball_projectile = spawn projectile "model" "projectiles/m2fgrenade_primary.tik" "targetname" "ball_projectile" glue $ball "spawnflags" "0" scale 0.05
+	local.ball_projectile glue $ball
+
+
+	local.ball_trigger = spawn trigger_multiple "targetname" "ball_trigger"
+	$ball_trigger glue $ball
+	local.ball_trigger setsize ( -25 -25 -25 ) ( 25 25 25 )
+	local.ball_trigger wait 0.05
+	$ball_trigger waittill trigger
+	local.ball_trigger setthread kick_ball
+	end
+
+
+	soccer_setup_allied_goal:
+	local.allied_goal_trigger = spawn trigger_multiple "targetname" "allied_goal_trigger" "spawnflags" "20"
+	local.allied_goal_trigger.origin = ( -3985 -3890 -450 ) //( -3985 -3920 -450 )
+	local.allied_goal_trigger setsize ( -0 -0 -0 ) ( 100 280 160 )
+	local.allied_goal_trigger wait 2
+	$allied_goal_trigger waittill trigger
+	$allied_goal_trigger nottriggerable
+	local.allied_goal_trigger setthread axis_scores
+	end
+
+
+
+	soccer_setup_axis_goal:
+	local.axis_goal_trigger = spawn trigger_multiple "targetname" "axis_goal_trigger" "spawnflags" "20"
+	local.axis_goal_trigger.origin = ( -6515 -3890 -450 )
+	local.axis_goal_trigger setsize ( -100 -0 -0 ) ( 0 280 160 )
+	local.axis_goal_trigger wait 2
+	$axis_goal_trigger waittill trigger
+	$axis_goal_trigger nottriggerable
+	local.axis_goal_trigger setthread allies_scores
+	end
+
+
+
+
+
+
+
+
+
+
+
+
+	axis_scores:
+	if (level.axis_score_triggered == 1)
+	{
+	end
+	}
+	level.axis_score_triggered = 1
+
+
+	$ball loopsound soccer_whistle
+	wait .5
+	$ball stoploopsound
+
+	level.axis_soccer_score ++
+	//iprintlnbold_noloc ("Axis score " + level.axis_soccer_score)
+	thread global/message_print.scr::message ("Axis scores, Gooooaaaaaal!" + "\n" + "Allies " + level.allies_soccer_score + "\n" + "Axis   " + level.axis_soccer_score)
+
+	wait 1
+$ball playsound ("den_victory_v0" + string(randomint(3) + 1))
+	wait 1
+
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+	if ( ($player[local.dude].dmteam == allies) || ($player[local.dude].dmteam == axis) )
+	{
+	$player[local.dude] respawn
+$player[local.dude].weaponchecked = "0"
+	}
+	wait .1
+	}
+
+
+	$ball.origin = ( -5250 -3750 -400 )
+	$allied_goal_trigger triggerable
+	level.axis_score_triggered = 0
+
+	$ball loopsound soccer_whistle
+	wait .3
+	$ball stoploopsound
+	end
+
+
+	allies_scores:
+	if (level.allies_score_triggered == 1)
+	{
+	end
+	}
+	level.allies_score_triggered = 1
+
+
+	$ball loopsound soccer_whistle
+	wait .5
+	$ball stoploopsound
+
+
+
+	level.allies_soccer_score ++
+	//iprintlnbold_noloc ("Allies score " + level.allies_soccer_score)
+	thread global/message_print.scr::message ("Allies scores, Gooooaaaaaal!" + "\n" + "Allies " + level.allies_soccer_score + "\n" + "Axis   " + level.axis_soccer_score)
+
+
+	wait 1
+$ball playsound ("dfr_victory_v0" + string(randomint(3) + 1))
+	wait 1
+
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+	if ( ($player[local.dude].dmteam == allies) || ($player[local.dude].dmteam == axis) )
+	{
+	$player[local.dude] respawn
+$player[local.dude].weaponchecked = "0"
+	}
+	wait .1
+	}
+
+	$ball.origin = ( -5250 -3750 -400 )
+	$axis_goal_trigger triggerable
+	level.allies_score_triggered = 0
+
+	$ball loopsound soccer_whistle
+	wait .3
+	$ball stoploopsound
+	end
+
+
+
+
+
+////////////////////////////////////////|
+// GunControl //////////////////////////|
+////////////////////////////////////////|
+/*	soccer_take_weapons:
+
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+		$player[local.dude].weaponchecked = "0"
+	}
+
+	while(1)
+	{
+	for(local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+		if ( ($player[local.dude].dmteam != "spectator") && (isalive $player[local.dude]) && ($player[local.dude].weaponchecked != "1") )
+		{
+		$player[local.dude] takeall
+//if ((getcvar(beachsoccergun) == "1")
+//{
+//		$player[local.dude] give models/weapons/silencedpistol.tik
+//}
+		$player[local.dude].weaponchecked = "1"
+		//$player[local.dude] iprint "weapon checked"
+		thread scan_player local.dude
+		}
+
+	}
+	wait 1
+	}
+	end
+
+
+
+	scan_player local.dude:
+	$player[local.dude].old_dmteam = $player[local.dude].dmteam
+	while ( (isalive $player[local.dude]) && ($player[local.dude].old_dmteam == $player[local.dude].dmteam) && ($player[local.dude].dmteam != "spectator") )
+	{
+	wait 1
+	}
+	$player[local.dude].weaponchecked = "0"
+	end
+
+*/
+
+
+
+	wincheck:
+	level.start_time = level.time
+	level.timer = level.time
+	level.timer = 300
+	while (level.dmroundlimit * 60.0 - level.time + level.start_time > 2)
+	{
+	//huddraw_align 22 left top
+	//huddraw_alpha 22 1.0
+	//huddraw_font 22 "handle-18"
+	//huddraw_color 22 0 0 0
+	//huddraw_rect 22 5 180 200 16
+	//huddraw_string 22 ("Time left " + level.timer)
+
+	huddraw_align 23 left top
+	huddraw_alpha 23 1.0
+	huddraw_font 23 "handle-18"
+	huddraw_color 23 0.0 0.5 1
+	huddraw_rect 23 5 195 200 16
+	huddraw_string 23 ("Allies " + level.allies_soccer_score)
+
+	huddraw_align 24 left top
+	huddraw_alpha 24 1.0
+	huddraw_font 24 "handle-18"
+	huddraw_color 24 0.9 0.1 0.1
+	huddraw_rect 24 5 210 200 16
+	huddraw_string 24 ("Axis " + level.axis_soccer_score)
+	level.timer --
+	wait 1
+	}
+
+	$ball playsound soccer_whistle
+	wait 2
+
+	if (level.allies_soccer_score < level.axis_soccer_score)
+	{
+	waitthread global/libmef/util.scr::do_teamwin axis
+	}
+	if (level.allies_soccer_score > level.axis_soccer_score)
+	{
+	waitthread global/libmef/util.scr::do_teamwin allies
+	}
+	if (level.allies_soccer_score == level.axis_soccer_score)
+	{
+	waitthread global/libmef/util.scr::do_teamwin draw
+	}
+	end
+
+
+
+
+////////////////////////////////////////|
+// Soccer info /////////////////////////|
+////////////////////////////////////////|
+	soccer_info:
+	while(1)
+	{	
+		locprint 100 70 ("Mohaa BeachSoccer-Mod [Beta 1.0] by Richard [www.Ric-hard.tk]")
+	wait 4
+		locprint 100 70 ("Approach the ball to push it forward.")
+	wait 4
+		locprint 100 70 ("Hold FIRE-key for soft kicks/passes.")
+	wait 4
+		locprint 100 70 ("Hold FIRE-key & USE-key for somewhat hard kicks/passes.")
+	wait 4
+		locprint 100 70 ("Hold USE-key for hard kicks/passes.")
+	wait 4
+
+		local.commentator_screwup = randomint (9)+1
+		switch (local.commentator_screwup)
+		{
+	case 1:
+	locprint 100 70 ("Woot, he strokes the ball like it was a part of his anatomy." + "\n" + "[Commentator screwup]")
+	break
+
+	case 2:
+	locprint 100 70 ("And with 4 minutes gone, the score is already 0-0." + "\n" + "[Commentator screwup]")
+	break
+
+	case 3:
+	locprint 100 70 ("Strangely, in slow motion replay, the ball seemed to hang in the air for even longer." + "\n" + "[Commentator screwup]")
+	break
+
+	case 4:
+	locprint 100 70 ("They've lost six matches without winning." + "\n" + "[Commentator screwup]")
+	break
+
+	case 5:
+	locprint 100 70 ("That's often the best place to beat a goalkeeper, isn't it, between the legs?" + "\n" + "[Commentator screwup]")
+	break
+
+	case 6:
+	locprint 100 70 ("In this sort of match, whoever scores the most goals wins." + "\n" + "[Commentator screwup]")
+	break
+
+	case 7:
+	locprint 100 70 ("Its the first time I see the Swedish team beat the Italian team, in Italy, against Italy." + "\n" + "[Commentator screwup]")
+	break
+
+	case 8:
+	locprint 100 70 ("I've got a gut feeling in my stomach " + "\n" + "[Commentator screwup]")
+	break
+
+	case 9:
+	locprint 100 70 ("Julian Dicks is everywhere, it's like they've got eleven Dicks on the field." + "\n" + "[Commentator screwup]")
+	break
+
+		}
+
+	wait 4
+	}
+	end
+
+
+
+
+
+////////////////////////////////////////|
+// Sounds //////////////////////////////|
+////////////////////////////////////////|
+	sound:
+	wait 10
+	if ( $player == NULL )
+	{
+	wait 5
+	thread sound
+	end
+	}
+local.master = spawn ScriptMaster
+local.master aliascache soccer_whistle sound/mechanics/Mec_Whistle_01.wav soundparms 1.0 0.0 1.0 0.0 1000 20000 auto loaded maps "m dm moh obj train"
+local.master aliascache dog_fs sound/characters/dog_footstep_1.wav soundparms 0.5 0.25 0.8 0.3 160 1600 auto loaded maps "m moh dm obj"
+
+	for (local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+	$player[local.dude].soundchecked = 1
+	wait 0.5
+	}
+	level.sounds_cached = 1
+	thread soundcheck
+	end
+
+	soundcheck:
+	wait 5
+	if ( $player == NULL )
+	{
+	wait 5
+	thread sound
+	end
+	}
+	for (local.dude=1;local.dude <= $player.size;local.dude++)
+	{
+		if ($player[local.dude].soundchecked != 1)
+		{
+		level.sounds_cached = 0
+		}
+	wait 0.5
+	}
+	if (level.sounds_cached == 0)
+	{
+	wait 5
+	thread sound
+	end
+	}
+	else
+	{
+	wait 5
+	thread soundcheck
+	}
+	end
+
+
+
+
+
+	allied_goolie:
+	spawn script_model model "items/pulse_explosive.tik" "targetname" "allied_goolie_parent" angle 180 "spawnflags" "1"
+	$allied_goolie_parent.origin = ( -4000 -3860 -425 )
+	$allied_goolie_parent hide
+
+
+	local.allied_goolie = spawn animate model "player/allied_SAS.tik" targetname "allied_goolie" angle 180 scale 1.3 "spawnflags" "1"
+	local.allied_goolie.origin = ( -4000 -3860 -425 )
+	$allied_goolie glue $allied_goolie_parent
+	$allied_goolie_parent time 1.3
+
+
+	thread allied_goolie_trigger
+	while (1)
+	{
+
+	$allied_goolie anim unarmed_stand_walk_right
+	$allied_goolie_parent moveto ( -4000 -3640 -415 )
+	$allied_goolie_parent waitmove
+
+	//$allied_goolie anim unarmed_stand_idle
+
+	$allied_goolie anim unarmed_stand_walk_left
+	$allied_goolie_parent moveto ( -4000 -3860 -425 )
+	$allied_goolie_parent waitmove
+
+	}
+	end
+
+	allied_goolie_trigger:
+	local.trigger = spawn trigger_multiple "spawnflags" "20"
+	local.trigger cnt 1
+	local.trigger targetname allied_goolie_trigger
+	local.trigger.origin = ( -4000 -3880 -425 )
+	local.trigger setsize ( -40 -40 -0 ) ( 40 40 140 )
+	local.trigger wait 2
+	$allied_goolie_trigger glue $allied_goolie_parent
+	$allied_goolie_trigger waittill trigger
+
+	$ball.velocity = ( -200 0 400 )
+
+	thread allied_goolie_trigger
+	end
+
+
+	axis_goolie:
+	spawn script_model model "items/pulse_explosive.tik" "targetname" "axis_goolie_parent" angle 0 "spawnflags" "1"
+	$axis_goolie_parent.origin = ( -6500 -3860 -425 )
+	$axis_goolie_parent hide
+
+
+	local.axis_goolie = spawn animate model "player/german_Worker.tik" targetname "axis_goolie" angle 0 scale 1.3 "spawnflags" "1"
+	local.axis_goolie.origin = ( -6500 -3860 -425 )
+	$axis_goolie glue $axis_goolie_parent
+	$axis_goolie_parent time 1.3
+
+
+	thread axis_goolie_trigger
+	while (1)
+	{
+
+	$axis_goolie anim unarmed_stand_walk_left
+	$axis_goolie_parent moveto ( -6500 -3640 -415 )
+	$axis_goolie_parent waitmove
+
+	//$axis_goolie anim unarmed_stand_idle
+
+	$axis_goolie anim unarmed_stand_walk_right
+	$axis_goolie_parent moveto ( -6500 -3860 -425 )
+	$axis_goolie_parent waitmove
+
+	}
+	end
+
+	axis_goolie_trigger:
+	local.trigger = spawn trigger_multiple "spawnflags" "20"
+	local.trigger cnt 1
+	local.trigger targetname axis_goolie_trigger
+	local.trigger.origin = ( -6500 -3880 -425 )
+	local.trigger setsize ( -40 -40 -0 ) ( 40 40 140 )
+	local.trigger wait 2
+	$axis_goolie_trigger glue $axis_goolie_parent
+	$axis_goolie_trigger waittill trigger
+
+	$ball.velocity = ( 200 0 400 )
+
+	thread axis_goolie_trigger
+	end
+
+
+
+
+

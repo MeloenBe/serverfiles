@@ -1,0 +1,62 @@
+// The_Church
+// ARCHITECTURE: De ViTo
+// SCRIPTING: De ViTo
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "The_Church"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" "By De ViTo"
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "dmloadingTheChurch"
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+	
+	exec global/exploder.scr
+		
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+      
+	//$world farplane 4000
+	//$world farplane_color (.333 .333 .329
+      //level.music = mp_gewitter_dm	
+      //exec global/dmprecache.scr mp_gewitter_dm
+      //exec global/shutter.scr
+      exec global/weather.scr
+      exec global/ambient.scr m3l3
+       
+
+ 
+	level waittill spawn
+
+	level.squadmaker_areaname = "in The Church"
+
+
+        end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-672.69 2933.13 190.13 88.95" "-424.88 579.99 14.13 -0.02" 
+end
+  
+//----------------------------------------------------------------------------------

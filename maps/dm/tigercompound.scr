@@ -1,0 +1,61 @@
+// tigercompound
+// Spearhead map by Bobzilla
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+level.music = "MP_Bazaar_DM"
+
+// set scoreboard messages
+setcvar "g_obj_alliedtext1" "tigercompound"
+setcvar "g_obj_alliedtext2" "By Bobzilla"
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "tigercompound"
+ 
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+//$world farplane 9000
+//$world farplane_color (.333 .333 .329)
+//$world farplane_cull 0
+//level.farplane = 9000
+//level.farplanecolor = (0.333 0.333 0.359)
+
+		
+	level waitTill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/tigercompound.scr
+	exec global/ambient.scr
+
+	
+	level waittill spawn
+	
+	level.squadmaker_areaname = "in Tigercompound"
+
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-1065.13 1006.67 3.13 175.02" "-3970.10 1511.43 -1.88 29.31" 
+end
+  
+//-----------------------------------------------------------------------------

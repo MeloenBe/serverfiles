@@ -1,0 +1,151 @@
+// V2Shelter
+// ARCHITECTURE: DarkDONAR
+// SCRIPTING: DarkDONAR
+
+// Extended Gametypes added by Mefy (mef123@geocities.com)
+
+main:
+
+setcvar "g_obj_alliedtext1" "V2 Shelter" 
+setcvar "g_obj_alliedtext2" "by DarkDONAR"
+setcvar "g_obj_alliedtext3" ""
+
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "V2Shelter"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in non-objective games
+		$v2_bomb remove
+		$v2_explode remove
+		$v2_bomb2 remove
+		$v2_explode2 remove
+	}
+
+        exec global/cardgame.scr
+	exec global/bomber.scr
+
+	$world farplane 5000 // Fog
+
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+	
+	level.script = maps/dm/flieger.scr
+	exec global/ambient.scr plane
+		
+	//***Ambient sounds
+	level.script = maps/obj/V2Shelter.scr
+	exec global/ambient.scr m3l2
+	
+	exec global/door_locked.scr::lock
+	thread global/exploder.scr::main
+	//thread global/barrel.scr::explosive_barrel
+//	thread elevator_preparation //Set the threads... 
+	level waittill spawn
+ 	level.flyplane = 1
+
+end
+
+
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "568 -1411 -163.88 180 Bridge Outpost" "-1709 -522 -371.88 -90 V2 Control Room" 
+end
+
+
+allies_win_bomb:
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+flyby:
+
+	//***random flyby of plane
+	wait 1.0
+	thread global/flieger.scr::bomb 4
+	thread global/flieger.scr::bomb 5
+	thread global/flieger.scr::bomb 6
+	thread global/flieger.scr::bomb 7
+	wait (randomint(180) + 60)
+	
+goto flyby
+
+//Display objectives
+//objectives_setup:
+//
+//	waitthread global/objectives.scr::blank_objectives
+//	waitthread global/objectives.scr::add_objectives 1 2 "Destroy the V2 rocket and the Launch Control Room" //$v2_bomb.origin
+//	wait 2
+//	waitthread global/objectives.scr::current_objectives 1
+
+//end
+
+
+objectivethread:
+	setcvar "g_obj_alliedtext1" "- Destroy the Control" 
+	setcvar "g_obj_alliedtext2" "Room"
+	setcvar "g_obj_alliedtext3" "- Destroy V2 Rocket"
+
+	setcvar "g_obj_axistext1" "- Defend the Control"
+	setcvar "g_obj_axistext2" "   Room and the V2"
+	setcvar "g_obj_axistext3" ""
+
+	level waittill prespawn
+	
+	level waittill spawn
+	
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2
+	level.bomb_damage = 200
+	level.bomb_explosion_radius = 1000
+
+	// set the parameters for round based match
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+		
+		$v2_explode thread global/libmef/bomb.scr::bomb_thinker
+		$v2_explode2 thread global/libmef/bomb.scr::bomb_thinker
+		
+		thread allies_win_bomb
+		$v2_explode thread axis_win_timer
+		
+//		thread objectives_setup
+end

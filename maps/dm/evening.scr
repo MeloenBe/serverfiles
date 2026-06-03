@@ -1,0 +1,98 @@
+
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+
+setcvar "g_obj_alliedtext1" ">> Evening <<"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/evening.tga"
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+		// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waittill prespawn
+level.script = maps/dm/evening.scr
+
+
+
+exec global/door_locked.scr
+exec global/minefield.scr::minefield_setup
+
+thread chimneysetup
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Evening"
+end
+
+
+//FUMO------------------------------------------------------
+chimneysetup:
+
+for (local.i = 1 ; local.i <= $chimney.size ; local.i ++)
+{
+	println "chimney spawned" local.i
+
+	if ($chimney[local.i].mdl)
+		local.model = $chimney[local.i].mdl
+	else
+		local.model = "emitters/firesmoke.tik"
+
+	if ($chimney[local.i].frequency)
+	{
+		local.f = ($chimney[local.i].frequency)
+	}
+	else
+	{
+		local.f = 20
+	}
+	
+	//prinTln "local.f =============" local.f
+	$chimney[local.i] thread chimneysmoke local.model local.f
+}
+end
+
+
+chimneysmoke local.model local.f:
+
+while (1)
+{
+	//iprintlnbold local.f
+	//iprintlnbold (randomint(local.f) + 5)
+	wait (randomint(local.f) + 5)
+	//iprintlnbold local.f
+	//iprintlnbold (randomint(local.f) + 5)
+	local.chim = spawn script_model
+	local.chim model local.model
+	local.chim.angle = -1
+	local.chim.scale = local.self.scale
+	local.chim.origin = local.self.origin 
+	
+	wait (randomint(local.f) + 5)
+	local.chim remove
+	wait .3
+}
+end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "3081.17 -2621.13 870.13 -89.30" "-2692.39 -3313.87 917.13 89.21" 
+end
+    
+//FIM DO FUMO------------------------------------------
+
+//------------------------------------------------------------------------------------

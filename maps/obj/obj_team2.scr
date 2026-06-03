@@ -1,0 +1,331 @@
+// V2 FACILITY
+// ARCHITECTURE: POWZER
+// SCRIPTING: POWZER
+
+// **********************************************************************
+// Extended-Gametype Mapscript Version 1.2.2 (05-14-05)
+// By Mark Follett (Mefy)
+// email: mef123@geocities.com
+// web: www.planetmedalofhonor.com/mefy
+// You are free to modify and redistribute as long as you keep these
+// credits.
+// **********************************************************************
+
+main:
+	setcvar "g_obj_alliedtext1" "V2 Rocket Facility"
+	setcvar "g_obj_alliedtext2" ""
+	setcvar "g_obj_alliedtext3" ""
+	setcvar "g_obj_axistext1" ""
+	setcvar "g_obj_axistext2" ""
+	setcvar "g_obj_axistext3" ""
+
+	setcvar "g_scoreboardpic" "objdm2"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+
+		case "obj":
+		case "ftobj":
+			thread objectivethread
+			break
+	}
+
+	if (level.mef_gametype != "obj" && level.mef_gametype != "ftobj")
+	{
+		// remove the bombs in a non-objective game
+		$v2_bomb remove
+		$v2_explode remove
+		$ctrlroom_bomb remove
+		$ctrlroom_explode remove
+	}
+
+	level waittill prespawn
+
+	//*** Precache Dm Stuff
+	exec global/DMprecache.scr
+	
+	//***Flyby Planes
+	exec global/bomber.scr
+	//thread flyby
+		
+	//***Ambient sounds
+	level.script = maps/obj/obj_team2.scr
+	exec global/ambient.scr obj_team2
+	
+	exec global/door_locked.scr::lock
+	thread global/exploder.scr::main
+	//thread global/barrel.scr::explosive_barrel
+
+	level waittill spawn
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		thread xmas/xmas.scr::xmas_tree ( 2300 1276 -740 ) ( 0 0 0 ) xmas/xmas_options.txt default
+	}
+	thread mapfix_v2
+
+//////////////////////////
+//	DOORBLOCK	//
+//////////////////////////
+
+	//Door array format:
+	//	( origin x y z ) angle
+	local.doorArray = makeArray
+		( 400 760 -772 ) 270
+		( 1168 814 -448 ) 0
+		( 1198 2320 0 ) 90
+		( 2634 2480 0 ) 270
+		( 1754 2576 0 ) 270
+		( 1520 1526 -448 ) 180
+		( -664 1414 -448 ) 0
+		( 1520 2470 -448 ) 0
+		( -432 2046 -448 ) 0
+		( -566 2128 -448 ) 90
+		( -664 950 -448 ) 0
+		( 1226 2336 -448 ) 90
+		( -330 448 -448 ) 90
+		( 1214 1696 -480 ) 90
+		( 1456 1946 0 ) 0
+		( 1616 826 0 ) 0
+		( 1616 826 -448 ) 0
+		( 2784 2602 0 ) 0
+		( 2144 2814 0 ) 180
+		( 3136 2266 -448 ) 180
+		( 2464 2814 0) 180
+		( 1878 2880 0 ) 270
+		( 1248 1302 -216 ) 0
+	endArray
+	
+	//exec 
+	
+	for(local.i = 1; local.i < local.doorArray.size; local.i++) 
+	{
+		local.doorFixes[local.i] = spawn trigger_multiple
+		local.doorFixes[local.i].origin = local.doorArray[local.i][1]
+		local.doorFixes[local.i] setsize ( -20 -20 -0 ) ( 20 20 0 )
+		local.doorFixes[local.i] setthread global/doorblock/doorblock.scr::doorBlock
+		
+		local.doorFixes[local.i] wait 1
+	}
+
+
+	if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+	{
+		$world commanddelay 0 farclipoverride -1
+	}
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+
+	thread flyby	
+end
+
+
+setup_bases:
+	// remove the v2 rocket
+	$t17 remove
+
+	local.v2coll[0] = NIL
+	local.exploders = $exploder
+	for (local.i = 1; local.i < (local.exploders.size + 1); local.i++)
+	{
+		local.exploder = local.exploders[local.i]
+		if (local.exploder.set == 1)
+		{
+			local.v2coll[local.v2coll.size] = local.exploder
+		}
+	}
+
+	if (local.v2coll.size > 0)
+	{
+		local.v2coll remove
+	}
+
+	// remove the control room radio
+	local.exploders = $exploder
+	for (local.i = 1; local.i < (local.exploders.size + 1); local.i++)
+	{
+		local.exploder = local.exploders[local.i]
+		if (local.exploder.classname == "Animate" && local.exploder.origin == ( 2304.00 2700.00 50.00 ))
+		{
+			local.radio = local.exploder
+			break
+		}
+	}
+
+	if (local.radio != NIL)
+	{
+		local.radio remove
+	}
+
+/*
+	waitthread global/libmef/bases.scr::addbase axis "2300.34 1276.44 -740.48 -180 V2 Rocket" v2rocket
+	waitthread global/libmef/bases.scr::addbase axis "2304 2690 50 -90 Control Room" radio
+	waitthread global/libmef/bases.scr::addbase allies "-386 232 -447.88 90 Right Corridor" tntcrate
+	waitthread global/libmef/bases.scr::addbase allies "-598 1848 -397.88 0 Left Corridor" radiostation
+
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		waitthread global/libmef/bases.scr::addbasepair "169 250 -319.88 -30 Vent Room Cable Spool" "187 2005 -402.88 180 Garage Ammo Crate" cablespool indycrate
+		waitthread global/libmef/bases.scr::addbasepair "187 2005 -402.88 180 Garage Ammo Crate" "169 250 -319.88 -30 Vent Room Cable Spool" indycrate cablespool
+	}
+*/
+	// only voodoodolls
+	waitthread global/libmef/bases.scr::addbase axis "2212 1276 -764 -180 V2 Rocket" voodoo
+	waitthread global/libmef/bases.scr::addbase axis "2304 2650 0 -90 Control Room" voodoo
+	waitthread global/libmef/bases.scr::addbase allies "-386 232 -447.88 90 Right Corridor" voodoo
+	waitthread global/libmef/bases.scr::addbase allies "-598 1848 -397.88 0 Left Corridor" voodoo
+
+	if (level.mef_gametype == "ctf" || level.mef_gametype == "ftctf")
+	{
+		waitthread global/libmef/bases.scr::addbasepair "169 250 -319.88 -30 Vent Room Cable Spool" "187 2005 -402.88 180 Garage Ammo Crate" voodoo
+		waitthread global/libmef/bases.scr::addbasepair "187 2005 -402.88 180 Garage Ammo Crate" "169 250 -319.88 -30 Vent Room Cable Spool" voodoo
+	}
+end
+
+
+objectivethread:
+
+setcvar "g_obj_alliedtext1" "- Destroy the Control" 
+setcvar "g_obj_alliedtext2" "Room"
+setcvar "g_obj_alliedtext3" "- Destroy V2 Rocket"
+
+setcvar "g_obj_axistext1" "- Defend the Control"
+setcvar "g_obj_axistext2" "   Room and the V2"
+setcvar "g_obj_axistext3" ""
+
+	level waittill prespawn
+
+	level waittill spawn
+
+	level.defusing_team = "axis"
+	level.planting_team = "allies"
+	level.targets_to_destroy = 2
+	level.bomb_damage = 200
+	level.bomb_explosion_radius = 2048
+
+	// set the parameters for round based match
+	if (level.mef_gametype != "ftobj")
+	{
+		level.dmrespawning = 0 // 1 or 0
+	}
+	level.dmroundlimit = 5 // round time limit in minutes
+	level.clockside = axis // set to axis, allies, kills, or draw
+
+	waitthread global/libmef/util.scr::waittill_roundstart
+	
+		$v2_explode thread global/libmef/bomb.scr::bomb_thinker
+		$ctrlroom_explode thread global/libmef/bomb.scr::bomb_thinker
+		
+		thread allies_win_bomb
+		$v2_explode thread axis_win_timer
+		
+//		thread objectives_setup
+end
+
+
+allies_win_bomb:
+
+	while(level.targets_destroyed < level.targets_to_destroy)
+		waitframe
+
+	waitthread global/libmef/util.scr::do_teamwin allies
+end
+
+//*** --------------------------------------------
+//*** "Axis Victory"
+//*** --------------------------------------------
+
+axis_win_timer:
+
+	level waittill axiswin
+
+end
+
+flyby:
+
+	//***random flyby of plane
+	wait 1.0
+	thread global/bomber.scr::bomb 4
+	thread global/bomber.scr::bomb 5
+	thread global/bomber.scr::bomb 6
+	thread global/bomber.scr::bomb 7
+	wait (randomint(180) + 60)
+	
+goto flyby
+
+//Display objectives
+//objectives_setup:
+//
+//	waitthread global/objectives.scr::blank_objectives
+//	waitthread global/objectives.scr::add_objectives 1 2 "Destroy the V2 rocket and the Launch Control Room" //$v2_bomb.origin
+//	wait 2
+//	waitthread global/objectives.scr::current_objectives 1
+
+//end
+
+
+
+mapfix_v2:
+	
+//V2 mapfix Steini
+//kontrolltuerbuger
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 2495 2885 35 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 2555 2885 35 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 2615 2885 35 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 2655 2885 35 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 2735 2885 35 )
+	local.crate1.angles = ( 0 0 0 )
+        local.crate1 hide
+//Nadefix
+local.crate1 = spawn script_model
+	local.crate1 model "items/bangalore.tik"
+	local.crate1.origin = ( 520 1930 15 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+//lkwkiste
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 55 2035 -448 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+//kisteleiter
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 2750 655 -488 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+
+//Kistesniperecke
+local.crate1 = spawn script_model
+	local.crate1 model "static/indycrate.tik"
+	local.crate1.origin = ( 1765 845 -410 )
+	local.crate1.angles = ( 0 0 0 )
+local.crate1 hide
+
+
+end
+
+

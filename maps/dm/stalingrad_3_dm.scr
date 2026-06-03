@@ -1,0 +1,257 @@
+// STALINGRAD 3 DM - Freeze Tag Compatible
+// ORIGINAL: Richard (www.ric-hard.tk)
+// Freeze Tag conversion by RaMsOc2
+// Based on Mefy ExtGametype system (ft, ftctf, ftdem, rbm)
+
+main:
+
+// --------------------------------------------------
+// Scoreboard messages
+// --------------------------------------------------
+setcvar "g_obj_alliedtext1" "Stalingrad 3"
+setcvar "g_obj_alliedtext2" "By Richard"
+setcvar "g_obj_alliedtext3" "WWW.RIC-HARD.TK"
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "stalingrad_3_dm"
+
+// --------------------------------------------------
+// Freeze Tag compatibility
+// --------------------------------------------------
+switch (waitthread global/libmef/util.scr::get_gametype)
+{
+	case "ctf":
+	case "ftctf":
+	case "dem":
+	case "ftdem":
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+		waitthread setup_bases
+		break
+
+	case "ft":
+	case "rbm":
+		waitthread global/libmef/spawn.scr::spawnblock_begin
+		break
+}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+// --------------------------------------------------
+// Precache / Initialization
+// --------------------------------------------------
+level waitTill prespawn
+
+// Load shared DM assets
+exec global/DMprecache.scr
+exec global/door_locked.scr lock
+level.script = maps/dm/stalingrad_3_dm.scr
+exec global/ambient.scr mohdm6
+
+// Hide inactive entities (original map setup)
+$lv2 hide
+$lv3 hide
+$lv4 hide
+$lv5 hide
+
+// --------------------------------------------------
+// Post-spawn logic
+// --------------------------------------------------
+level waittill spawn
+
+	level.squadmaker_areaname = "in Stalingrad 3"
+
+// Execute map-specific mechanics
+exec global/mess_stalingrad_3_dm.scr
+thread elevator_preparation
+thread liftvent_thread
+
+// Optional compatibility for Spearhead/Breakthrough
+if (level.mef_baseversion == "sh" || level.mef_baseversion == "bt")
+{
+	$world commanddelay 0 farclipoverride -1
+}
+
+// --------------------------------------------------
+// Elevator mechanics (unchanged)
+// --------------------------------------------------
+liftvent_thread:
+	$liftventtrigger waittill trigger
+	$lv1 remove
+	local.dude1 = parm.other
+	wait .1
+	$lv2 solid
+	$lv2 show
+	$lv3 solid
+	$lv3 show
+	$lv4 solid
+	$lv4 show
+	$lv5 solid
+	$lv5 show
+	$lv2 playsound elevator_gate
+end
+
+// --------------------------------------------------
+// Radio sound
+// --------------------------------------------------
+radio_trigger:
+	$radiotrigger playsound snd_river
+end
+
+// --------------------------------------------------
+// Elevator setup and logic
+// --------------------------------------------------
+elevator_preparation:
+	$lift_inswitch bind $lift_cab
+	$lift_trigger bind $lift_cab
+	$lift_inswitch anim off
+	$upper_lift_trigger nottriggerable
+	$lower_lift_trigger nottriggerable
+	$lift_trigger nottriggerable
+	$lower_lift_door_right openportal
+	$lower_lift_door_right playsound elevator_gate
+	$lower_lift_door_right moveBackward 56
+	$lower_lift_door_left moveForward 56
+	$lower_lift_door_right move
+	$lower_lift_door_left waitmove
+	level.elepos = 0 // 0=down  1=up  -1=moving
+	thread activate_lift_sensors
+end
+
+activate_lift_sensors:
+	thread ride_switch_sensor
+	thread lower_call_sensor
+	thread upper_call_sensor
+end
+
+ride_switch_sensor:
+	$lift_trigger triggerable
+	while (true) {
+		$lift_trigger waittill trigger
+		if (level.elepos == 1) {
+			waitthread lift_move_down parm.other
+		} else {
+			if (level.elepos == 0) {
+				waitthread lift_move_up parm.other
+			} else {
+				parm.other iprintlnbold_noloc "Elevator is busy" 0
+			}
+		}
+		wait 1
+	}
+end
+
+lower_call_sensor:
+	$lower_lift_trigger triggerable
+	while (true) {
+		$lower_lift_trigger waittill trigger
+		if (level.elepos == 1) {
+			thread lift_move_down parm.other
+		} else {
+			if (level.elepos == 0) {
+				parm.other iprintlnbold_noloc "Elevator is here" 0
+			} else {
+				parm.other iprintlnbold_noloc "Elevator is busy" 0
+			}
+		}
+		wait 1
+	}
+end
+
+upper_call_sensor:
+	$upper_lift_trigger triggerable
+	while (true) {
+		$upper_lift_trigger waittill trigger
+		if (level.elepos == 0) {
+			thread lift_move_up parm.other
+		} else {
+			if (level.elepos == 1) {
+				parm.other iprintlnbold_noloc "Elevator is here" 0
+			} else {
+				parm.other iprintlnbold_noloc "Elevator is busy" 0
+			}
+		}
+		wait 1
+	}
+end
+
+// --------------------------------------------------
+// Elevator motion routines
+// --------------------------------------------------
+lift_move_up local.user:
+	level.elepos = -1
+	waitthread activate_all_switches
+	$lower_lift_door_right playsound elevator_gate
+	$lower_lift_door_right moveForward 56
+	$lower_lift_door_left moveBackward 56
+	$lower_lift_door_right move
+	$lower_lift_door_left waitmove
+	$lower_lift_door_right closeportal
+	wait 1
+	$lift_cab time 5
+	$lift_cab playsound elevator_start
+	$lift_cab moveto $waypoint_up
+	$lift_cab playsound elevator_run
+	$lift_cab waitmove
+	$lift_cab playsound elevator_stop
+	waitthread deactivate_all_switches
+	wait 1
+	$upper_lift_door_right openportal
+	$upper_lift_door_right playsound elevator_gate
+	$upper_lift_door_right moveBackward 56
+	$upper_lift_door_left moveForward 56
+	$upper_lift_door_right move
+	$upper_lift_door_left waitmove
+	level.elepos = 1
+end
+
+lift_move_down local.user:
+	level.elepos = -1
+	waitthread activate_all_switches
+	$upper_lift_door_right playsound elevator_gate
+	$upper_lift_door_right moveForward 56
+	$upper_lift_door_left moveBackward 56
+	$upper_lift_door_right move
+	$upper_lift_door_left waitmove
+	$upper_lift_door_right closeportal
+	wait 1
+	$lift_cab time 5
+	$lift_cab playsound elevator_start
+	$lift_cab moveto $waypoint_down
+	$lift_cab playsound elevator_run
+	$lift_cab waitmove
+	$lift_cab playsound elevator_stop
+	waitthread deactivate_all_switches
+	wait 1
+	$lower_lift_door_right openportal
+	$lower_lift_door_right playsound elevator_gate
+	$lower_lift_door_right moveBackward 56
+	$lower_lift_door_right move
+	$lower_lift_door_left moveForward 56
+	$lower_lift_door_left waitmove
+	level.elepos = 0
+end
+
+// --------------------------------------------------
+// Switch logic
+// --------------------------------------------------
+activate_all_switches:
+	$lift_inswitch playsound alarm_switch
+	$lift_inswitch anim turn
+	$lift_switchup playsound alarm_switch
+	$lift_switchup anim turn
+	$lift_switchdown playsound alarm_switch
+	$lift_switchdown anim turn
+	wait 1
+	$lift_inswitch anim on
+	$lift_switchup anim on
+	$lift_switchdown anim on
+end
+
+deactivate_all_switches:
+	$lift_inswitch anim off
+	$lift_switchup anim off
+	$lift_switchdown anim off
+end

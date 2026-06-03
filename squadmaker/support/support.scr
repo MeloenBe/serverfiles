@@ -1,0 +1,533 @@
+// support gun support
+// mg42 and .30cal
+// by jv_map
+
+// call this AFTER level waittill SPAWN
+main:
+	
+	if(level.sprt_running)
+	{
+		end
+	}
+	if(getcvar("squad") != "1" && getcvar("g_gametype") != 2)
+	{
+		end
+	}
+	level.sprt_running = 1
+	
+	level.sprt_path = "squadmaker/support/"
+	level.sprt_config_basepath = "squadmaker/supportgun_config/"
+	
+	level.sprt_main = level.sprt_path + "support.scr"
+	
+	level.sprt_viewkick_falloff 	= 0.2 // per frame
+	
+	level.sprt_temperature_falloff 				= 0.01 // per frame not fired
+	level.sprt_max_initiate_fire_temperature 	= 0.6
+	level.sprt_max_temperature					= 1.0
+	
+	level.sprt_viewkick_lean  = (0.0 1.0 -1.0)
+	level.sprt_viewkick_stand = ( -0.5 0.0 0.0)
+	
+	level.sprt_viewkick_movemult[standing] = 1.0
+	level.sprt_viewkick_movemult[walking]  = 1.3 // only for crouchwalk :/
+	level.sprt_viewkick_movemult[running]  = 1.7
+	level.sprt_viewkick_movemult[falling]  = 2.3
+	
+	level.sprt_baseweap = "models/weapons/bar.tik"
+	level.sprt_baseweaptype = "mg" // MUST be weapontype of level.sprt_baseweap
+	level.sprt_baseweapname = "BAR" // MUST be the name of the level.sprt_baseweap
+	
+	level.sprt_cvar_prefix = "support_"
+	level.sprt_cvar_droppable_respawning 	= level.sprt_cvar_prefix + "droppable_dm"
+	level.sprt_cvar_droppable_nonrespawning	= level.sprt_cvar_prefix + "droppable_obj"
+	level.sprt_cvar_showammobelt			= level.sprt_cvar_prefix + "showammobelt"
+	level.sprt_cvar_config					= level.sprt_cvar_prefix + "config"
+	
+	level.sprt_cvar_str_on 	= "1"
+	level.sprt_cvar_str_off = "0"
+	level.sprt_cvar_config_default = "default"
+	
+	level.sprt_droppable_respawning 	= int(waitthread cvarconfig level.sprt_cvar_droppable_respawning level.sprt_cvar_str_off)
+	level.sprt_droppable_nonrespawning 	= int(waitthread cvarconfig level.sprt_cvar_droppable_nonrespawning level.sprt_cvar_str_on)
+	level.sprt_showammobelt 			= bool(waitthread cvarconfig level.sprt_cvar_showammobelt level.sprt_cvar_str_on)
+	local.config 						= waitthread cvarconfig level.sprt_cvar_config level.sprt_cvar_config_default
+	
+	waitthread consoleprint ("[SUPPORT]: Using configuration: " + local.config)
+	
+	level.sprt_config_path = level.sprt_config_basepath + local.config + "/"
+	level.sprt_config_path_default = level.sprt_config_basepath + level.sprt_cvar_config_default + "/"
+	
+	level.sprt_properties[allies] 	= spawn listener
+	level.sprt_properties[axis] 	= spawn listener
+	local.ok = 				level.sprt_properties[allies] 	waitexec (level.sprt_config_path + "gun_allied.scr")
+	local.ok = local.ok && 	level.sprt_properties[axis] 	waitexec (level.sprt_config_path + "gun_axis.scr")
+	
+	if(!local.ok && local.config != level.sprt_cvar_config_default)
+	{
+		waitthread consoleprint ("[SUPPORT]: Failed to load config '" + local.config + "', falling back to " + level.sprt_cvar_config_default)
+		
+		// set config back to default
+		setcvar level.sprt_cvar_config level.sprt_cvar_config_default
+		
+		level.sprt_properties[allies]	remove
+		level.sprt_properties[axis]		remove
+		level.sprt_properties[allies] 	= spawn listener
+		level.sprt_properties[axis] 	= spawn listener
+		
+		local.ok = 				level.sprt_properties[allies] 	waitexec (level.sprt_config_path_default + "gun_allied.scr")
+		local.ok = local.ok && 	level.sprt_properties[axis] 	waitexec (level.sprt_config_path_default + "gun_axis.scr")
+	}
+	
+	if(!local.ok)
+	{
+		level.sprt_init_failure = 1
+		waitthread consoleprint ("[SUPPORT]: Failed to load default config files in " + level.sprt_config_path_default + ". Can't spawn support gunners.")
+		end
+	}
+	
+	thread squadmaker/sqdmksupport_shared.scr::enforcestatefile "squadmaker/sqdmksupport"
+end
+
+// set default value for cvar
+cvarconfig local.cvar local.df:
+	if(getcvar local.cvar == "")
+	{
+		setcvar local.cvar local.df
+	}
+end (getcvar local.cvar)
+
+// call this BEFORE level waittill PRESPAWN
+soundcache:
+
+	if(!level.master)
+	{
+		level.master = spawn ScriptMaster
+	}
+
+	level.master aliascache m1919_snd_fire sound/weapons/fire/50CalFire1.wav soundparms 1.05 0.2 0.95 0.1 800 4000 weapon loaded maps (getcvar mapname)
+
+end
+
+// self is player that should be turned 
+// into a support gunner
+// only gives the support gun, doesn't take anything
+make_supporter local.team local.start_temperature:
+
+	if(!level.sprt_running)
+	{
+		waitthread main
+	}
+	
+	if(level.sprt_init_failure)
+	{
+		self iprint ("Ops! There's an error somewhere, can't give you a support gun.")
+		
+		if(getcvar g_gametype != "0")
+		{
+			self iprint ("I hope you're happy with an mg instead.")
+			if(self.dmteam == allies)
+			{
+				self give weapons/bar.tik
+			}
+			else
+			{
+				self give weapons/mp44.tik
+			}
+			self useweaponclass mg
+		}
+		
+		waitthread consoleprint ("[SUPPORT]: Support scripts didn't load properly. Can't make a support gunner.")
+		end
+	}
+	
+	if(!local.start_temperature)
+	{
+		local.start_temperature = 0.0
+	}
+
+	local.maxtime = 1.0
+
+	// give him the gun
+	self give level.sprt_baseweap
+	self useweaponclass level.sprt_baseweaptype
+
+	local.time_to_die = level.time + local.maxtime
+
+	while(level.time < local.time_to_die && (!local.gun || local.gun.model != level.sprt_baseweap))
+	{	
+		self useweaponclass level.sprt_baseweaptype
+		waitframe
+		if(!isAlive self || (getcvar g_gametype != "0" && self.dmteam != local.team))
+		{
+			// might drop the baseweap.. but shouldn't be too problematic though
+			end
+		}
+		
+		local.gun = waitthread grabweap
+	}
+	
+	if(!local.gun)
+	{
+		// probs dead or something
+		end
+	}
+	
+	local.gun.baseteam = local.team
+	local.gun waitthread set_properties
+	
+	// make the showgun
+	// this one we'll actually see :)
+	// doesn't have to be a weapon as it's 
+	// only for keeping up appearances
+	local.showgun = spawn Animate
+	local.showgun.parentgun = local.gun
+	local.showgun waitthread showgun
+	
+	// child reference
+	local.gun.showgun = local.showgun
+	
+	local.gun.legitimate_owner 	= self
+	local.gun.sprt_weaponowner 	= self
+	
+	local.gun.sprt_overheat_flag = 0
+	
+	local.gun thread dropper
+	local.gun thread fuse
+	local.gun thread temperature local.start_temperature
+	
+	if(level.sqdmk_running && getcvar g_gametype != "0" && level.sprt_showammobelt)
+	{
+		thread ammobelt
+	}
+end
+
+// show an ammobelt over the player's shoulders
+// this requires squadmaker
+ammobelt:
+
+	if(self.sprt_has_ammo_belt)
+	{
+		// nvm
+		end
+	}
+
+	self.sprt_has_ammo_belt = 1
+
+	local.belt = spawn Animate model gear/heer/grenadierload.tik
+	local.belt attach self "Bip01 Spine2" 1 ( -70 1 0)
+	local.belt surface ammobox "+nodraw"
+	local.belt angles (0 90 90)
+	
+	while(isAlive self && !self.sqdmk_respawn)
+	{
+		waitframe
+	}
+	
+	if(local.belt)
+	{
+		local.belt remove
+	}
+	
+	if(self)
+	{
+		self.sprt_has_ammo_belt = 0
+	}
+
+end
+
+// handles firing of the weapon
+fuse:
+	
+	self.sprt_last_trigger_time = 0.0
+	
+	while(self)
+	{
+		if(level.time - self.sprt_last_trigger_time <= self.sprt_property_set.firedelay)
+		{
+			self.showgun anim fire
+			
+			if(self.sprt_property_set.firing_sound)
+			{
+				self.showgun playsound self.sprt_property_set.firing_sound
+			}
+			
+			waitframe
+			if(self)
+			{
+				self.showgun anim idle	
+			}
+		}
+		waitframe
+	}
+	
+end
+
+// handles dropping of the weapon
+dropper:
+
+	if(getcvar g_gametype == "0")
+	{
+		// can't drop weapons in sp, anyway
+		end
+	}
+
+	local.can_be_dropped = (level.sprt_droppable_respawning && level.dmrespawning)^(level.sprt_droppable_nonrespawning && !level.dmrespawning)
+
+	if(!local.can_be_dropped)
+	{
+		// other players cannot receive it (pick it up)
+		self nottriggerable
+	}
+
+	while(self)
+	{
+		local.wasdropped = local.isdropped
+		local.isdropped = self.angles[2] == 90.0 || self.velocity != (0 0 0)
+		
+		if(local.isdropped && !local.wasdropped)
+		{
+			self.sprt_weaponowner = NULL
+			if(!local.can_be_dropped)
+			{
+				// can't be dropped
+				local.o = self.legitimate_owner
+				local.bt = self.baseteam
+				if(isAlive local.o)
+				{
+					local.dt = local.o.dmteam
+					wait 1.0
+					if(isAlive local.o && local.o.dmteam == local.dt)
+					{
+						// could sneakily have picked up another primary weapon
+						local.o waitthread takeallprimaryweapons
+						local.o useweaponclass mg
+						
+						local.o thread make_supporter local.bt self.sprt_temperature
+						local.o iprint "You'll still need that gun, soldier!"
+						local.o iprint ("Reassigned " + self.sprt_property_set.name)
+					}
+				}
+				self remove
+			}
+			else
+			{
+				// may be dropped
+				self name self.sprt_property_set.name
+			}
+		}
+		else if(!local.isdropped && local.wasdropped)
+		{
+			// picked up
+			// use immediately so we'll see the weapon on back when holstered
+			parm.other useweaponclass level.sprt_baseweaptype
+			self.sprt_weaponowner = parm.other
+			self name level.sprt_baseweapname
+		}
+		waitframe
+	}
+end
+
+temperature local.start_temperature:
+
+	self.sprt_temperature 		= local.start_temperature
+	self.sprt_temperature_cueue = 0
+	
+	// set temp to zero
+	self.sprt_weaponowner waitthread set_hud_temp self.sprt_temperature 1
+	
+	while(self)
+	{
+		if(self.sprt_weaponowner)
+		{
+			self.sprt_weaponowner waitthread set_hud_temp self.sprt_temperature
+		}
+		
+		local.cur_overheat_flag = self.sprt_overheat_flag
+
+		self.sprt_overheat_flag = self.sprt_overheat_flag || self.sprt_temperature >= level.sprt_max_temperature
+		self.sprt_overheat_flag = self.sprt_overheat_flag && self.sprt_temperature >= level.sprt_max_initiate_fire_temperature
+	
+		if(self.sprt_overheat_flag != local.cur_overheat_flag)
+		{
+			self playsound m1_snd_noammo
+		}
+		
+		if(self.sprt_temperature_cueue)
+		{
+			self.sprt_temperature += self.sprt_temperature_cueue * self.sprt_property_set.temperature_per_shot * level.sprt_max_temperature
+			self.sprt_temperature_cueue = 0
+			
+			if(self.sprt_temperature > level.sprt_max_temperature)
+			{
+				self.sprt_temperature = level.sprt_max_temperature
+			}
+			wait self.sprt_property_set.firedelay
+		}
+		else
+		{
+			self.sprt_temperature -= level.sprt_temperature_falloff
+			
+			if(self.sprt_temperature < 0.0)
+			{
+				self.sprt_temperature = 0.0
+			}
+			waitframe
+		}
+	}
+
+end
+
+set_hud_temp local.temp local.force:
+
+	local.color_green  	= 1
+	local.color_yellow 	= 2
+	local.color_red		= 3
+
+	local.max_breakers = 9
+	local.breakers = int (local.max_breakers * local.temp/level.sprt_max_temperature)
+
+	local.str = "|"
+	for(local.i = 1; local.i <= local.breakers; local.i++)
+	{
+		local.str += "|"
+	}
+
+	if(local.force || local.breakers != self.sprt_last_num_breakers)
+	{
+		self stufftext ("set support_guntemp " + local.str)
+		self.sprt_last_num_breakers = local.breakers
+		
+		// set color
+		if(local.breakers <= 5)
+		{
+			local.color = local.color_green
+		}
+		else if(local.breakers <= 7)
+		{
+			local.color = local.color_yellow
+		}
+		else
+		{
+			local.color = local.color_red
+		}
+		
+		if(local.force || local.color != self.sprt_last_color)
+		{
+			self.sprt_last_color = local.color
+			
+			if(local.color == local.color_green)
+			{
+				self stufftext ("globalwidgetcommand ammocount fgcolor 0.0 1.0 0.0 1.0")
+			}
+			else if(local.color == local.color_yellow)
+			{
+				self stufftext ("globalwidgetcommand ammocount fgcolor 1.0 1.0 0.0 1.0")
+			}
+			else // red
+			{
+				self stufftext ("globalwidgetcommand ammocount fgcolor 1.0 0.0 0.0 1.0")
+			}
+		}
+	}
+end
+
+set_properties:
+	local.wp = level.sprt_properties[self.baseteam]
+	
+	self.sprt_property_set = local.wp
+
+	self ammotype 			local.wp.ammotype
+	self holstertag			local.wp.holstertag
+	self holsteroffset 		local.wp.holsteroffset
+	self holsterangles		local.wp.holsterangles
+	
+	// crap for sp
+	self movementspeed 	local.wp.movementspeed
+	self bulletspread -local.wp.bulletspread -local.wp.bulletspread local.wp.bulletspread local.wp.bulletspread
+	self bulletdamage 	local.wp.bulletdamage
+	self firedelay 		local.wp.firedelay
+	//self ammorequired 0
+	
+	// crap for dm
+	self dmmovementspeed 	local.wp.movementspeed
+	self dmbulletspread -local.wp.bulletspread -local.wp.bulletspread local.wp.bulletspread local.wp.bulletspread
+	self dmbulletdamage 	local.wp.bulletdamage
+	self dmfiredelay 		local.wp.firedelay
+	//self dmammorequired 0
+
+	// no firespreadmult as it's just stupid
+	self firespreadmult 0.0 0.0 0.0 0.0
+	self dmfirespreadmult 0.0 0.0 0.0 0.0
+
+	// hide the thing
+	self surface all "+nodraw"
+	
+	// make the gun semiauto so it can be detected 
+	// as a support gun by the state files.
+	// unfort. this forces all support weapons to use the 
+	// same anim set.
+	self semiauto
+	
+	// can't fire the thing (only shoot)
+	self ammo_in_clip 0
+	self noammosound snd_step_paper // null.wav (no sound)
+
+	// flag as a support weapon
+	self._sprt = 1
+end
+
+showgun:
+
+	local.wp = self.parentgun.sprt_property_set
+
+	self model	local.wp.model
+	self attach	self.parentgun "origin" 1 (local.wp.showgunoffset * local.wp.showgunscale)
+	self angles	local.wp.showgunangles
+	self scale	local.wp.showgunscale
+	
+	if(local.wp.hidesurface)
+	{
+		self surface local.wp.hidesurface "+nodraw"
+	}
+	
+	// add a bipod for thrills
+	local.bipod = spawn Animate model local.wp.podmodel
+	local.bipod attach self local.wp.podtag 1 local.wp.podoffset
+	local.bipod.angles = local.wp.podangles
+
+end
+
+// grabs the weap ent
+grabweap:
+	// good old targetname trick
+	local.id = randomint 1000000
+	local.tg = "_sprt" + local.id
+	self weaponcommand dual targetname local.tg
+	local.gun = $(local.tg)
+	self weaponcommand dual targetname ""
+end local.gun
+
+takeallprimaryweapons:
+
+	self take weapons/m1_garand.tik
+	self take weapons/kar98.tik
+	self take weapons/springfield.tik
+	self take weapons/kar98sniper.tik
+	self take weapons/thompsonsmg.tik
+	self take weapons/mp40.tik
+	self take weapons/bar.tik
+	self take weapons/mp44.tik
+	self take weapons/bazooka.tik
+	self take weapons/panzerschreck.tik
+	self take weapons/shotgun.tik
+
+end
+
+consoleprint local.txt:
+	// print to server console even if developer is 0
+	local.prevdev = getcvar developer
+	setcvar developer "1"
+	println local.txt
+	setcvar developer local.prevdev
+end

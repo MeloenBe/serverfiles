@@ -1,0 +1,174 @@
+// support sheller
+// fire in the hole :o
+// by jv_map
+
+shell local.thread:
+	thread local.thread
+end
+
+// called when player raises an mg (bar or mp44)
+// called from mike_torso.st
+raise_weapon:
+
+	if (isBot self) end				
+	// hardcode the reference here
+	// in case this gets called when not in a _sprt map
+	// we can still clean up the hud
+	if (!level.sprt_main)
+	{
+		level.sprt_main = "squadmaker/support/support.scr"
+	}
+
+	waitframe
+
+	if(isAlive self)
+	{
+		local.weap = waitthread level.sprt_main::grabweap
+		
+		self.sprt_last_raised_weapon = local.weap
+		
+		if(local.weap)
+		{
+			if(local.weap._sprt)
+			{
+				// go fuck up the hud
+				self stufftext ("globalwidgetcommand weaponname itemstat -1")
+				self stufftext ("globalwidgetcommand weaponname title " + local.weap.sprt_property_set.name)
+				self stufftext ("globalwidgetcommand clipcount playerstat -1")
+				self stufftext ("globalwidgetcommand clipcount title T")
+				self stufftext ("globalwidgetcommand ammocount playerstat -1")
+				self stufftext ("globalwidgetcommand ammocount linkcvar support_guntemp")
+				self stufftext ("globalwidgetcommand clipbulletso playerstat -1")
+				self stufftext ("globalwidgetcommand clipbulletse playerstat -1")
+			}
+			else
+			{
+				// go clean up your mess
+				self stufftext ("globalwidgetcommand weaponname itemstat 1")
+				self stufftext ("globalwidgetcommand clipcount playerstat 6")
+				self stufftext ("globalwidgetcommand ammocount playerstat 4")
+				self stufftext ("globalwidgetcommand ammocount fgcolor .7 .6 .05 1")
+				self stufftext ("globalwidgetcommand clipbulletso playerstat 6")
+				self stufftext ("globalwidgetcommand clipbulletse playerstat 6")
+			}
+		}
+	}
+	
+end
+
+fire_support_weapon:
+
+	if (isBot self) end				
+	if( !self.sprt_last_raised_weapon || !self.sprt_last_raised_weapon._sprt)
+	{
+		println "[SUPPORT] Debug: Unexpected situation in shell::fire_support_weapon"
+	}
+
+	local.w = self.sprt_last_raised_weapon
+
+	if(local.w.sprt_overheat_flag)
+	{
+		waitframe
+	}
+	else
+	{
+		// fire. fire. fire.
+		self viewmodelanim fire 1
+		local.w shoot
+		local.w.sprt_last_trigger_time = level.time
+		
+		// heat up
+		local.w.sprt_temperature_cueue++
+	
+		// handle viewkick
+		if( !self.sprt_viewkick_handler_active)
+		{
+			self.sprt_viewkick_handler_active = 1
+			self.sprt_accum_viewkick = (0 0 0)
+			thread viewkickhandler
+		}
+	
+		waitthread applyviewkick local.w
+	
+		self forcetorsostate ATTACK_SUPPORT_FIRE
+	
+		wait local.w.sprt_property_set.firedelay
+	}
+	
+	if(isAlive self)
+	{
+		self forcetorsostate STAND
+	}
+
+end
+
+// prints the time to console
+print_time:
+	println level.time
+end
+
+// applies the viewkick
+applyviewkick local.w:
+
+	// viewkick
+	local.kick = (0 0 0)
+	
+	for(local.i = 0; local.i <= 2; local.i++)
+	{
+		local.rnd = randomfloat 1.0
+		local.kick[local.i] = local.rnd * local.w.sprt_property_set.viewkick_min[local.i] + (1.0 - local.rnd) * local.w.sprt_property_set.viewkick_max[local.i]
+	}
+	
+	// multiply
+	local.kick = local.kick * level.sprt_viewkick_movemult[(self getmovement)]
+	
+	// stand bonus
+	if(self getposition != "crouching")
+	{
+		local.kick += (randomfloat 1.0) * level.sprt_viewkick_stand
+	}
+	
+	// lean bonus
+	local.kick += (randomfloat 1.0) * (self getcontrollerangles 0)[2]/16.0 * level.sprt_viewkick_lean * local.w.sprt_property_set.viewkick_lean_mult
+	
+	self.viewangles += local.kick
+	self.sprt_accum_viewkick += local.kick
+	
+end
+
+
+// viewkickhandler continues even after respawn
+// (should not be a problem)
+// caller should set:
+// self.sprt_viewkick_handler_active = 1
+// self.sprt_accum_viewkick = (0 0 0)
+viewkickhandler:
+
+	local.THRESHOLD = 0.001
+
+	local.min_life = 1.0
+	local.dietime = level.time + local.min_life
+	
+	while(self)
+	{
+		local.reduction = level.sprt_viewkick_falloff * self.sprt_accum_viewkick
+		
+		if(level.time > local.dietime && local.reduction * local.reduction < local.THRESHOLD)
+		{
+			self.viewangles -= self.sprt_accum_viewkick
+			break
+		}
+		else
+		{
+			self.sprt_accum_viewkick -= local.reduction
+			self.viewangles -= local.reduction
+			waitframe
+		}
+	}
+	
+	if(self)
+	{
+		self.sprt_viewkick_handler_active = 0
+	}
+
+end

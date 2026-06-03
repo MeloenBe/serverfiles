@@ -1,0 +1,44 @@
+// Dead End Street
+// Author: Voxel
+// Web: www.planetmedalofhonor.com/vg
+	
+// Map script modified for Extended Gametypes by Grimreaper
+
+main:
+ 
+setcvar "g_obj_alliedtext1" "Dead End Street"
+	setcvar "g_obj_alliedtext2" "by Voxel"
+	setcvar "g_obj_alliedtext3" "planetmedalofhonor.com/vg"
+	setcvar "g_obj_axistext1"" "
+	setcvar "g_obj_axistext2"" "
+	setcvar "g_obj_axistext3"" "
+	setcvar "g_scoreboardpic" "DeadEndStreet.tga"
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+
+level waittill prespawn
+
+	exec global/DMprecache.scr
+
+	level.script = maps/dm/DeadEndStreet.scr
+	exec global/ambient.scr
+
+		level.squadmaker_areaname = "in Dead End Street"
+	end
+               
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-1048.87 -3530.81 -7.87 -2.51" "1319.13 2357.30 -7.88 -5.69"  
+end
+           
+//-------------------------------------------------------------------

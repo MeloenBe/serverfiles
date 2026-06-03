@@ -1,0 +1,49 @@
+// Renverse
+// by Seere & Marax
+
+//locked doors
+exec global/door_locked.scr::lock
+
+exec global/ambient.scr mohdm1 // background sound 
+
+//scoreboard
+
+setcvar "g_obj_alliedtext1" "Renverse"
+setcvar "g_obj_alliedtext2" ""
+setcvar "g_obj_alliedtext3" ""
+setcvar "g_obj_axistext1" ""
+setcvar "g_obj_axistext2" ""
+setcvar "g_obj_axistext3" ""
+
+setcvar "g_scoreboardpic" "textures/mohmenu/dmloading/Renverse.jpg"
+
+
+
+
+
+	switch (waitthread global/libmef/util.scr::get_gametype)
+	{
+		case "ctf":
+		case "ftctf":
+		case "dem":
+		case "ftdem":
+			waitthread setup_bases
+			break
+	}
+
+	// load support gun sounds
+	waitthread squadmaker/support/support.scr::soundcache
+//*** Precache Dm Stuff
+exec global/DMprecache.scr
+
+level waittill spawn
+
+	level.squadmaker_areaname = "in Renverse"
+
+end
+  
+setup_bases:
+	waitthread global/libmef/bases.scr::addbasepair "-4726.88 5043.04 208.13 1.61" "-1664.53 2684.31 -39.88 179.06" 
+end
+  
+//-----------------------------------------------------------------------------
